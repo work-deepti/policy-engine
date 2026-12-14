@@ -1,0 +1,87 @@
+[
+  {
+    "id": "ELG-EXH-NO",
+    "question": "eligibility.extraHours",
+    "title": "No extra hours claims",
+    "owner": "Time and attendance, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [],
+        "gives": false,
+        "reason": "Extra hours are paid to staff on a shift at a plant; others take time off in lieu.",
+        "approvedBy": "Head of HR operations",
+        "note": "New with the Policy Engine: a yes or no question Studio can aim a placement at."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Office",
+        "asOf": "2026-12-07",
+        "facts": {
+          "locationKind": "office",
+          "persona": "office"
+        },
+        "expect": false
+      }
+    ]
+  },
+  {
+    "id": "ELG-EXH-PLANT",
+    "question": "eligibility.extraHours",
+    "title": "Extra hours at plants",
+    "owner": "Time and attendance, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "locationKind",
+            "op": "in",
+            "values": [
+              "plant"
+            ]
+          },
+          {
+            "fact": "persona",
+            "op": "in",
+            "values": [
+              "employee",
+              "shopfloor",
+              "manager"
+            ]
+          }
+        ],
+        "gives": true,
+        "reason": "Staff on a shift at a plant can claim extra hours worked beyond the shift.",
+        "approvedBy": "Head of HR operations",
+        "note": "New with the Policy Engine: a yes or no question Studio can aim a placement at."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Shop floor at a plant",
+        "asOf": "2026-12-07",
+        "facts": {
+          "locationKind": "plant",
+          "persona": "shopfloor"
+        },
+        "expect": true
+      },
+      {
+        "name": "HR at a plant",
+        "asOf": "2026-12-07",
+        "facts": {
+          "locationKind": "plant",
+          "persona": "hr"
+        },
+        "expect": false,
+        "by": "ELG-EXH-NO"
+      }
+    ]
+  }
+]

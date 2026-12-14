@@ -1,0 +1,38 @@
+[
+  {
+    "id": "EXH-CAP-01",
+    "question": "extraHours.limits",
+    "title": "Extra hours: 50 a quarter",
+    "owner": "Time and attendance, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [],
+        "gives": {
+          "quarterCap": 50,
+          "nearCapFrom": 42,
+          "maxPerDay": 16
+        },
+        "reason": "Approved extra hours are capped at 50 a quarter (April to June, and so on), warned from 42, and at most 16 in a day.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Anyone",
+        "asOf": "2026-12-07",
+        "facts": {
+          "persona": "shopfloor"
+        },
+        "expect": {
+          "quarterCap": 50,
+          "nearCapFrom": 42,
+          "maxPerDay": 16
+        }
+      }
+    ]
+  }
+]

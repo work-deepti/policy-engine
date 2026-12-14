@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Policy Engine: the story</title>
+<link rel="stylesheet" href="../vision/fonts/fonts.css">
+<style>
+:root{
+  --navy:#01044B; --blue:#171C8F; --indigo:#3D45D6; --page:#F3F5FB; --card:#FFFFFF;
+  --ink:#0C0E2A; --text:#2E3354; --muted:#5F6485; --faint:#8D92AE; --line:#DCE3F2; --line2:#E7EBF5; --tint:#EEF0FB;
+  --amber:#FCBE62;
+  --app:#3D45D6; --app-bg:#ECEEFE; --app-ink:#22289A;
+  --pol:#0B8574; --pol-bg:#E1F3F0; --pol-ink:#075E52;
+  --stu:#8247DB; --stu-bg:#F1E9FD; --stu-ink:#5B2BA8;
+  --orb:#DD5A40; --orb-bg:#FDECE7; --orb-ink:#A63A24;
+  --cod:#56607A; --cod-bg:#ECEFF4; --cod-ink:#3A4257;
+  --display:'Manrope',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:var(--body);color:var(--text);font-size:15px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"cv11","ss01"}
+@media screen{body{background:#CDD3E2}.page{margin:28px auto;box-shadow:0 20px 60px rgba(1,4,75,.25)}}
+.page{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;page-break-after:always;background:var(--page)}
+.page:last-child{break-after:auto;page-break-after:auto}
+.abs{position:absolute}
+.ic{display:inline-flex;width:20px;height:20px;flex:none;vertical-align:middle}
+.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- content page scaffolding ---- */
+.pad{position:absolute;left:64px;right:64px;top:52px;bottom:56px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--blue))}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--blue))}
+h1,h2,h3,h4{font-family:var(--display);color:var(--navy);letter-spacing:-.02em}
+h2.t{font-size:38px;line-height:1.08;font-weight:800;margin-top:12px;max-width:1000px}
+p.lead{font-size:17px;line-height:1.5;color:var(--muted);margin-top:12px;max-width:900px}
+.pf{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--faint);letter-spacing:.02em}
+.pf b{font-weight:600;color:var(--muted)}
+.pf .brand{display:flex;align-items:center;gap:8px}
+.pf .brand i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--navy);position:relative;display:inline-block}
+.pf .brand i::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--amber);top:-3px;right:-3px}
+.card{background:var(--card);border:1px solid #E1E6F2;border-radius:18px;box-shadow:0 1px 0 rgba(1,4,75,.06)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.t-app{background:var(--app-bg);color:var(--app-ink)} .t-pol{background:var(--pol-bg);color:var(--pol-ink)}
+.t-stu{background:var(--stu-bg);color:var(--stu-ink)} .t-orb{background:var(--orb-bg);color:var(--orb-ink)} .t-cod{background:var(--cod-bg);color:var(--cod-ink)}
+.illus{position:absolute;right:64px;top:56px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A5A0B;background:#FFF4E0;border:1px solid #F3D9A8;padding:4px 10px;border-radius:12px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.shot{border-radius:14px;overflow:hidden;border:1px solid rgba(1,4,75,.10);box-shadow:none;background:#fff}
+.shot img{display:block;width:100%}
+.phone{border-radius:40px;padding:9px;background:#0B0D24;box-shadow:none}
+.phone .scr{border-radius:32px;overflow:hidden;background:#fff}
+.phone img{display:block;width:100%}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* ---- dark pages (cover, dividers, close) ---- */
+.dark{background:radial-gradient(900px 600px at 85% 15%,rgba(61,69,214,.55),transparent 60%),radial-gradient(700px 500px at 10% 100%,rgba(130,71,219,.35),transparent 60%),radial-gradient(600px 400px at 60% 110%,rgba(11,133,116,.30),transparent 60%),linear-gradient(160deg,#01044B 0%,#070B5E 55%,#0B1172 100%);color:#fff}
+.dark h1,.dark h2{color:#fff}
+.dark .pf{color:rgba(255,255,255,.45)} .dark .pf b{color:rgba(255,255,255,.7)}
+.dark .pf .brand i{border-color:#fff}
+.grain{display:none;position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent,#000 50%,transparent)}
+
+/* divider */
+.divnum{position:absolute;left:64px;top:120px;font-family:var(--display);font-weight:800;font-size:200px;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.35)}
+.divbox{position:absolute;left:64px;bottom:78px;width:560px}
+.divbox .divt{font-size:52px;line-height:1.05;font-weight:800;margin-top:14px;letter-spacing:-.03em}
+.divbox .divs{font-size:19px;line-height:1.5;color:rgba(255,255,255,.75);margin-top:18px;max-width:520px}
+
+/* misc utilities */
+.row{display:flex;gap:16px}
+.col{display:flex;flex-direction:column}
+.center{display:flex;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.chip .ic{width:16px;height:16px;color:var(--blue)}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:var(--navy);flex:none;font-family:var(--display)}
+.ibox{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
+.ibox .ic{width:22px;height:22px}
+code{font-family:var(--mono);font-size:.92em;background:var(--tint);color:var(--blue);padding:1px 6px;border-radius:6px}
+</style>
+<style>
+.hd{position:absolute;left:64px;top:50px;right:64px}
+.bd{position:absolute;left:64px;right:64px}
+.cover h1{font-size:88px;line-height:.98;font-weight:800;letter-spacing:-.045em}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.mark{width:30px;height:30px;border-radius:50%;border:5px solid currentColor;position:relative;display:inline-block}
+.mark::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--amber);top:-6px;right:-6px}
+.tagl{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.tagl div{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.85)}
+.tagl i{width:9px;height:9px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.tagl b{color:#fff;font-weight:700}
+/* page 2 */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.pill4{padding:22px 22px 20px;position:relative;overflow:hidden}
+.pill4::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--pc)}
+.pill4 .hr{display:flex;gap:14px;align-items:center}
+.pill4 .verb{font-family:var(--display);font-size:24px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.1}
+.pill4 .nm{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pc);margin-top:2px}
+.pill4 p{font-size:13.5px;line-height:1.48;color:var(--text);margin-top:14px}
+.pill4 .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pill4 .ex span{font-size:11.5px;font-weight:600;color:var(--pi);background:var(--pb);padding:3px 9px;border-radius:10px}
+.band2{display:flex;align-items:center;gap:16px;padding:14px 20px}
+.attr{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;background:var(--tint);color:var(--blue);font-size:12.5px;font-weight:600;white-space:nowrap}
+.outc{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.outc div{display:flex;gap:14px;align-items:flex-start}
+.outc b{display:block;font-family:var(--display);font-size:17px;color:var(--navy);font-weight:800}
+.outc span{font-size:13.5px;color:var(--muted);line-height:1.4}
+/* page today */
+.stat{display:flex;gap:18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}
+.stat b{font-family:var(--display);font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.03em;width:74px;flex:none;line-height:1}
+.stat span{font-size:14px;color:var(--text);line-height:1.4}
+.stat small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.cap{font-size:11.5px;color:var(--faint)}
+/* code */
+.code{background:#0A0D33;border-radius:18px;padding:22px 24px;color:#C9CEF2;font-family:var(--mono);font-size:12.4px;line-height:1.55;box-shadow:none;white-space:pre;overflow:hidden}
+.code .c{color:#6B72A8}.code .k{color:#B79BFF}.code .s{color:#7FDCC1}.code .n{color:#FFC978}.code .p{color:#8F96D8}
+.code .hl{background:rgba(252,190,98,.13);border-radius:4px;box-shadow:-4px 0 0 rgba(252,190,98,.13),4px 0 0 rgba(252,190,98,.13)}
+.chain{position:relative}
+.chain .st{display:flex;align-items:center;gap:14px;height:46px;position:relative}
+.chain .st .ibox{width:36px;height:36px;border-radius:11px;background:#fff;border:1px solid var(--line);color:var(--cod)}
+.chain .st .ibox .ic{width:18px;height:18px}
+.chain .st b{font-size:14.5px;color:var(--ink);font-weight:600}
+.chain .st small{font-size:12px;color:var(--faint);margin-left:auto}
+.chain::before{content:"";position:absolute;left:18px;top:24px;bottom:24px;width:2px;background:repeating-linear-gradient(var(--line) 0 5px,transparent 5px 9px)}
+/* evidence */
+.ev{padding:20px 22px}
+.ev h4{display:flex;align-items:center;gap:10px;font-size:18px}
+.ev h4 .big{margin-left:auto;font-size:34px;font-weight:800;color:var(--ec);letter-spacing:-.03em}
+.ev ul{list-style:none;margin-top:12px}
+.ev li{display:flex;gap:10px;font-size:13.5px;line-height:1.4;padding:8px 0;border-top:1px solid var(--line2);color:var(--text)}
+.ev li .ic{width:16px;height:16px;color:var(--ec);margin-top:1px}
+.bar3{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:3px}
+/* why now */
+.cmp{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center}
+.cmp .side{padding:20px 22px}
+.cmp .side h4{font-size:17px;margin-bottom:10px}
+.cmp .side li{list-style:none;display:flex;gap:9px;font-size:13.5px;padding:6px 0;color:var(--text)}
+.cmp .side li .ic{width:16px;height:16px;margin-top:1px}
+.chl{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chl:last-child{border-bottom:0}
+.chl .num{background:#fff;color:var(--navy);border:1.5px solid var(--line);width:28px;height:28px;font-size:13px}
+.chl b{font-size:14.5px;color:var(--ink);display:block;font-weight:650}
+.chl span{font-size:12.8px;color:var(--muted);line-height:1.4}
+</style>
+<style>
+/* architecture */
+.arch .row{display:flex;gap:10px;align-items:stretch}
+.arch .rl{width:118px;flex:none;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center}
+.arch .box{white-space:nowrap;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;font-weight:600;color:var(--ink)}
+.arch .box .ic{width:17px;height:17px;color:var(--blue)}
+.pbox{border-radius:16px;padding:16px 18px;flex:1;border:1.5px solid}
+.pbox h4{display:flex;align-items:center;gap:9px;font-size:17px}
+.pbox h4 .ic{width:20px;height:20px}
+.pbox p{font-size:12.5px;line-height:1.45;margin-top:7px;color:var(--text)}
+.pbox .mods{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.pbox .mods span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:9px;background:#fff}
+.gov{border-radius:16px;border:1.5px dashed #C9D1E6;padding:14px 14px;background:rgba(255,255,255,.5)}
+.gov div{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--ink);padding:7px 0;border-bottom:1px solid var(--line2)}
+.gov div:last-child{border-bottom:0}
+.gov .ic{width:16px;height:16px;color:var(--muted)}
+.dn{display:flex;justify-content:center;height:14px;color:#AAB3CF}
+.dn .ic{width:14px;height:14px}
+/* vocabulary */
+.aud{padding:20px 22px}
+.cond{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;color:var(--ink);padding:7px 10px;background:var(--tint);border-radius:9px;margin-top:7px}
+.cond i{font-style:normal;color:var(--blue);font-weight:700}
+.use{display:flex;gap:14px;align-items:center;padding:14px 16px;height:92px}
+.use .ibox{width:42px;height:42px}
+.use b{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.use span{display:block;font-size:14px;color:var(--ink);font-weight:600;margin-top:3px;line-height:1.35}
+.use small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+/* where engine sits */
+.opt{padding:18px 20px;position:relative}
+.opt .lt{font-family:var(--display);font-weight:800;font-size:13px;color:var(--faint)}
+.opt h4{font-size:18px;margin-top:2px;line-height:1.2}
+.opt .pc{margin-top:10px;font-size:12.8px;line-height:1.42}
+.opt .pc div{display:flex;gap:8px;padding:4px 0;color:var(--text)}
+.opt .pc .ic{width:15px;height:15px;margin-top:2px}
+.opt .vd{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2);font-size:12.8px;font-weight:600;color:var(--ink)}
+.rec{position:absolute;top:-11px;right:16px;background:var(--pol);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:11px}
+.flow{display:flex;align-items:center;gap:8px}
+.flow .fx{background:var(--tint);border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.3;color:var(--ink)}
+.flow .fx b{display:block;font-family:var(--mono);font-size:11.5px;color:var(--blue);font-weight:600}
+.flow .ar{color:#9AA3C4;flex:none}
+.flow .ar .ic{width:16px;height:16px}
+</style>
+<style>
+.dec{padding:16px 18px;display:flex;flex-direction:column}
+.dec .h{display:flex;align-items:center;gap:10px}
+.dec .h .ibox{width:34px;height:34px;border-radius:10px;background:var(--pol-bg);color:var(--pol)}
+.dec .h .ibox .ic{width:18px;height:18px}
+.dec .h b{font-family:var(--display);font-size:16px;color:var(--navy);font-weight:800}
+.dec .q{font-size:13px;color:var(--text);margin-top:10px;line-height:1.38}
+.dec .a{margin-top:auto;font-size:12.5px;line-height:1.38;color:var(--pol-ink);background:var(--pol-bg);border-radius:9px;padding:7px 10px;font-weight:550}
+.carry{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.carry .k{font-family:var(--mono);font-size:12px;color:var(--pol-ink);background:#fff;border:1px solid #BFE6DF;border-radius:8px;padding:4px 9px}
+/* rule card */
+.rule{padding:0;overflow:hidden}
+.rule .top{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line2);background:#FAFBFE}
+.rule .top .id{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--navy)}
+.rule .rows{padding:6px 20px 12px}
+.rule .r{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13px;line-height:1.45}
+.rule .r:last-child{border-bottom:0}
+.rule .r>span:first-child{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--pol);padding-top:2px}
+.rule .r code{font-size:12px}
+.rchip{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:8px;background:var(--tint);color:var(--ink);margin:2px 3px 2px 0}
+.json{background:#0A0D33;color:#C9CEF2;border-radius:16px;padding:16px 18px;font-family:var(--mono);font-size:11.8px;line-height:1.6;white-space:pre}
+.json .k{color:#9FD8FF}.json .s{color:#7FDCC1}.json .n{color:#FFC978}.json .c{color:#6B72A8}.json .m{color:#B79BFF}
+.rend{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.rend>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.rend .lbl{font-size:9.5px;margin-bottom:7px}
+.sel{border:1px solid var(--line);border-radius:7px;font-size:11.5px;padding:5px 8px;display:flex;justify-content:space-between;color:var(--ink)}
+.chp{display:flex;flex-wrap:wrap;gap:4px}
+.chp span{font-size:10.5px;padding:2px 7px;border-radius:9px;border:1px solid var(--line);color:var(--ink)}
+.chp span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wa{font-size:10.8px;line-height:1.45;color:#1f2a1f;background:#E7F7DF;border-radius:8px;padding:6px 8px}
+/* specificity */
+.lad{position:relative}
+.lad .lv{position:absolute;border-radius:14px;padding:14px 18px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 rgba(1,4,75,.06)}
+.lad .lv .lbl{font-size:10px}
+.lad .lv b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:3px}
+.lad .lv span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.tl{position:relative;height:120px}
+.tl .ln{position:absolute;left:0;right:0;top:56px;height:2px;background:var(--line)}
+.tl .seg{position:absolute;top:50px;height:14px;border-radius:7px}
+.tl .mk{position:absolute;top:34px;width:2px;height:46px;background:var(--navy)}
+.tl .mk span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--navy)}
+.tl .q{position:absolute;top:86px;transform:translateX(-50%);font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:center;line-height:1.35}
+/* lifecycle */
+.lc{display:grid;grid-template-columns:repeat(8,1fr)}
+.lc::before{content:"";position:absolute;left:6%;right:6%;top:23px;height:2px;background:linear-gradient(90deg,var(--pol),#5EC2B1)}
+.lc .s{text-align:center;position:relative;padding:0 6px}
+.lc .s .o{width:48px;height:48px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#fff;border:2px solid var(--pol);color:var(--pol)}
+.lc .s .o .ic{width:20px;height:20px}
+.lc .s.on .o{background:var(--pol);color:#fff}
+.lc .s b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);margin-top:10px}
+.lc .s span{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.38}
+.simk{padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.simk b{display:block;font-family:var(--display);font-size:26px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.simk span{font-size:12px;color:var(--muted);line-height:1.35;display:block}
+/* concept window */
+.win{background:#fff;border-radius:16px;overflow:hidden;border:1px solid rgba(1,4,75,.12);box-shadow:none}
+.win .tb{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line2);background:#FAFBFE;font-size:12.5px;color:var(--muted)}
+.win .tb i{width:10px;height:10px;border-radius:50%;background:#E3E7F2;display:inline-block}
+.win .tb b{color:var(--ink);font-weight:650;margin-left:10px}
+.nav2 div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--text);padding:7px 10px;border-radius:8px}
+.nav2 div .ic{width:15px;height:15px;color:var(--muted)}
+.nav2 div.on{background:var(--pol-bg);color:var(--pol-ink);font-weight:650}
+.nav2 div.on .ic{color:var(--pol)}
+.nav2 .grp{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:12px 10px 4px}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+table.dt th{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.dt td{padding:11px 10px;border-bottom:1px solid var(--line2);color:var(--ink)}
+table.dt tr.dr td{background:#FFF8EC}
+table.dt tr.dr td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+.st{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}
+.st.live{background:#E3F5EC;color:#1E7A4C}.st.draft{background:#FFF0D6;color:#8A5A0B}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;font-size:12.5px;font-weight:700}
+.btn.pri{background:var(--navy);color:#fff}.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn .ic{width:15px;height:15px}
+/* access */
+.acc{display:flex;align-items:stretch;gap:0}
+.acc .stg{flex:1;border-radius:16px;padding:16px 18px;background:#fff;border:1px solid var(--line);position:relative}
+.acc .stg h4{font-size:17px;display:flex;gap:8px;align-items:center}
+.acc .stg h4 .ic{width:19px;height:19px}
+.acc .stg p{font-size:12.5px;color:var(--muted);margin-top:4px}
+.acc .stg ul{list-style:none;margin-top:10px}
+.acc .stg li{font-size:12.5px;color:var(--ink);padding:5px 0;border-top:1px solid var(--line2);display:flex;gap:8px;align-items:center}
+.acc .op{width:34px;display:grid;place-items:center;font-family:var(--display);font-size:22px;font-weight:800;color:var(--faint)}
+</style>
+<style>
+.map{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13px}
+.map th{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:0 14px 2px}
+.map td{background:#fff;padding:9px 14px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.35}
+.map td:first-child{border-left:1px solid var(--line2);border-radius:11px 0 0 11px;font-weight:650;width:190px}
+.map td:last-child{border-right:1px solid var(--line2);border-radius:0 11px 11px 0;color:var(--muted);width:250px}
+.map td.ar{width:30px;padding:0;text-align:center;color:#B9A3E8}
+.map td.ar .ic{width:15px;height:15px}
+.map td .new{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--stu);background:var(--stu-bg);padding:2px 7px;border-radius:8px;margin-left:6px}
+/* screen build */
+.pipe{display:grid;grid-template-columns:200px 34px 200px 34px 1fr 34px 220px;align-items:stretch}
+.pipe .ar{display:grid;place-items:center;color:#B9A3E8}
+.pipe .ar .ic{width:18px;height:18px}
+.ps{padding:16px 16px;display:flex;flex-direction:column}
+.ps .n{font-family:var(--display);font-weight:800;font-size:12px;color:var(--stu)}
+.ps h4{font-size:16px;margin-top:2px}
+.ps p{font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:6px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.cgrid div{height:34px;border-radius:8px;background:var(--stu-bg);display:grid;place-items:center;color:var(--stu)}
+.cgrid div .ic{width:16px;height:16px}
+.tmpl{margin-top:12px;display:flex;flex-direction:column;gap:5px}
+.tmpl div{border-radius:6px;border:1.5px dashed #CDB8F3;height:22px;font-size:10.5px;color:var(--stu-ink);display:flex;align-items:center;padding:0 8px;font-weight:600}
+/* screen studio */
+.pal div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink);padding:8px 10px;border:1px solid var(--line2);border-radius:9px;margin-bottom:6px;background:#fff}
+.pal div .ic{width:15px;height:15px;color:var(--stu)}
+.prop{font-size:12.5px}
+.prop .f{margin-top:10px}
+.prop .f>span{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.prop .f>div{border:1px solid var(--line);border-radius:9px;padding:7px 10px;color:var(--ink);background:#fff}
+.ck{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);padding:4px 0}
+.ck .ic{width:14px;height:14px;color:#1E7A4C}
+/* config vs code */
+.cc{padding:20px 22px}
+.cc h4{font-size:19px;display:flex;align-items:center;gap:10px}
+.cc .who{font-size:12px;color:var(--muted);margin-top:4px}
+.cc ul{list-style:none;margin-top:12px}
+.cc li{font-size:13.2px;color:var(--ink);padding:7px 0;border-top:1px solid var(--line2);display:flex;gap:9px;align-items:flex-start;line-height:1.38}
+.cc li .ic{width:15px;height:15px;margin-top:2px;color:var(--ccol)}
+/* guardrails */
+.gr{padding:18px 18px}
+.gr .ibox{width:40px;height:40px;background:var(--stu-bg);color:var(--stu)}
+.gr b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:12px;font-weight:800}
+.gr span{display:block;font-size:12.6px;color:var(--muted);margin-top:5px;line-height:1.45}
+.gr{position:relative}
+.gst{position:absolute;right:14px;top:16px;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.02em;height:20px;padding:0 8px;border-radius:10px;display:inline-flex;align-items:center;white-space:nowrap}
+.gst.on{background:#E3F4EA;color:#1E6B43}
+.sbn{padding:16px 18px;display:flex;flex-direction:column}
+.sbn ul{list-style:none;margin-top:8px}
+.sbn li{display:flex;gap:9px;align-items:flex-start;font-size:12.6px;line-height:1.36;color:var(--ink);padding:5px 0;border-top:1px solid var(--line2)}
+.sbn li:first-child{border-top:0}
+.sbn li .ic{width:15px;height:15px;color:#1E7A4C;margin-top:1px}
+.sbn .pnum{flex:none;min-width:26px;height:19px;padding:0 5px;border-radius:9px;background:var(--stu-bg);color:var(--stu-ink);font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display)}
+.sbn .sseam{margin-top:auto;font-size:11.5px;line-height:1.4;color:var(--pol-ink);background:var(--pol-bg);border-radius:10px;padding:8px 10px}
+.sphs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.sph{display:flex;flex-direction:column;gap:3px}
+.sph i{height:7px;border-radius:4px;background:#E2E6F2;display:block}
+.sph.done i{background:var(--stu)}
+.sph.now i{background:repeating-linear-gradient(135deg,var(--stu) 0 6px,#C9B2FA 6px 12px)}
+.sph b{font-family:var(--display);font-size:11px;font-weight:800;color:var(--navy);margin-top:2px}
+.sph span{font-size:10.5px;color:var(--muted);line-height:1.2}
+.sph.now b::after{content:" · now";color:var(--stu)}
+.flt{padding:14px 14px;display:flex;flex-direction:column}
+.flt .fl{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;color:var(--orb)}
+.flt .fn{font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy);margin-top:4px}
+.flt .fq{font-size:12px;color:var(--muted);margin-top:2px}
+.flt ul{list-style:none;margin-top:6px}
+.flt li{font-size:11.8px;line-height:1.35;color:var(--ink);padding:3px 0 3px 12px;position:relative}
+.flt li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--orb)}
+.fk{padding:16px 18px;display:flex;flex-direction:column}
+.fk b{display:block;font-family:var(--display);font-weight:800;font-size:16px;line-height:1.25;color:var(--navy);margin-top:6px}
+.fk span{display:block;font-size:12.3px;line-height:1.45;color:var(--muted);margin-top:6px}
+.fk .fnb{margin-top:auto;color:var(--orb-ink);font-weight:600}
+table.fpr{width:100%;border-collapse:collapse;font-size:11.8px;margin-top:6px}
+table.fpr th{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:3px 4px}
+table.fpr td{padding:5px 4px;border-top:1px solid var(--line2);color:var(--ink);white-space:nowrap}
+table.fpr td:first-child{font-weight:600}
+.fall{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:236px;margin-top:12px;align-items:end}
+.fb{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.fb .bar{position:absolute;left:0;right:0;border-radius:6px 6px 2px 2px}
+.fb .bar.ghost{background:#E8EBF5}
+.fb .bar.loss{background:#F2A693}
+.fb b{position:absolute;left:0;right:0;top:-2px;text-align:center;font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy)}
+.fb span{position:absolute;left:-4px;right:-4px;bottom:-36px;text-align:center;font-size:10.8px;line-height:1.25;color:var(--muted)}
+.fall{margin-bottom:44px}
+.ftr{padding:12px 14px}
+.ftr b{display:block;font-family:var(--display);font-weight:800;font-size:22px;color:var(--orb-ink);letter-spacing:-.02em}
+.ftr span{display:block;font-size:11.8px;line-height:1.4;color:var(--text);margin-top:2px}
+.fgain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.fgain div{background:var(--orb-bg);border-radius:12px;padding:10px 12px}
+.fgain span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orb-ink)}
+.fgain b{display:block;font-family:var(--display);font-weight:800;font-size:24px;color:var(--navy);margin-top:2px}
+.fgain small{display:block;font-size:11.3px;line-height:1.35;color:var(--text);margin-top:2px}.gst.part{background:#FFF4E0;color:#8A5A0B}.gst.next{background:var(--stu-bg);color:var(--stu-ink)}
+</style>
+<style>
+.lp{position:relative}
+.lp .nd{position:absolute;width:132px;text-align:center;transform:translate(-50%,-50%)}
+.lp .nd .o{width:56px;height:56px;border-radius:50%;margin:0 auto;display:grid;place-items:center;color:#fff;box-shadow:none}
+.lp .nd .o .ic{width:24px;height:24px}
+.lp .nd b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);margin-top:6px}
+.lp .nd span{display:block;font-size:11.5px;color:var(--muted)}
+.exs{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}
+.exs:first-of-type{border-top:0}
+.exs .num{display:grid;place-items:center;color:#fff;width:26px;height:26px;font-size:12px;background:var(--orb);margin-top:0}
+.exs b{display:block;font-size:13.5px;color:var(--ink)}
+.exs span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px}
+.mm{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:var(--text)}
+.mm b{color:var(--ink)}
+.mm .ic{width:16px;height:16px;color:var(--orb);margin-top:1px}
+/* sequence */
+.seq{position:relative}
+.seq .lf{position:absolute;top:0;width:128px;transform:translateX(-50%);text-align:center}
+.seq .lf div{border-radius:11px;padding:9px 6px;font-size:12.5px;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line)}
+.seq .ll{position:absolute;top:40px;bottom:0;width:0;border-left:1.5px dashed #C7CEE3}
+.seq .msg{position:absolute;height:0;border-top:2px solid var(--mc,#6870B8)}
+.seq .msg::after{content:"";position:absolute;top:-6px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.seq .msg.r::after{right:-2px;border-left:8px solid var(--mc,#6870B8)}
+.seq .msg.l::after{left:-2px;border-right:8px solid var(--mc,#6870B8)}
+.seq .msg span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--ink);white-space:nowrap;font-weight:550}
+.seq .msg em{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted);font-style:normal;white-space:nowrap}
+.seq .tm{position:absolute;right:0;font-family:var(--mono);font-size:11px;color:var(--faint)}
+/* day */
+.dy{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.dy .im{height:280px;overflow:hidden;background:#EEF1F8;position:relative;border-bottom:1px solid var(--line2)}
+.dy .im img{width:100%;display:block}
+.dy .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dy .tx .t{font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy);line-height:1.25}
+.dy .tx .w{display:flex;gap:6px;align-items:flex-start;font-size:11.8px;color:var(--text);line-height:1.38}
+.dy .tx .w .dot{margin-top:5px}
+.time{font-family:var(--display);font-weight:800;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.time::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--navy)}
+.time.now::before{background:var(--amber);border-color:var(--amber)}
+/* hr day */
+.hrs{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.hrs::before{content:"";position:absolute;left:20px;right:20px;top:15px;height:2px;background:var(--line)}
+.hrs .s{position:relative}
+.hrs .s .tt{display:inline-flex;align-items:center;gap:6px;background:var(--page);padding-right:6px;font-family:var(--display);font-weight:800;font-size:13px;color:var(--navy)}
+.hrs .s .tt i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.hrs .s .tt i .ic{width:15px;height:15px}
+.hrs .s .cd{margin-top:12px;padding:14px 14px;height:232px}
+.hrs .s .cd b{display:block;font-size:14px;color:var(--ink);font-weight:700}
+.hrs .s .cd p{font-size:12.3px;color:var(--muted);line-height:1.45;margin-top:6px}
+/* best */
+.bx{padding:18px 18px}
+.bx .ibox{width:40px;height:40px;background:var(--tint);color:var(--blue)}
+.bx b{display:block;font-family:var(--display);font-size:19px;color:var(--navy);margin-top:12px;font-weight:800}
+.bx span{display:block;font-size:12.8px;color:var(--text);margin-top:6px;line-height:1.45}
+.bx small{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+/* possible */
+.po{padding:18px 18px;position:relative;overflow:hidden}
+.po .ibox{width:40px;height:40px}
+.po b{display:block;font-family:var(--display);font-size:16.5px;color:var(--navy);margin-top:12px;font-weight:800;line-height:1.25}
+.po span{display:block;font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.po .q{margin-top:10px;font-size:11.8px;color:var(--ink);background:var(--tint);border-radius:9px;padding:7px 9px;line-height:1.4}
+/* tables */
+table.tb2{width:100%;border-collapse:separate;border-spacing:0;font-size:13.2px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line2)}
+table.tb2 th{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:12px 16px;background:#FAFBFE;border-bottom:1px solid var(--line)}
+table.tb2 td{padding:13px 16px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.38;vertical-align:top}
+table.tb2 tr:last-child td{border-bottom:0}
+table.tb2 td.old{color:var(--muted)}
+table.tb2 td.new{color:var(--pol-ink);font-weight:600}
+table.tb2 td .live{display:inline-flex;margin-left:8px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--stu-ink);background:var(--stu-bg);padding:2px 7px;border-radius:8px;vertical-align:1px}
+/* roadmap */
+.ph{padding:20px 20px;display:flex;flex-direction:column;position:relative}
+.ph .pn{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.ph h4{font-size:22px;margin-top:4px}
+.ph p{font-size:12.8px;color:var(--muted);margin-top:4px;line-height:1.4}
+.ph ul{list-style:none;margin-top:12px}
+.ph li{font-size:13px;color:var(--ink);padding:7px 0;border-top:1px solid var(--line2);display:flex;gap:8px;line-height:1.38}
+.ph li .ic{width:15px;height:15px;margin-top:2px}
+.ph .ex{min-height:64px;margin-top:auto;font-size:12.3px;line-height:1.4;border-radius:10px;padding:10px 12px}
+/* decisions */
+.dc{display:flex;gap:18px;align-items:flex-start;padding:16px 20px}
+.dc .num{display:grid;place-items:center;color:#fff;width:40px;height:40px;font-size:17px;margin-top:0}
+.dc b{display:block;font-family:var(--display);font-size:18px;color:var(--navy);font-weight:800;letter-spacing:-.01em}
+.dc span{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4}
+.dc .ow{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--blue);background:var(--tint);padding:5px 10px;border-radius:10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<style>
+/* ---- Policy Engine deck additions ---- */
+.crop{position:absolute;overflow:hidden;border-radius:14px;border:1px solid rgba(1,4,75,.10);background:#fff}
+.crop img{display:block;position:absolute}
+.stp{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line2)}
+.stp:last-child{border-bottom:0}
+.stp .num{width:26px;height:26px;font-size:12.5px}
+.stp b{display:block;font-size:14px;color:var(--ink);font-weight:650}
+.stp>div>span{display:block;font-size:12.6px;color:var(--muted);line-height:1.42;margin-top:2px}
+.stp .tag{margin-left:auto;flex:none}
+.own{width:100%;border-collapse:separate;border-spacing:0;font-size:12.8px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line2)}
+.own th{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:11px 14px;background:#FAFBFE;border-bottom:1px solid var(--line)}
+.own td{padding:11px 14px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.38;vertical-align:top}
+.own tr:last-child td{border-bottom:0}
+.own td:first-child{width:170px}
+.own td.no{color:var(--muted)}
+.box2{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.box2 .lbl{font-size:9.5px}
+.box2 b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);font-weight:800;margin-top:2px}
+.box2 span{display:block;font-size:11.8px;color:var(--muted);line-height:1.38;margin-top:3px}
+.box2 code{font-size:11px}
+.box2.pol{border:2px solid var(--pol);background:#FBFEFD}
+.box2.dash{border:1.5px dashed #C3CADF;background:transparent}
+.lnk{position:absolute;border-top:2px solid #AEB6D3}
+.lnk.v{border-top:0;border-left:2px solid #AEB6D3}
+.lnk.p{border-color:var(--pol)}
+.lnk.d{border-top-style:dashed}
+.lnk.v.d{border-left-style:dashed}
+.lnk em{position:absolute;font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;background:var(--page);padding:0 5px}
+.mode{padding:14px 16px}
+.mode b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);font-weight:800}
+.mode span{display:block;font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:4px}
+.mode code{font-size:11px}
+.qt{width:100%;border-collapse:separate;border-spacing:0;font-size:12.3px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line2)}
+.qt th{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:9px 12px;background:#FAFBFE;border-bottom:1px solid var(--line)}
+.qt td{padding:6.5px 12px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.3;vertical-align:top}
+.qt tr:last-child td{border-bottom:0}
+.qt td:first-child{font-family:var(--mono);font-size:11.5px;color:var(--pol-ink);font-weight:600;white-space:nowrap}
+.qt td.c{font-family:var(--mono);font-size:11px;color:var(--muted)}.qt .k{white-space:nowrap}
+.qt .k{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:8px}
+.qt .k.l{background:var(--tint);color:var(--blue)} .qt .k.c{background:var(--pol-bg);color:var(--pol-ink)} .qt .k.y{background:var(--stu-bg);color:var(--stu-ink)}
+.ann{position:absolute;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);line-height:1.35}
+.ann i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--pol);color:#fff;font-style:normal;font-weight:800;font-size:11.5px;display:grid;place-items:center;font-family:var(--display)}
+.ann span{color:var(--muted)}
+.ann b{color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pick .p{padding:14px 16px}
+.pick .p .n{font-family:var(--display);font-weight:800;color:var(--pol);font-size:12px;letter-spacing:.08em}
+.pick .p b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:3px;font-weight:800}
+.pick .p span{display:block;font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:5px}
+.who{width:100%;border-collapse:separate;border-spacing:0;font-size:12.8px}
+.who th{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.who td{padding:10px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.35}
+.who td.y{color:#1E7A4C;font-weight:700} .who td.n{color:#B23A24;font-weight:700}
+.who td code{font-size:11px}
+.blk{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:11px;font-size:12.5px;line-height:1.38;margin-top:8px}
+.blk .ic{width:16px;height:16px;margin-top:1px;flex:none}
+.blk.hr{background:var(--cod-bg);color:var(--cod-ink)}
+.blk.pe{background:var(--pol-bg);color:var(--pol-ink)}
+.blk small{display:block;font-family:var(--mono);font-size:10.5px;opacity:.85;margin-top:2px}
+.saf{padding:18px 20px;display:flex;flex-direction:column}
+.saf h4{font-size:18px;display:flex;align-items:center;gap:10px}
+.saf h4 .ibox{width:38px;height:38px;border-radius:11px}
+.saf p{font-size:12.8px;color:var(--muted);margin-top:8px;line-height:1.45}
+.saf ul{list-style:none;margin-top:10px}
+.saf li{font-size:12.8px;color:var(--ink);padding:7px 0;border-top:1px solid var(--line2);display:flex;gap:9px;line-height:1.38}
+.saf li .ic{width:15px;height:15px;margin-top:2px;color:var(--pol)}
+.gold{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:stretch}
+.gold .ar{display:grid;place-items:center;color:#9AA3C4}
+.gold .g{padding:16px 18px}
+.gold .g .n{font-family:var(--display);font-weight:800;font-size:12px;color:var(--pol)}
+.gold .g b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:3px}
+.gold .g span{display:block;font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:5px}
+.tst li{list-style:none;display:flex;gap:10px;font-size:12.8px;line-height:1.38;padding:8px 0;border-top:1px solid var(--line2);color:var(--ink)}
+.tst li:first-child{border-top:0}
+.tst li .ic{width:15px;height:15px;color:#1E7A4C;margin-top:2px;flex:none}
+.tst li small{display:block;color:var(--muted);font-size:11.8px}
+.lc.s7{grid-template-columns:repeat(7,1fr)}
+</style>
+<style>
+/* ---- story deck ---- */
+.ill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A5A0B;background:#FFF4E0;border:1px solid #F3D9A8}
+/* prologue */
+.qcard{padding:34px 36px 30px;position:relative}
+.qcard .qm{font-family:var(--display);font-size:120px;line-height:.6;font-weight:800;color:var(--pol-bg);position:absolute;left:26px;top:34px}
+.qcard blockquote{position:relative;font-family:var(--display);font-size:33px;line-height:1.22;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin-top:26px}
+.qcard .by{margin-top:auto;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.qa{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.qa:last-child{border-bottom:0}
+.qa b{width:118px;flex:none;font-family:var(--display);font-size:16px;color:var(--navy);font-weight:800}
+.qa span{font-size:13.8px;line-height:1.42;color:var(--text)}
+.today{display:flex;gap:16px;align-items:flex-start;padding:16px 20px;border-radius:16px;background:var(--pol-bg);border:1px solid #BFE5DE}
+.today .ic{width:22px;height:22px;color:var(--pol);margin-top:2px}
+.today p{font-size:14px;line-height:1.5;color:var(--pol-ink)}
+.today p b{color:#04463D}
+/* five acts */
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.act{padding:22px 20px 20px;position:relative;overflow:hidden;min-height:268px}
+.act::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--ac,var(--pol))}
+.act .an{font-family:var(--display);font-size:54px;font-weight:800;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.6px var(--ac,var(--pol))}
+.act .at{font-family:var(--display);font-size:19px;font-weight:800;color:var(--navy);line-height:1.15;margin-top:14px;letter-spacing:-.015em}
+.act p{font-size:13.2px;line-height:1.45;color:var(--text);margin-top:10px}
+.act .pg{position:absolute;left:20px;bottom:16px;font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+/* copies */
+.cps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cp{padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.cp .wh{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.cp .wh .ic{width:16px;height:16px;color:var(--muted)}
+.cp .val{font-family:var(--mono);font-size:12px;line-height:1.5;color:#C9CEF2;background:#0A0D33;border-radius:10px;padding:10px 12px;white-space:pre}
+.cp .val .n{color:#FFC978}.cp .val .s{color:#7FDCC1}.cp .val .c{color:#6B72A8}
+.cp .txt{font-size:13px;line-height:1.45;color:var(--ink);background:var(--tint);border-radius:10px;padding:10px 12px;font-style:italic}
+.cp .vd{margin-top:auto;display:flex;gap:8px;align-items:flex-start;font-size:12.8px;line-height:1.4;color:var(--text)}
+.st-ok{background:#E3F4EA;color:#1E6B40}.st-part{background:#FFF1DA;color:#8A5A0B}.st-bad{background:#FCE6E1;color:#A3321F}.st-out{background:var(--cod-bg);color:var(--cod-ink)}
+.truth{display:flex;align-items:center;gap:18px;padding:16px 22px}
+.truth .ibox{background:#FCE6E1;color:#C2412D}
+.truth b{font-family:var(--display);font-size:19px;color:var(--navy);font-weight:800}
+.truth span{font-size:13.5px;color:var(--muted)}
+/* multiplication */
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 9px}
+.mgrid i{width:9px;height:9px;border-radius:50%;background:#F0B9AC;display:block;justify-self:center}
+.mhead{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2}
+.onecol{display:grid;grid-template-columns:1fr;gap:5px}
+.onecol i{width:9px;height:9px;border-radius:50%;background:var(--pol);display:block;justify-self:center}
+.big{font-family:var(--display);font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.costs li{list-style:none;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13.6px;line-height:1.42;color:var(--text)}
+.costs li:last-child{border-bottom:0}
+.costs li .ic{width:17px;height:17px;color:#C2412D;margin-top:1px}
+.costs li b{color:var(--ink)}
+/* requirements */
+.reqs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.req{padding:18px 18px 16px}
+.req .rh{display:flex;align-items:center;gap:12px}
+.req .rn{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--pol-ink);background:var(--pol-bg);padding:3px 8px;border-radius:8px}
+.req .ic{width:20px;height:20px;color:var(--pol);margin-left:auto}
+.req b{display:block;font-family:var(--display);font-size:18px;font-weight:800;color:var(--navy);margin-top:12px;letter-spacing:-.01em}
+.req span{display:block;font-size:13px;line-height:1.42;color:var(--text);margin-top:6px}
+/* act 3 */
+.prn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pr{padding:15px 16px;display:flex;gap:13px;align-items:flex-start}
+.pr .num{background:var(--pol);width:26px;height:26px;font-size:12.5px;display:grid;color:#fff;margin-top:0;line-height:1}
+.pr b{display:block;font-family:var(--display);font-size:16px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+.pr span{display:block;font-size:12.8px;line-height:1.42;color:var(--text);margin-top:4px}
+.isnt{padding:16px 18px}
+.isnt h4{font-size:15px;display:flex;align-items:center;gap:8px}
+.isnt h4 .ic{width:18px;height:18px}
+.isnt li{list-style:none;display:flex;gap:9px;font-size:12.8px;line-height:1.4;padding:5px 0;color:var(--text)}
+.isnt li .ic{width:15px;height:15px;margin-top:1px;flex:none}
+.kq{padding:14px 18px;display:flex;gap:14px;align-items:flex-start}
+.kq .ibox{width:40px;height:40px;border-radius:12px}
+.kq b{font-family:var(--display);font-size:17px;color:var(--navy);font-weight:800;display:flex;align-items:center;gap:8px}
+.kq b small{font-family:var(--body);font-size:11px;font-weight:700;color:var(--pol-ink);background:var(--pol-bg);padding:2px 8px;border-radius:9px}
+.kq span{display:block;font-size:12.8px;line-height:1.42;color:var(--text);margin-top:4px}
+.kq code{font-size:11.5px}
+.lad2 .stp2{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line2)}
+.lad2 .stp2:last-child{border-bottom:0}
+.lad2 .num{width:26px;height:26px;font-size:12.5px;background:var(--pol);display:grid;color:#fff;margin-top:0;line-height:1}
+.lad2 b{display:block;font-size:14.2px;color:var(--ink);font-weight:650}
+.lad2 span{display:block;font-size:12.6px;color:var(--muted);line-height:1.4;margin-top:2px}
+.refuse{padding:14px 18px;background:#FFF8EC;border:1px solid #F3D9A8;border-radius:14px}
+.refuse b{font-size:13px;color:#8A5A0B;display:flex;gap:8px;align-items:center}
+.refuse b .ic{width:16px;height:16px}
+.refuse p{font-size:12.6px;line-height:1.45;color:#5C4210;margin-top:5px}
+.topo .bx2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.topo .bx2 b{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:700}
+.topo .bx2 b .ic{width:17px;height:17px;color:var(--pol)}
+.topo .bx2 span{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px}
+.topo .core{background:var(--pol-bg);border-color:#BFE5DE}
+.topo .ar{display:flex;justify-content:center;color:#9AA3C4;height:22px;align-items:center}
+.topo .ar .ic{width:16px;height:16px}
+.ftab{width:100%;border-collapse:separate;border-spacing:0}
+.ftab td{padding:10px 12px;font-size:13px;line-height:1.38;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--text)}
+.ftab tr:last-child td{border-bottom:0}
+.ftab td:first-child{font-weight:650;color:var(--ink);width:44%}
+.ftab .ic{width:15px;height:15px;color:var(--pol);margin-right:6px;vertical-align:-3px}
+/* act 4 */
+.stats5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.s5{padding:16px 18px}
+.s5 b{display:block;font-family:var(--display);font-size:40px;font-weight:800;color:var(--pol);letter-spacing:-.03em;line-height:1}
+.s5 span{display:block;font-size:12.8px;color:var(--text);margin-top:8px;line-height:1.35}
+.wn{width:100%;border-collapse:separate;border-spacing:0;font-size:12.6px}
+.wn th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:0 12px 8px}
+.wn td{padding:8px 12px;border-top:1px solid var(--line2);color:var(--text);vertical-align:top}
+.wn td code{font-size:11.2px}
+.cropx{overflow:hidden;border-radius:14px;border:1px solid rgba(1,4,75,.10);background:#fff}
+.cropx img{position:absolute;display:block;max-width:none}
+.pts li{list-style:none;display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13.4px;line-height:1.42;color:var(--text)}
+.pts li:last-child{border-bottom:0}
+.pts li .ic{width:17px;height:17px;color:var(--pol);margin-top:1px;flex:none}
+.pts li b{color:var(--ink)}
+.lrn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lr{padding:18px 18px 16px}
+.lr .ibox{width:38px;height:38px;border-radius:11px;background:var(--pol-bg);color:var(--pol)}
+.lr .ibox .ic{width:19px;height:19px}
+.lr b{display:block;font-family:var(--display);font-size:17px;font-weight:800;color:var(--navy);margin-top:12px;line-height:1.2;letter-spacing:-.01em}
+.lr span{display:block;font-size:12.8px;line-height:1.45;color:var(--text);margin-top:7px}
+/* act 5 */
+.rm{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.rmc{padding:18px 18px 14px;position:relative;overflow:hidden}
+.rmc::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--rc)}
+.rmc .ph2{display:flex;align-items:center;justify-content:space-between}
+.rmc .ph2 span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}
+.rmc b.tt{display:block;font-family:var(--display);font-size:19px;font-weight:800;color:var(--navy);margin-top:8px;letter-spacing:-.015em;line-height:1.15}
+.rmc li{list-style:none;display:flex;gap:8px;font-size:12.6px;line-height:1.4;padding:5px 0;color:var(--text)}
+.rmc li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--rc);flex:none;margin-top:7px}
+.rmc li.new{color:var(--ink);font-weight:600}
+.rmc li.new::after{content:"from research";font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#8A5A0B;background:#FFF4E0;border-radius:7px;padding:1px 6px;height:15px;margin-left:auto;flex:none;align-self:flex-start;margin-top:1px;white-space:nowrap}
+.lcy{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.lcs{padding:14px 12px 12px;text-align:left;position:relative}
+.lcs .ibox{width:36px;height:36px;border-radius:11px;background:var(--pol-bg);color:var(--pol)}
+.lcs .ibox .ic{width:18px;height:18px}
+.lcs b{display:block;font-size:14.5px;font-weight:700;color:var(--ink);margin-top:10px}
+.lcs span{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px}
+.lcs .whom{position:absolute;right:10px;top:12px;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.borrow{display:flex;gap:10px;align-items:flex-start;font-size:12.8px;line-height:1.42;color:var(--text);padding:8px 0;border-bottom:1px solid var(--line2)}
+.borrow:last-child{border-bottom:0}
+.borrow b{color:var(--ink)}
+.borrow .tag{flex:none}
+.oq{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oqc{padding:14px 16px;display:flex;gap:12px}
+.oqc .num{width:26px;height:26px;font-size:12px;background:var(--navy);margin-top:0;display:grid;color:#fff;line-height:1}
+.oqc b{display:block;font-size:14px;color:var(--ink);font-weight:700;line-height:1.3}
+.oqc span{display:block;font-size:12.4px;line-height:1.4;color:var(--muted);margin-top:4px}
+.oqc em{font-style:normal;color:var(--pol-ink);font-weight:600}
+.inp3{display:grid;grid-template-columns:1.15fr 1fr .9fr;gap:14px}
+.inc{padding:16px 18px 10px}
+.inc h4{display:flex;align-items:center;gap:9px;font-size:17px}
+.inc h4 small{font-family:var(--body);font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px;margin-left:auto}
+.inc p.why{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.inc li{list-style:none;padding:7px 0;border-top:1px solid var(--line2);font-size:12.4px;line-height:1.38;color:var(--text)}
+.inc li b{color:var(--ink);display:block;font-size:12.8px}
+/* act 2: landscape */
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.way{padding:18px 18px 14px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.way::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--wc)}
+.way .wl{display:flex;align-items:center;gap:10px}
+.way .wl .lt{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;color:#fff;background:var(--wc)}
+.way .wl b{font-family:var(--display);font-size:17px;font-weight:800;color:var(--navy);line-height:1.15;letter-spacing:-.01em}
+.way .k{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:14px}
+.way p{font-size:12.8px;line-height:1.42;color:var(--text);margin-top:4px}
+.nope{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:16px;border:1.5px dashed #E2A99C;background:#FFF7F5}
+.nope .ic{width:22px;height:22px;color:#C2412D}
+.nope b{font-size:14.5px;color:#7A2616}
+.nope span{font-size:13px;color:#7A4A40}
+/* act 2: option page */
+.oph .lt{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-family:var(--display);font-weight:800;font-size:14px;color:#fff;background:var(--wc);margin-right:4px}
+.md{padding:14px 16px}
+.md .lbl{margin-bottom:8px}
+.mb{border:1px solid var(--line);border-radius:11px;background:#fff;padding:8px 11px;font-size:12.2px;line-height:1.35;color:var(--ink);font-weight:600}
+.mb small{display:block;font-weight:400;color:var(--muted);font-size:11.2px;margin-top:2px}
+.mb.hot{border:1.5px solid var(--wc);background:var(--wb)}
+.mb.bad{border:1.5px dashed #E2A99C;background:#FFF7F5;color:#7A2616}
+.ma{display:flex;justify-content:center;height:16px;color:#9AA3C4}
+.ma .ic{width:14px;height:14px}
+.mrow{display:grid;gap:8px}
+.pc{padding:14px 18px}
+.pc h4{font-size:15px;display:flex;align-items:center;gap:8px}
+.pc h4 .ic{width:18px;height:18px}
+.pc li{list-style:none;display:flex;gap:9px;font-size:12.5px;line-height:1.4;padding:6px 0;border-top:1px solid var(--line2);color:var(--text)}
+.pc li:first-child{border-top:0}
+.pc li .ic{width:14px;height:14px;margin-top:2px;flex:none}
+.pc li b{color:var(--ink)}
+.vd2{display:flex;align-items:center;gap:20px;padding:13px 20px;border-radius:16px;background:#0A0D33;color:#fff}
+.vd2 .vk{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.vd2 .vt{font-size:14px;line-height:1.45;color:#fff;flex:1}
+.vd2 .vt b{color:var(--amber)}
+.vd2 .sc{display:flex;flex-direction:column;gap:5px;flex:none}
+.vd2 .sc div{display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.7);justify-content:space-between;width:190px}
+.rt{display:inline-flex;gap:3px;vertical-align:middle}
+.rt i{width:9px;height:9px;border-radius:50%;background:#DCE3F2;display:block}
+.rt i.on{background:var(--pol)}
+.vd2 .rt i{background:rgba(255,255,255,.18)}
+.vd2 .rt i.on{background:var(--amber)}
+/* act 2: matrix */
+.mx{width:100%;border-collapse:separate;border-spacing:0}
+.mx th{font-size:12px;font-weight:700;color:var(--ink);text-align:left;padding:0 10px 8px;vertical-align:bottom}
+.mx th .lt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-family:var(--display);font-weight:800;font-size:12px;color:#fff;margin-right:6px}
+.mx td{padding:6px 10px;border-top:1px solid var(--line2);font-size:11.8px;color:var(--muted);vertical-align:middle;line-height:1.25}
+.mx td:first-child{font-size:12.4px;color:var(--ink);font-weight:650;width:205px}
+.mx td:first-child span{font-family:var(--mono);font-size:10.5px;color:var(--pol-ink);background:var(--pol-bg);padding:1px 5px;border-radius:5px;margin-right:6px;font-weight:700}
+.mx td .rt{margin-right:8px}
+.mx tr.eng td:first-child span{color:var(--app-ink);background:var(--app-bg)}
+.mx td.dd{background:rgba(11,133,116,.06)}
+/* act 2: chosen */
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ch{padding:14px 18px;display:flex;gap:14px}
+.ch .lt{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;color:#fff}
+.ch b{display:block;font-size:14.5px;color:var(--ink);font-weight:700}
+.ch span{display:block;font-size:12.5px;line-height:1.42;color:var(--text);margin-top:4px}
+/* act 2: system */
+.sys{position:absolute}
+.sys .sb{position:absolute;border-radius:13px;background:#fff;border:1px solid var(--line);padding:9px 12px;font-size:12.6px;color:var(--ink);font-weight:650;line-height:1.3}
+.sys .sb small{display:block;font-weight:400;font-size:11.2px;color:var(--muted);margin-top:3px;line-height:1.35}
+.sys .role{position:absolute;top:-9px;right:10px;font-family:var(--mono);font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--navy);color:#fff}
+.sys .pdp{background:var(--pol-bg);border:1.5px solid var(--pol)}
+.sys .inner{background:#fff;border:1px solid #BFE5DE;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:650}
+.sys .inner small{font-size:10.8px}
+.sys svg{position:absolute;left:0;top:0;overflow:visible}
+.chipline{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chipline span{font-size:10.5px;font-weight:600;color:var(--stu-ink);background:var(--stu-bg);padding:2px 7px;border-radius:8px}
+/* act 2: rollout */
+.ro{width:100%;border-collapse:separate;border-spacing:0}
+.ro td{padding:9px 12px;border-top:1px solid var(--line2);font-size:12.6px;line-height:1.4;color:var(--text);vertical-align:top}
+.ro tr:first-child td{border-top:0}
+.ro td:first-child{width:190px;font-weight:700;color:var(--ink);font-size:13.2px}
+.ro td:nth-child(2){width:96px}
+.ro td:last-child{width:330px;color:var(--muted);font-size:12.2px}
+/* act 5: access */
+.acq li{list-style:none;display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13.4px;line-height:1.4;color:var(--ink);font-weight:600}
+.acq li:last-child{border-bottom:0}
+.acq li .ic{width:17px;height:17px;color:var(--orb);margin-top:1px;flex:none}
+.acq li small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+</style>
+
+<!-- ============ COVER ============ -->
+<section class="page dark nofoot cover">
+  <div class="grain"></div>
+  <div class="abs" style="left:64px;top:58px;display:flex;align-items:center;gap:14px;color:#fff">
+    <span class="mark"></span><span style="font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em">One App</span>
+    <span style="width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px"></span>
+    <span style="font-size:13px;color:rgba(255,255,255,.6)">Policy Engine</span>
+  </div>
+  <div class="abs eyebrow" style="left:64px;top:170px">The story · December 2026 · for architects and engineers</div>
+  <h1 class="abs" style="left:62px;top:200px;font-size:80px">Why 3 days?<br>Who decided?<br><span style="color:var(--amber)">Since when?</span></h1>
+  <p class="abs" style="left:64px;top:470px;width:560px;font-size:18px;line-height:1.5;color:rgba(255,255,255,.78)">How we're making every rule in One App able to answer those three questions: the problem, the four ways teams usually build this, what we chose and why, what runs today, and where it goes.</p>
+  <div class="abs tagl" style="left:64px;top:604px;width:560px">
+    <div><i style="background:#A3A9C9"></i><span><b>One App</b> shows it.</span></div>
+    <div><i style="background:#4FD1BC"></i><span><b>Policy</b> decides it, with the reason.</span></div>
+    <div><i style="background:#B591F7"></i><span><b>Studio</b> composes it.</span></div>
+    <div><i style="background:#FF977F"></i><span><b>Orbit X</b> learns from it.</span></div>
+  </div>
+  <svg class="abs stack" data-lit="pol" data-dim="app,stu,orb,base" data-labels="1" style="left:628px;top:84px" width="620" height="580"></svg>
+</section>
+
+<!-- ============ PROLOGUE ============ -->
+<section class="page" data-sec="Prologue">
+  <div class="hd">
+    <div class="kicker">Prologue</div>
+    <h2 class="t">It started with a question nobody could answer</h2>
+  </div>
+  <div class="abs card qcard" style="left:64px;top:160px;width:540px;height:290px;display:flex;flex-direction:column">
+    <div class="qm">“</div>
+    <blockquote>Why can I take only 3 days of casual leave at a time? Who decided that, and since when?</blockquote>
+    <div class="by"><span class="ill">Illustrative</span>An employee at a plant, asking Ask HR</div>
+  </div>
+  <div class="abs" style="left:640px;top:160px;width:576px">
+    <div class="lbl">The honest answer, before 14 Dec 2026</div>
+<div class="code" style="margin-top:10px;padding:14px 18px;font-size:12.4px"><span class="c">// apps/bff/src/adapters/synthetic/leave-rules.ts</span>
+{ code: <span class="s">"CL"</span>, label: <span class="s">"Casual leave"</span>, annual: <span class="n">6</span>, <span class="hl">maxDays: <span class="n">3</span></span>, … }</div>
+    <div style="margin-top:8px">
+      <div class="qa"><b>Why 3?</b><span>No reason was stored. The number had no words.</span></div>
+      <div class="qa"><b>Who decided?</b><span>Not recorded. Git knows who typed it, not who approved it.</span></div>
+      <div class="qa"><b>Since when?</b><span>Unknown. The code knew only today's rule, so a past answer couldn't be explained.</span></div>
+    </div>
+  </div>
+  <div class="abs today" style="left:64px;top:486px;width:1152px">
+    <i class="ic" data-i="shieldcheck"></i>
+    <p><b>The same question today:</b> “Casual leave is for short needs: up to 3 days at a time. Use privilege leave for longer.” Rule <b>LV-MAX-CL</b>, version 1, in force since <b>1 Jan 2026</b>, approved by the <b>Head of HR operations</b>, owned by Leave policy, HR. This deck is the story of how we got from the left to this line, and where it goes next.</p>
+  </div>
+</section>
+
+<!-- ============ FIVE ACTS ============ -->
+<section class="page" data-sec="Prologue">
+  <div class="hd">
+    <div class="kicker">The story in five acts</div>
+    <h2 class="t">From constants to rules that explain themselves</h2>
+    <p class="lead">Phase 1 shipped on 14 Dec 2026. Before building more, we stepped back: was our engine the right bet, measured against how HR platforms, rules-engine vendors, cloud teams and governments do this?</p>
+  </div>
+  <div class="bd acts" style="top:236px">
+    <div class="card act" style="--ac:#C2412D"><div class="an">01</div><div class="at">The problem</div><p>Rules lived everywhere and nowhere: in code, config, help text and circulars. Copies drifted and nothing said why.</p><div class="pg">Pages 4–7</div></div>
+    <div class="card act" style="--ac:var(--app)"><div class="an">02</div><div class="at">The options</div><p>Four ways teams build a policy engine, critiqued and compared on scale and on who can change a rule.</p><div class="pg">Pages 8–19</div></div>
+    <div class="card act" style="--ac:var(--pol)"><div class="an">03</div><div class="at">The design</div><p>How our engine thinks: typed questions, rules as dated data, a reason with every answer, and failing closed.</p><div class="pg">Pages 20–24</div></div>
+    <div class="card act" style="--ac:var(--stu)"><div class="an">04</div><div class="at">What runs today</div><p>Leave and extra hours out of code, “Why?” on balances, Studio aiming at rules, Ask HR quoting them, a Rules page.</p><div class="pg">Pages 25–31</div></div>
+    <div class="card act" style="--ac:var(--orb)"><div class="an">05</div><div class="at">Where it goes</div><p>The Policy studio, access decisions, the open questions for architects, and the inputs we need from HR and IT.</p><div class="pg">Pages 32–38</div></div>
+  </div>
+  <p class="abs" style="left:64px;top:540px;width:1100px;font-size:13px;line-height:1.5;color:var(--muted)">Companion reading: <b style="color:var(--ink)">Policy Engine deep dive</b> (the technical reference, same folder), <code>docs/policy/PLAN.md</code>, and decisions 66–69 in <code>docs/decisions.md</code>. The research behind act 02 is in <code>docs/policy/reports/</code>.</p>
+</section>
+
+<!-- ============ DIVIDER 01 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">01</div>
+  <div class="divbox"><div class="kicker" style="--c:#FF977F;color:#FFC6B8">The problem</div><h2 class="divt">Rules lived everywhere, and nowhere</h2><p class="divs">A leave rule was a constant in one file, a value in another, a sentence in a help answer and a circular in HR's inbox. None of them said which one was the rule, or why.</p></div>
+  <svg class="abs stack" data-lit="pol" data-ghost="stu,orb" data-dim="app,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ COPIES ============ -->
+<section class="page" data-sec="The problem">
+  <div class="hd">
+    <div class="kicker" style="--c:#C2412D">One rule, four copies</div>
+    <h2 class="t">The notice rule lived in four places, and they disagreed</h2>
+    <p class="lead">“Privilege leave of 3 or more days needs 48 hours' notice.” Here is every place One App kept it before phase 1.</p>
+  </div>
+  <div class="bd cps" style="top:212px">
+    <div class="card cp">
+      <div class="wh"><i class="ic" data-i="code"></i>HR adapter code</div>
+<div class="val"><span class="c">// leave-rules.ts</span>
+noticeFromDays: <span class="n">3</span>
+RULES.earnedNoticeHours: <span class="n">48</span></div>
+      <div class="vd"><span class="tag st-ok">Right</span><span>The behaviour employees got. Only a developer could read or change it.</span></div>
+    </div>
+    <div class="card cp">
+      <div class="wh"><i class="ic" data-i="sliders"></i>Tenant config</div>
+<div class="val"><span class="c">// config/tenants/msil.json</span>
+<span class="s">"earnedLeaveNoticeHours"</span>: <span class="n">48</span></div>
+      <div class="vd"><span class="tag st-part">Partial</span><span>A second copy of 48, without the 3-day threshold. Change one, forget the other.</span></div>
+    </div>
+    <div class="card cp">
+      <div class="wh"><i class="ic" data-i="message"></i>Ask HR answer</div>
+      <div class="txt">“Earned Leave requires 48 hours notice … Casual Leave is capped at 3 consecutive working days.”</div>
+      <div class="vd"><span class="tag st-bad">Drifted</span><span>Hand-typed. Said every request needs notice; the code asked only from 3 days. The “3” was typed a second time.</span></div>
+    </div>
+    <div class="card cp">
+      <div class="wh"><i class="ic" data-i="doc"></i>HR circular</div>
+      <div class="txt">The policy as HR wrote and approved it, with its date and approver.</div>
+      <div class="vd"><span class="tag st-out">Outside</span><span>The real source, and the only one with an owner. Nothing in the system pointed to it.</span></div>
+    </div>
+  </div>
+  <div class="abs card truth" style="left:64px;top:494px;width:1152px">
+    <div class="ibox"><i class="ic" data-i="warn"></i></div>
+    <div><b>No single screen was wrong for long. Nothing said which copy was the rule.</b><br><span>So nobody could answer “why”, show the rule on a past date, or change a value without a developer, a release and a hunt for the other copies.</span></div>
+  </div>
+</section>
+
+<!-- ============ MULTIPLICATION ============ -->
+<section class="page" data-sec="The problem">
+  <div class="hd">
+    <div class="kicker" style="--c:#C2412D">Why it gets worse</div>
+    <h2 class="t">Every new channel and feature makes another copy</h2>
+    <p class="lead">One App is growing past web and phone: a kiosk, WhatsApp, Ask HR, Studio targeting and Orbit X cohorts all need the same rules. Copying them scales the drift with them.</p>
+  </div>
+  <div class="abs card" style="left:64px;top:222px;width:430px;height:426px;padding:20px 22px">
+    <div class="lbl">If each consumer keeps its own copy</div>
+    <div class="mhead" style="margin-top:14px"><span>Web</span><span>Phone</span><span>Kiosk</span><span>Whats­App</span><span>Ask HR</span><span>Studio</span><span>Orbit X</span></div>
+    <div class="mgrid" id="mgrid" style="margin-top:10px"></div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin-top:16px"><span class="big" style="color:#C2412D">119</span><span style="font-size:13px;color:var(--muted);line-height:1.35">copies to keep in step:<br>17 rules × 7 consumers, at most</span></div>
+  </div>
+  <div class="abs card" style="left:510px;top:222px;width:150px;height:426px;padding:20px 18px">
+    <div class="lbl">Decided once</div>
+    <div class="onecol" id="onecol" style="margin-top:40px"></div>
+    <div style="margin-top:16px"><span class="big" style="color:var(--pol)">17</span><div style="font-size:13px;color:var(--muted);line-height:1.35;margin-top:4px">rules, asked by everyone</div></div>
+  </div>
+  <div class="abs" style="left:690px;top:222px;width:526px">
+    <div class="lbl">What copies cost engineers</div>
+    <ul class="costs" style="margin-top:8px">
+      <li><i class="ic" data-i="refresh"></i><span><b>A release for every policy change</b>, even one new leave reason, and a hunt for the other copies.</span></li>
+      <li><i class="ic" data-i="history"></i><span><b>No “as at” answers.</b> Code holds today's value; a dispute about last March can't be replayed.</span></li>
+      <li><i class="ic" data-i="user"></i><span><b>No owner or approver</b> on a number that decides people's leave and pay.</span></li>
+      <li><i class="ic" data-i="layers"></i><span><b>Every client re-implements</b> eligibility for its own buttons, banners and targeting.</span></li>
+      <li><i class="ic" data-i="info"></i><span><b>No explanation.</b> “12 days” arrives with no rule and no reason, so the helpdesk answers by hand.</span></li>
+      <li><i class="ic" data-i="check"></i><span><b>Tests sit beside the code</b>, not beside the rule, so a policy edit can't prove itself.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ REQUIREMENTS ============ -->
+<section class="page" data-sec="The problem">
+  <div class="hd">
+    <div class="kicker">What good looks like</div>
+    <h2 class="t">Eight things any fix had to do</h2>
+    <p class="lead">These came straight from the failures on the last two pages. Act 02 judges every option against them, with two engineering criteria added: how far it scales and what it costs to run.</p>
+  </div>
+  <div class="bd reqs" style="top:222px">
+    <div class="card req"><div class="rh"><span class="rn">R1</span><i class="ic" data-i="target"></i></div><b>Decided once</b><span>One place answers each rule; every channel asks it instead of keeping a copy.</span></div>
+    <div class="card req"><div class="rh"><span class="rn">R2</span><i class="ic" data-i="info"></i></div><b>Explains itself</b><span>Every answer carries its reason in words, the rule's id and the version used.</span></div>
+    <div class="card req"><div class="rh"><span class="rn">R3</span><i class="ic" data-i="calendar"></i></div><b>Knows dates</b><span>Answers as at any date. A new value is a new version; history is never overwritten.</span></div>
+    <div class="card req"><div class="rh"><span class="rn">R4</span><i class="ic" data-i="user"></i></div><b>Owned and approved</b><span>Every rule names the team that owns it and who approved each version.</span></div>
+    <div class="card req"><div class="rh"><span class="rn">R5</span><i class="ic" data-i="check"></i></div><b>Tested before live</b><span>Rules carry their own checks; a rule with a failing check never goes live.</span></div>
+    <div class="card req"><div class="rh"><span class="rn">R6</span><i class="ic" data-i="shield"></i></div><b>Fails safe</b><span>With no answer we don't guess: leave waits, approvals pause, targeted content hides.</span></div>
+    <div class="card req"><div class="rh"><span class="rn">R7</span><i class="ic" data-i="users"></i></div><b>Attributes, not names</b><span>Rules see plant, kind of work, shift and grade, never who someone is.</span></div>
+    <div class="card req"><div class="rh"><span class="rn">R8</span><i class="ic" data-i="sliders"></i></div><b>Changes without a deploy</b><span>Today by engineers in a reviewed file; later by HR owners, with a second person checking.</span></div>
+  </div>
+</section>
+
+<!-- ============ DIVIDER 02 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">02</div>
+  <div class="divbox"><div class="kicker" style="--c:#8E95FF;color:#C9CCFF">The options</div><h2 class="divt">Four ways teams usually build this</h2><p class="divs">Phase 1 was a bet on building our own small engine. Before phase 2 we checked that bet against how HR platforms, rules-engine vendors, cloud security teams and governments do it.</p></div>
+  <svg class="abs stack" data-lit="pol" data-ghost="stu,orb" data-dim="app,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ LANDSCAPE ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--app)">The landscape</div>
+    <h2 class="t">Four ways to decide a rule, and one way not to</h2>
+    <p class="lead">Each is a real, common choice. They differ most on two things: who can change a rule, and how far one answer reaches.</p>
+  </div>
+  <div class="bd ways" style="top:214px">
+    <div class="card way" style="--wc:var(--cod)"><div class="wl"><span class="lt">A</span><b>Keep it in the HR system</b></div>
+      <div class="k">The idea</div><p>Configure leave plans, accruals and eligibility inside the system of record, and let apps read the results.</p>
+      <div class="k">Where you see it</div><p>Workday absence plans, SuccessFactors time accounts and business rules, SAP HCM features and tables, Keka, greytHR, Zoho People.</p>
+      <div class="k">Who changes a rule</div><p>HR admins and implementation consultants, in a sandbox, then moved to production.</p></div>
+    <div class="card way" style="--wc:var(--app)"><div class="wl"><span class="lt">B</span><b>Buy a rules engine</b></div>
+      <div class="k">The idea</div><p>Business-readable decision tables run by an engine, often as part of a process suite.</p>
+      <div class="k">Where you see it</div><p>DMN engines (Camunda, Drools / Apache KIE), IBM ODM, Pega, FICO; lighter: GoRules Zen, json-rules-engine.</p>
+      <div class="k">Who changes a rule</div><p>Business analysts, in theory. In practice mostly developers.</p></div>
+    <div class="card way" style="--wc:var(--orb)"><div class="wl"><span class="lt">C</span><b>Policy as code</b></div>
+      <div class="k">The idea</div><p>A decision point apart from the apps; policies in a language, versioned in Git, shipped as bundles.</p>
+      <div class="k">Where you see it</div><p>Open Policy Agent (Rego), Cedar and Amazon Verified Permissions, Cerbos, OpenFGA and Zanzibar.</p>
+      <div class="k">Who changes a rule</div><p>Engineers and security teams, by pull request with tests in CI.</p></div>
+    <div class="card way" style="--wc:var(--pol)"><div class="wl"><span class="lt">D</span><b>Own a small decision service</b></div>
+      <div class="k">The idea</div><p>A fixed catalogue of typed questions; rules as dated data with reasons and tests.</p>
+      <div class="k">Where you see it</div><p>Rules as Code (OpenFisca, Catala), Uber's support policy engine, DoorDash's fraud rules. Our phase 1.</p>
+      <div class="k">Who changes a rule</div><p>Engineers first; rule owners once a purpose-built studio exists.</p></div>
+  </div>
+  <div class="abs nope" style="left:64px;top:566px;width:1152px"><i class="ic" data-i="x"></i><div><b>Not a decider: an LLM reading the policy PDF.</b> <span>It can't promise the same answer twice, and a wrong answer is still the company's answer. Page 14 covers where it does help.</span></div></div>
+</section>
+
+<!-- ============ OPTION A ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd oph">
+    <div class="kicker" style="--c:var(--cod)">Option A · Keep it in the HR system</div>
+    <h2 class="t">The right record, but it can't tell anyone why</h2>
+    <p class="lead">The HR system already holds balances and postings, so keeping rules beside them is the default. It breaks when every other channel needs the same rule and its reason.</p>
+  </div>
+  <div class="abs card md" style="left:64px;top:214px;width:360px;height:358px;--wc:var(--cod);--wb:var(--cod-bg)">
+    <div class="lbl">In One App it would look like</div>
+    <div class="mb">Web · phone · kiosk · WhatsApp</div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb">BFF · HR adapter<small>asks the HR system for balances and eligibility</small></div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb hot">HR system: plans, accruals, eligibility<small>configured inside, by HR admins and consultants</small></div>
+    <div class="mrow" style="grid-template-columns:1fr 1fr;margin-top:10px">
+      <div class="mb bad">Studio, Ask HR, Orbit X<small>no rule to ask; each keeps a copy</small></div>
+      <div class="mb bad">Attendance, payroll<small>their own copies of the rules</small></div>
+    </div>
+  </div>
+  <div class="abs card pc" style="left:444px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="check" style="color:var(--pol)"></i>What it does well</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="database" style="color:var(--pol)"></i><span><b>One record of transactions.</b> Balances, accruals and postings already live there.</span></li>
+      <li><i class="ic" data-i="calendar" style="color:var(--pol)"></i><span><b>Effective-dated setup.</b> SuccessFactors business rules have carried dates since 2014; Workday business processes are dated too.</span></li>
+      <li><i class="ic" data-i="sliders" style="color:var(--pol)"></i><span><b>Configuration, not app code.</b> Built in a sandbox tenant and moved to production.</span></li>
+      <li><i class="ic" data-i="eye" style="color:var(--pol)"></i><span><b>Admin debugging.</b> SuccessFactors Rule Trace and simulator; Workday's “Evaluate Absence Eligibility”.</span></li>
+    </ul>
+  </div>
+  <div class="abs card pc" style="left:840px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="warn" style="color:#C2412D"></i>Where it breaks</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="info" style="color:#C2412D"></i><span><b>No “why” through the API.</b> None of the platforms we looked at returns structured reasons for a balance.</span></li>
+      <li><i class="ic" data-i="layers" style="color:#C2412D"></i><span><b>One system, many copies.</b> Attendance, payroll, vendors and apps keep their own: the drift on page 5.</span></li>
+      <li><i class="ic" data-i="lock" style="color:#C2412D"></i><span><b>Consultant-only in SAP HCM.</b> Quotas sit in tables and schemas; a misplaced rule silently breaks them.</span></li>
+      <li><i class="ic" data-i="history" style="color:#C2412D"></i><span><b>Migration debt.</b> SAP HCM mainstream maintenance ends 31 Dec 2027 (extended to 2030); rules held only in its setup must be dug out.</span></li>
+      <li><i class="ic" data-i="target" style="color:#C2412D"></i><span><b>Nothing for targeting.</b> Studio and Orbit X can't ask it “who qualifies?”.</span></li>
+    </ul>
+  </div>
+  <div class="abs vd2" style="left:64px;top:590px;width:1152px"><div class="vk">Verdict</div><div class="vt">Keep the HR system as <b>the record of balances and transactions</b>. Don't make it the place every channel asks “why”.</div><div class="sc"><div>Who can change it<span class="rt" data-r="2"></span></div><div>How far it scales<span class="rt" data-r="1"></span></div></div></div>
+</section>
+
+<!-- ============ OPTION B ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd oph">
+    <div class="kicker" style="--c:var(--app)">Option B · Buy a rules engine</div>
+    <h2 class="t">Readable tables, heavy platforms, a promise rarely kept</h2>
+    <p class="lead">Decision tables are the clearest way to show a rule to its owner. The cost is the platform around them, and the hope that business users will write the rules.</p>
+  </div>
+  <div class="abs card md" style="left:64px;top:214px;width:360px;height:358px;--wc:var(--app);--wb:var(--app-bg)">
+    <div class="lbl">In One App it would look like</div>
+    <div class="mb">Web · phone · Studio · Ask HR · Orbit X</div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb">BFF · PolicyPort</div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb hot">Rules engine<small>a JVM suite as a remote service (Drools, Camunda, ODM), or Zen embedded in Node</small></div>
+    <div class="ma"><i class="ic" data-i="down" style="transform:rotate(180deg)"></i></div>
+    <div class="mb">Vendor editor<small>tables authored and released in the suite's own tool</small></div>
+    <div class="mb bad" style="margin-top:8px">Effective dates<small>ours to add: DMN has no valid-from or valid-to</small></div>
+  </div>
+  <div class="abs card pc" style="left:444px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="check" style="color:var(--pol)"></i>What it does well</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="grid" style="color:var(--pol)"></i><span><b>Tables owners can read.</b> DMN is an OMG standard; its UNIQUE hit policy fails when two rows match, so overlaps surface.</span></li>
+      <li><i class="ic" data-i="shieldcheck" style="color:var(--pol)"></i><span><b>Full governance in the big suites.</b> IBM ODM has releases, change and validation steps with approvals, and dates on rules.</span></li>
+      <li><i class="ic" data-i="bolt" style="color:var(--pol)"></i><span><b>Fast and embeddable at the light end.</b> GoRules Zen: Rust core, Node binding, MIT, JSON models; about 91,000 evaluations a second per core (vendor's figure).</span></li>
+      <li><i class="ic" data-i="info" style="color:var(--pol)"></i><span><b>A clear “why”.</b> A single table with no chaining explains itself: the row that matched, and its inputs.</span></li>
+    </ul>
+  </div>
+  <div class="abs card pc" style="left:840px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="warn" style="color:#C2412D"></i>Where it breaks</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="users" style="color:#C2412D"></i><span><b>Business authoring rarely sticks.</b> Fowler: it “can sound plausible but rarely works out in practice”. The engine becomes a second codebase.</span></li>
+      <li><i class="ic" data-i="calendar" style="color:#C2412D"></i><span><b>Weak on dates.</b> DMN has no valid-from or valid-to and is awkward with time zones.</span></li>
+      <li><i class="ic" data-i="refresh" style="color:#C2412D"></i><span><b>Platform churn.</b> Camunda 7 Community ended Oct 2025; Camunda 8 needs a paid licence in production; Red Hat's decision product moved to IBM.</span></li>
+      <li><i class="ic" data-i="rupee" style="color:#C2412D"></i><span><b>Cost and distance.</b> JVM suites sit outside our Node BFF; ODM prices per processor unit, unpublished; Zen's approvals are Enterprise-only.</span></li>
+    </ul>
+  </div>
+  <div class="abs vd2" style="left:64px;top:590px;width:1152px"><div class="vk">Verdict</div><div class="vt">Borrow <b>the decision-table view and its overlap discipline</b> for the Policy studio. Don't buy a suite; keep Zen as an option behind our core.</div><div class="sc"><div>Who can change it<span class="rt" data-r="2"></span></div><div>How far it scales<span class="rt" data-r="3"></span></div></div></div>
+</section>
+
+<!-- ============ OPTION C ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd oph">
+    <div class="kicker" style="--c:var(--orb)">Option C · Policy as code</div>
+    <h2 class="t">The best architecture, built for yes and no</h2>
+    <p class="lead">Policy-as-code engines split deciding from enforcing and make every decision fast, testable and logged. They answer “may this happen?”, not “how many days?”, and only engineers write them.</p>
+  </div>
+  <div class="abs card md" style="left:64px;top:214px;width:360px;height:358px;--wc:var(--orb);--wb:var(--orb-bg)">
+    <div class="lbl">In One App it would look like</div>
+    <div class="mb">Web · phone · Studio · Ask HR · Orbit X</div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb">BFF · enforcement point (PEP)<small>sends the person's attributes and the action</small></div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb hot">Decision point (PDP)<small>OPA or Cedar, embedded as WebAssembly or a sidecar; allow or deny, with policy ids</small></div>
+    <div class="ma"><i class="ic" data-i="down" style="transform:rotate(180deg)"></i></div>
+    <div class="mb">Git, then signed bundles (PAP)<small>engineers write policies; CI runs the tests</small></div>
+    <div class="mb bad" style="margin-top:8px">“12 days a year”<small>awkward: Cedar can only allow or deny</small></div>
+  </div>
+  <div class="abs card pc" style="left:444px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="check" style="color:var(--pol)"></i>What it does well</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="layers" style="color:var(--pol)"></i><span><b>Roles that outlived XACML.</b> Administration, decision, enforcement, information. OpenID AuthZEN 1.0 (Jan 2026) now standardises the call.</span></li>
+      <li><i class="ic" data-i="bolt" style="color:var(--pol)"></i><span><b>Fast and provable.</b> Cedar: median 4–11 µs, deny by default, forbid wins, returns the deciding policies, checkable by a solver.</span></li>
+      <li><i class="ic" data-i="check" style="color:var(--pol)"></i><span><b>Engineering hygiene.</b> OPA: tests in CI, signed bundles, decision logs with an id and the bundle revision.</span></li>
+      <li><i class="ic" data-i="globe" style="color:var(--pol)"></i><span><b>Healthy projects.</b> OPA is CNCF graduated; in 2025 Cedar joined the CNCF Sandbox and OpenFGA reached Incubating.</span></li>
+    </ul>
+  </div>
+  <div class="abs card pc" style="left:840px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="warn" style="color:#C2412D"></i>Where it breaks</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="x" style="color:#C2412D"></i><span><b>Yes or no only.</b> Cedar can't return a value; we found no case of OPA used for HR entitlements.</span></li>
+      <li><i class="ic" data-i="code" style="color:#C2412D"></i><span><b>Engineers only.</b> Rego is hard to learn; none of these languages suits HR authors.</span></li>
+      <li><i class="ic" data-i="calendar" style="color:#C2412D"></i><span><b>No effective dating.</b> Pass the date in and compare; a “version” is a bundle revision.</span></li>
+      <li><i class="ic" data-i="database" style="color:#C2412D"></i><span><b>The hard part moves to data.</b> Airbnb's Himeji needed a change-data pipeline to keep facts fresh; OPA holds data at about 20× its JSON size.</span></li>
+      <li><i class="ic" data-i="calc" style="color:#C2412D"></i><span><b>Number traps.</b> OPA compiled to WebAssembly does decimal arithmetic differently from its Go engine: risky for hours and money.</span></li>
+    </ul>
+  </div>
+  <div class="abs vd2" style="left:64px;top:590px;width:1152px"><div class="vk">Verdict</div><div class="vt">Adopt <b>its architecture everywhere, and Cedar-style permit and forbid for access</b> in phase 4. Wrong tool for values HR must own.</div><div class="sc"><div>Who can change it<span class="rt" data-r="1"></span></div><div>How far it scales<span class="rt" data-r="3"></span></div></div></div>
+</section>
+
+<!-- ============ OPTION D ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd oph">
+    <div class="kicker" style="--c:var(--pol)">Option D · Own a small decision service</div>
+    <h2 class="t">Narrow, dated and explained, if we keep it small</h2>
+    <p class="lead">This is phase 1. The evidence backs a narrow engine for one domain, and warns about what happens when it grows into a language.</p>
+  </div>
+  <div class="abs card md" style="left:64px;top:214px;width:360px;height:358px;--wc:var(--pol);--wb:var(--pol-bg)">
+    <div class="lbl">In One App it looks like</div>
+    <div class="mb">Web · phone · Studio · Ask HR · Orbit X</div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb">BFF · PolicyPort<small>one batch per request, cached by ruleset hash</small></div>
+    <div class="ma"><i class="ic" data-i="down"></i></div>
+    <div class="mb hot">@one/policy, embedded or on :4100<small>typed questions; value, reason, rule and version</small></div>
+    <div class="ma"><i class="ic" data-i="down" style="transform:rotate(180deg)"></i></div>
+    <div class="mb">Rule files today, a store tomorrow<small>dated versions with tests; the Policy studio edits them</small></div>
+    <div class="mb bad" style="margin-top:8px">Ours to maintain<small>studio, store and logs are ours to build</small></div>
+  </div>
+  <div class="abs card pc" style="left:444px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="check" style="color:var(--pol)"></i>What it does well</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="target" style="color:var(--pol)"></i><span><b>What Fowler recommends.</b> If you need an engine, a narrow one for one domain, no chaining, heavily tested.</span></li>
+      <li><i class="ic" data-i="calendar" style="color:var(--pol)"></i><span><b>Dates built in.</b> Like OpenFisca, which keys every value by date with its legal source. Closer to HR dating than any policy-as-code engine.</span></li>
+      <li><i class="ic" data-i="info" style="color:var(--pol)"></i><span><b>Reasons as output.</b> Value, rule, version and words: what HR systems can't return.</span></li>
+      <li><i class="ic" data-i="route" style="color:var(--pol)"></i><span><b>A proven way to change.</b> Uber's policy engine: draft, shadow, frozen final, live. Evaluation is cheap (about 100 µs there).</span></li>
+    </ul>
+  </div>
+  <div class="abs card pc" style="left:840px;top:214px;width:376px;height:358px">
+    <h4><i class="ic" data-i="warn" style="color:#C2412D"></i>Where it breaks</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="code" style="color:#C2412D"></i><span><b>The inner-platform trap.</b> If conditions grow into a language, we rebuild a programming language, badly.</span></li>
+      <li><i class="ic" data-i="user" style="color:#C2412D"></i><span><b>Engineers edit it today.</b> HR can't change a rule without us until the Policy studio.</span></li>
+      <li><i class="ic" data-i="branch" style="color:#C2412D"></i><span><b>Ties and gaps.</b> Priority numbers hide intent; from–until allows gaps. Catala makes conflicts an error.</span></li>
+      <li><i class="ic" data-i="history" style="color:#C2412D"></i><span><b>Parity with old code, not with reality.</b> No decision log, no shadow against the HR system yet.</span></li>
+    </ul>
+  </div>
+  <div class="abs vd2" style="left:64px;top:590px;width:1152px"><div class="vk">Verdict</div><div class="vt">Keep it as <b>the spine</b>, harden it with these lessons, and give owners the Policy studio. Configurable later, not today.</div><div class="sc"><div>Who can change it<span class="rt" data-r="1"></span></div><div>How far it scales<span class="rt" data-r="3"></span></div></div></div>
+</section>
+
+<!-- ============ LLM ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd">
+    <div class="kicker" style="--c:#C2412D">The non-option</div>
+    <h2 class="t">An LLM can help with rules, but must not decide</h2>
+    <p class="lead">Letting a model read the policy PDF and answer is the fastest demo and the weakest system. The evidence is consistent.</p>
+  </div>
+  <div class="abs card pc" style="left:64px;top:214px;width:560px;height:370px">
+    <h4><i class="ic" data-i="x" style="color:#C2412D"></i>Why not as the decider</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="scale" style="color:#C2412D"></i><span><b>The company owns the answer.</b> In Moffatt v. Air Canada (Feb 2024) the airline was held liable for its chatbot's wrong refund advice.</span></li>
+      <li><i class="ic" data-i="warn" style="color:#C2412D"></i><span><b>Wrong too often.</b> Stanford found legal research AI tools hallucinating on more than 17% of queries.</span></li>
+      <li><i class="ic" data-i="refresh" style="color:#C2412D"></i><span><b>Not repeatable.</b> 1,000 identical runs at temperature 0 gave 80 different outputs (Thinking Machines, Sep 2025).</span></li>
+      <li><i class="ic" data-i="code" style="color:#C2412D"></i><span><b>Drafting isn't reliable either.</b> LLM-written decision models matched the reference on about half the test scenarios in a 2026 study.</span></li>
+      <li><i class="ic" data-i="shield" style="color:#C2412D"></i><span><b>Regulators treat it differently.</b> The EU AI Act lists AI in employment decisions as high-risk; rules written solely by people fall outside its definition (Recital 12). India's DPDP Act asks for accurate, consistent data in decisions.</span></li>
+    </ul>
+  </div>
+  <div class="abs card pc" style="left:656px;top:214px;width:560px;height:370px">
+    <h4><i class="ic" data-i="check" style="color:var(--pol)"></i>Where it helps, behind the same checks</h4>
+    <ul style="margin-top:6px">
+      <li><i class="ic" data-i="edit" style="color:var(--pol)"></i><span><b>Draft a rule version from a new circular</b>, for the owner to check, test and approve like any other draft.</span></li>
+      <li><i class="ic" data-i="check" style="color:var(--pol)"></i><span><b>Propose test cases</b>: boundary dates, part days, the person who joined mid-year.</span></li>
+      <li><i class="ic" data-i="translate" style="color:var(--pol)"></i><span><b>Explain an answer</b> in plain words or Hindi, starting from the engine's reason, never from the PDF.</span></li>
+      <li><i class="ic" data-i="message" style="color:var(--pol)"></i><span><b>Find gaps</b>: Ask HR questions no answer covers, and rules no one asks about.</span></li>
+    </ul>
+    <div class="today" style="margin-top:12px;padding:12px 14px"><i class="ic" data-i="shieldcheck"></i><p style="font-size:13px"><b>Our line:</b> the engine decides. A model may draft, test and explain, and everything it drafts goes through the same tests, review and dates.</p></div>
+  </div>
+</section>
+
+<!-- ============ MATRIX ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--app)">Side by side</div>
+    <h2 class="t">The four options against the eight requirements</h2>
+  </div>
+  <div class="abs card" style="left:64px;top:150px;width:1152px;padding:14px 12px 6px">
+    <table class="mx">
+      <tr><th></th><th><span class="lt" style="background:var(--cod)">A</span>HR system</th><th><span class="lt" style="background:var(--app)">B</span>Rules engine</th><th><span class="lt" style="background:var(--orb)">C</span>Policy as code</th><th><span class="lt" style="background:var(--pol)">D</span>Own service, today</th></tr>
+      <tr><td><span>R1</span>Decided once</td><td><span class="rt" data-r="1"></span>per system; others copy</td><td><span class="rt" data-r="3"></span>if every app asks</td><td><span class="rt" data-r="3"></span>if every app asks</td><td class="dd"><span class="rt" data-r="3"></span>every channel asks</td></tr>
+      <tr><td><span>R2</span>Explains itself</td><td><span class="rt" data-r="0"></span>admin reports only</td><td><span class="rt" data-r="2"></span>matched row, traces</td><td><span class="rt" data-r="1"></span>policy ids, no words</td><td class="dd"><span class="rt" data-r="3"></span>reason, rule, version</td></tr>
+      <tr><td><span>R3</span>Knows dates</td><td><span class="rt" data-r="2"></span>dated configuration</td><td><span class="rt" data-r="1"></span>DMN: pass the date in</td><td><span class="rt" data-r="1"></span>pass the date in</td><td class="dd"><span class="rt" data-r="3"></span>from–until, as of</td></tr>
+      <tr><td><span>R4</span>Owned and approved</td><td><span class="rt" data-r="2"></span>sandbox, transport</td><td><span class="rt" data-r="2"></span>suites yes; light ones paid</td><td><span class="rt" data-r="2"></span>pull request review</td><td class="dd"><span class="rt" data-r="2"></span>named in file; reviewed PR</td></tr>
+      <tr><td><span>R5</span>Tested before live</td><td><span class="rt" data-r="1"></span>by hand, in a sandbox</td><td><span class="rt" data-r="2"></span>scenarios beside the model</td><td><span class="rt" data-r="3"></span>tests in CI</td><td class="dd"><span class="rt" data-r="3"></span>tests inside each rule</td></tr>
+      <tr><td><span>R6</span>Fails safe</td><td><span class="rt" data-r="1"></span>apps fall back to copies</td><td><span class="rt" data-r="2"></span>up to the caller</td><td><span class="rt" data-r="3"></span>deny by default</td><td class="dd"><span class="rt" data-r="3"></span>fails closed</td></tr>
+      <tr><td><span>R7</span>Attributes, not names</td><td><span class="rt" data-r="1"></span>sees the whole record</td><td><span class="rt" data-r="2"></span>what you send</td><td><span class="rt" data-r="3"></span>input document</td><td class="dd"><span class="rt" data-r="3"></span>attributes only</td></tr>
+      <tr><td><span>R8</span>Changes without a deploy</td><td><span class="rt" data-r="3"></span>configuration</td><td><span class="rt" data-r="3"></span>hot deploy</td><td><span class="rt" data-r="2"></span>bundles, but code</td><td class="dd"><span class="rt" data-r="1"></span>file and deploy, for now</td></tr>
+      <tr class="eng"><td><span>E1</span>Who can change a rule</td><td><span class="rt" data-r="2"></span>HR admins, consultants</td><td><span class="rt" data-r="2"></span>analysts, in theory</td><td><span class="rt" data-r="1"></span>engineers</td><td class="dd"><span class="rt" data-r="1"></span>engineers, until phase 3</td></tr>
+      <tr class="eng"><td><span>E2</span>How far it scales</td><td><span class="rt" data-r="1"></span>vendor API limits</td><td><span class="rt" data-r="3"></span>~91k evaluations/s/core</td><td><span class="rt" data-r="3"></span>microseconds, sidecars</td><td class="dd"><span class="rt" data-r="3"></span>embedded, batched, cached</td></tr>
+      <tr class="eng"><td><span>E3</span>Cost and lock-in</td><td><span class="rt" data-r="1"></span>vendor and consultants</td><td><span class="rt" data-r="1"></span>licences, churn</td><td><span class="rt" data-r="3"></span>open source</td><td class="dd"><span class="rt" data-r="2"></span>ours to maintain</td></tr>
+      <tr class="eng"><td><span>E4</span>Fits our Node stack</td><td><span class="rt" data-r="2"></span>through adapters</td><td><span class="rt" data-r="1"></span>JVM remote; Zen fits</td><td><span class="rt" data-r="2"></span>WebAssembly in Node</td><td class="dd"><span class="rt" data-r="3"></span>pure TypeScript</td></tr>
+    </table>
+  </div>
+  <p class="abs" style="left:64px;top:622px;width:1152px;font-size:11.5px;color:var(--faint)">Three dots: strong; none: missing. Judgements from the research in docs/policy/reports, for HR value rules at One App's scale. Vendor speed figures are the vendors' own.</p>
+</section>
+
+<!-- ============ SCALE VS CONFIG ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--app)">Scalable or configurable?</div>
+    <h2 class="t">Each option picks a corner; only one has a path to both</h2>
+  </div>
+  <svg class="abs" id="quad" style="left:64px;top:150px" width="640" height="480"></svg>
+  <div class="abs" style="left:740px;top:160px;width:476px">
+    <ul class="pts">
+      <li><i class="ic" data-i="database"></i><span><b>A gives HR control, inside one system.</b> Admins change plans, but no other channel can ask for the rule or its reason.</span></li>
+      <li><i class="ic" data-i="grid"></i><span><b>B promises both.</b> Fast engines and readable tables, but authoring drifts back to developers and the platform costs.</span></li>
+      <li><i class="ic" data-i="code"></i><span><b>C scales furthest</b>, in microseconds at every service, but only engineers can write it, and only for yes or no.</span></li>
+      <li><i class="ic" data-i="scale"></i><span><b>D starts engineer-owned</b> and already reaches every channel. The Policy studio is the shortest path to the top-right: owners change rules, the engine keeps them safe.</span></li>
+    </ul>
+    <div class="today" style="margin-top:14px;padding:12px 14px"><i class="ic" data-i="arrow"></i><p style="font-size:13px">The move that matters is to the right: making a rule changeable by its owner <b>without</b> losing dates, tests and reasons.</p></div>
+  </div>
+</section>
+
+<!-- ============ THE CHOICE ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">The choice</div>
+    <h2 class="t">Own the contract, borrow the best of the others</h2>
+    <p class="lead">Not one option, but one spine. Each of the others contributes the part it does best, and nothing it does badly.</p>
+  </div>
+  <div class="abs card" style="left:64px;top:214px;width:1152px;padding:16px 20px;background:var(--pol-bg);border-color:#BFE5DE;display:flex;gap:16px;align-items:center">
+    <span class="lt" style="flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:19px;color:#fff;background:var(--pol)">D</span>
+    <div><b style="font-family:var(--display);font-size:19px;color:var(--navy);font-weight:800">The spine: our own decision service</b><div style="font-size:13.2px;color:var(--pol-ink);margin-top:3px;line-height:1.45">Typed questions, dated versions, a reason with every answer, tests inside rules, fails closed. Hardened: overlaps, ties and gaps become load errors; approved versions are frozen; overrides name the rule they override; durations like “one year of service” are defined per question.</div></div>
+  </div>
+  <div class="bd chs" style="top:330px">
+    <div class="card ch"><span class="lt" style="background:var(--cod)">A</span><div><b>From the HR system: it stays the record</b><span>Balances, accruals, requests and approvals stay there. The engine never stores a balance; shadow runs compare its answers with the HR system's outcomes.</span></div></div>
+    <div class="card ch"><span class="lt" style="background:var(--app)">B</span><div><b>From rules engines: tables for owners</b><span>The Policy studio shows each question as a decision table: versions as rows, conditions as columns. Overlapping rows are an error, as in DMN's UNIQUE.</span></div></div>
+    <div class="card ch"><span class="lt" style="background:var(--orb)">C</span><div><b>From policy as code: the architecture</b><span>Decision, enforcement, information and administration roles; signed rulesets; a decision log with id and ruleset hash; Cedar-style permit and forbid for access in phase 4.</span></div></div>
+    <div class="card ch"><span class="lt" style="background:#C2412D">✕</span><div><b>From LLMs: help, never the answer</b><span>Drafts, tests and plain-word explanations, all through the same review. The engine is the only thing that decides.</span></div></div>
+  </div>
+  <div class="abs refuse" style="left:64px;top:560px;width:1152px"><b><i class="ic" data-i="refresh"></i>We would revisit this choice if</b><p>HR needs conditions our simple comparisons can't express (then adopt Zen's JSON decision model behind the same core and contract); MSIL already licenses a rules suite it wants to standardise on (asked on page 37); or the HR system gains an API that returns reasons with its answers.</p></div>
+</section>
+
+<!-- ============ SYSTEM PICTURE ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">How it looks in the system</div>
+    <h2 class="t">The target: four roles, one engine, every channel asking</h2>
+  </div>
+  <div class="sys" style="left:64px;top:148px;width:1152px;height:500px">
+    <svg width="1152" height="500" id="sysl"></svg>
+    <div class="sb" style="left:0;top:0;width:1152px;height:50px;display:flex;align-items:center;gap:10px;background:var(--app-bg);border-color:#CDD2FA"><span style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--app-ink);width:120px">Who asks</span>
+      <span class="chip">Web, phone, kiosk, WhatsApp</span><span class="chip">Studio placements</span><span class="chip">Ask HR answers</span><span class="chip">Orbit X cohorts</span><span class="chip">HR approvals</span></div>
+    <div class="sb" style="left:300px;top:84px;width:552px;height:62px"><span class="role">PEP</span>Experience API (BFF) · PolicyPort<small>Sends attributes and a date; one batch per request; cached by ruleset hash; enforces the answer, fails closed.</small></div>
+    <div class="sb" style="left:0;top:180px;width:256px;height:200px"><span class="role">PAP</span>Policy studio, in Studio<small>Rule owners draft; a second person approves.</small>
+      <div class="chipline"><span>Draft</span><span>Check</span><span>Dry run</span><span>Approve</span><span>Shadow</span><span>Release</span><span>Roll back</span></div>
+      <div class="inner" style="margin-top:10px">Rule store<small>versioned; approved versions frozen; files for import and export</small></div></div>
+    <div class="sb pdp" style="left:300px;top:180px;width:552px;height:200px"><span class="role">PDP</span>Policy Engine · @one/policy<small>Embedded in the BFF and as a service; loads only signed rulesets whose tests pass.</small>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <div class="inner">Policy rules<small>values, limits, checks, eligibility; dated versions with reasons</small></div>
+        <div class="inner">Access rules · phase 4<small>permit and forbid, deny by default; Cedar-style</small></div>
+      </div>
+      <div class="inner" style="margin-top:10px;background:#F7FBFA">Typed question catalogue<small>the contract every caller uses, versioned add-only</small></div></div>
+    <div class="sb" style="left:896px;top:180px;width:256px;height:200px"><span class="role">PIP</span>People model<small>Attributes only: site and its state, kind of work, grade, shift, tenure, settlement cover. Never names.</small>
+      <div class="inner" style="margin-top:10px">Fed from the HR system<small>through its adapter; the engine never reads another system's data</small></div></div>
+    <div class="sb" style="left:300px;top:414px;width:552px;height:70px">Decision log<small>Question, rule, version, ruleset hash, date and outcome; no names. Read by audit, and as counts by Orbit X.</small></div>
+    <div class="sb" style="left:896px;top:414px;width:256px;height:70px;background:var(--cod-bg)">Systems of record<small>HR system, attendance, payroll keep balances and transactions.</small></div>
+    <div class="sb" style="left:0;top:414px;width:256px;height:70px;background:#FFF8EC;border-color:#F3D9A8">Shadow and parity<small>New rules answer beside old ones; mismatches logged.</small></div>
+  </div>
+</section>
+
+<!-- ============ ROLLOUT ============ -->
+<section class="page" data-sec="The options">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--app)">How it rolls out</div>
+    <h2 class="t">One domain at a time, proven before it's switched on</h2>
+    <p class="lead">Rules-engine programmes usually fail as big-bang migrations. The patterns that work all compare old and new before anyone depends on the new.</p>
+  </div>
+  <div class="abs card" style="left:64px;top:214px;width:1152px;padding:8px 10px">
+    <table class="ro">
+      <tr><td>Big bang</td><td><span class="tag st-bad">Avoid</span></td><td>Switch every rule at once and retire the old code on the day.</td><td>Canada's Phoenix pay system skipped the gradual rollout and parallel run Gartner advised. Thoughtworks' legacy-displacement patterns exist to avoid big-bang, feature-parity rewrites.</td></tr>
+      <tr><td>Strangler, by domain</td><td><span class="tag st-ok">Done</span></td><td>Leave and extra hours moved first; calendars, leave types and claims next.</td><td>Each domain ships on its own; the rest of the app is untouched.</td></tr>
+      <tr><td>Golden-file parity</td><td><span class="tag st-ok">Done</span></td><td>630 leave cases from the old code; Ask HR 47 questions × 3 askers.</td><td>Next: a second golden file from real past outcomes, so we match the policy, not just the old code.</td></tr>
+      <tr><td>Read-only first</td><td><span class="tag st-ok">Done</span></td><td>The Rules page shows every rule in words before anyone can edit one.</td><td>Surfaces wording and ownership questions while nothing can break.</td></tr>
+      <tr><td>Shadow, then switch</td><td><span class="tag t-app">Phase 2</span></td><td>Ask both the HR system and the engine; serve the HR system's answer; log mismatches without names.</td><td>GitHub's Scientist pattern. A fixed period and exit criteria, so two systems don't run for years.</td></tr>
+      <tr><td>Canary by site</td><td><span class="tag t-app">Phase 2</span></td><td>Switch one plant at a time, with a flag per question.</td><td>A mistake reaches one site, not every site.</td></tr>
+      <tr><td>Dry run before release</td><td><span class="tag t-stu">Phase 3</span></td><td>“Who would this change affect, and how?” in counts, inside the Policy studio.</td><td>The rules version of OPA Gatekeeper's audit mode.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ DIVIDER 03 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">03</div>
+  <div class="divbox"><div class="kicker" style="--c:#4FD1BC;color:#8EE6D7">The design</div><h2 class="divt">How our engine thinks</h2><p class="divs">The choices behind phase 1, in four pages: principles, questions, rules as data, and how it runs and fails. The deep dive has every detail.</p></div>
+  <svg class="abs stack" data-lit="pol" data-dim="app,stu,orb,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ PRINCIPLES ============ -->
+<section class="page" data-sec="The design">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Principles</div>
+    <h2 class="t">Six principles, and the line we drew around the engine</h2>
+    <p class="lead">Each principle answers one of the eight requirements. The boundary keeps the engine small enough to trust.</p>
+  </div>
+  <div class="abs prn" style="left:64px;top:214px;width:740px">
+    <div class="card pr"><span class="num">1</span><div><b>Ask questions, not rules</b><span>Callers ask from a fixed catalogue (<code>leave.notice</code>) and never see how rules are arranged. R1</span></div></div>
+    <div class="card pr"><span class="num">2</span><div><b>Rules are data</b><span>JSON with an owner, dated versions, a reason, an approver and tests, outside the code. R3 R4 R8</span></div></div>
+    <div class="card pr"><span class="num">3</span><div><b>Every answer carries its reason</b><span>Value, reason in words, rule id, version and dates, every time. R2</span></div></div>
+    <div class="card pr"><span class="num">4</span><div><b>Attributes in, never names</b><span>Callers send plant, kind of work, shift, grade. The engine keeps nothing about people. R7</span></div></div>
+    <div class="card pr"><span class="num">5</span><div><b>Fail closed</b><span>A broken rule never loads; a missing answer is never guessed. R5 R6</span></div></div>
+    <div class="card pr"><span class="num">6</span><div><b>Configure the many, code the few</b><span>Values and conditions are data. A new kind of question is code, reviewed like code.</span></div></div>
+  </div>
+  <div class="abs" style="left:828px;top:214px;width:388px;display:flex;flex-direction:column;gap:12px">
+    <div class="card isnt">
+      <h4><i class="ic" data-i="check" style="color:var(--pol)"></i>The engine is</h4>
+      <ul style="margin-top:6px">
+        <li><i class="ic" data-i="check" style="color:var(--pol)"></i>The answer to policy questions: entitlements, limits, notice, eligibility, checks.</li>
+        <li><i class="ic" data-i="check" style="color:var(--pol)"></i>The reason and the history behind each answer.</li>
+        <li><i class="ic" data-i="check" style="color:var(--pol)"></i>One catalogue every app, Studio and Orbit X asks.</li>
+      </ul>
+    </div>
+    <div class="card isnt">
+      <h4><i class="ic" data-i="x" style="color:#C2412D"></i>The engine isn't</h4>
+      <ul style="margin-top:6px">
+        <li><i class="ic" data-i="x" style="color:#C2412D"></i>The system of record: balances, requests and approvals stay in HR systems.</li>
+        <li><i class="ic" data-i="x" style="color:#C2412D"></i>A workflow engine: who approves next is routing, not policy.</li>
+        <li><i class="ic" data-i="x" style="color:#C2412D"></i>A scripting language, a store of personal data, or an AI.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="page" data-sec="The design">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">The contract</div>
+    <h2 class="t">Ask a question, get an answer and its reason</h2>
+  </div>
+  <div class="abs" style="left:64px;top:156px;width:470px;display:flex;flex-direction:column;gap:12px">
+    <div class="card kq"><div class="ibox" style="background:var(--pol-bg);color:var(--pol)"><i class="ic" data-i="list"></i></div><div><b>Lookups <small>7</small></b><span>One rule gives a value: <code>leave.entitlement</code>, <code>leave.notice</code>, <code>leave.maxDays</code>, <code>extraHours.limits</code> …</span></div></div>
+    <div class="card kq"><div class="ibox" style="background:var(--pol-bg);color:var(--pol)"><i class="ic" data-i="shieldcheck"></i></div><div><b>Checks <small>2</small></b><span>Several rules applied to facts the caller sends: <code>leave.check</code> returns every blocker with the rule behind it, so no app re-implements the logic.</span></div></div>
+    <div class="card kq"><div class="ibox" style="background:var(--pol-bg);color:var(--pol)"><i class="ic" data-i="target"></i></div><div><b>Yes/no <small>1</small></b><span><code>eligibility.extraHours</code>. Studio can aim a placement at any yes/no question; Orbit X cohorts will ask the same.</span></div></div>
+    <div class="today" style="padding:12px 16px"><i class="ic" data-i="layers"></i><p style="font-size:12.8px">The catalogue is typed in <code>packages/contract</code>: every lookup names its fields, so Studio can list them and Ask HR can quote them.</p></div>
+  </div>
+<div class="abs code" style="left:558px;top:156px;width:658px;font-size:11.6px;line-height:1.5;padding:18px 20px"><span class="c">// POST /v1/decide: one person, one date, a batch of questions</span>
+{ <span class="s">"subject"</span>: { <span class="s">"attributes"</span>: { <span class="s">"persona"</span>: <span class="s">"shopfloor"</span>,
+      <span class="s">"locationId"</span>: <span class="s">"MSR-PLANT"</span>, <span class="s">"locationKind"</span>: <span class="s">"plant"</span>, <span class="s">"shiftCode"</span>: <span class="s">"A"</span> } },
+  <span class="s">"asOf"</span>: <span class="s">"2026-12-07"</span>,
+  <span class="s">"questions"</span>: [ { <span class="s">"q"</span>: <span class="s">"leave.notice"</span>, <span class="s">"context"</span>: { <span class="s">"leaveType"</span>: <span class="s">"PL"</span> } },
+                 { <span class="s">"q"</span>: <span class="s">"eligibility.extraHours"</span> } ] }
+
+<span class="c">// 200: every answer names its rule, version, dates and reason</span>
+{ <span class="s">"asOf"</span>: <span class="s">"2026-12-07"</span>, <span class="hl"><span class="s">"rulesetHash"</span>: <span class="s">"a2a83766"</span></span>,
+  <span class="s">"answers"</span>: [
+   { <span class="s">"q"</span>: <span class="s">"leave.notice"</span>, <span class="s">"value"</span>: { <span class="s">"fromDays"</span>: <span class="n">3</span>, <span class="s">"hours"</span>: <span class="n">48</span> },
+     <span class="hl"><span class="s">"rule"</span>: { <span class="s">"id"</span>: <span class="s">"LV-NOTICE-PL"</span>, <span class="s">"version"</span>: <span class="n">1</span>, <span class="s">"from"</span>: <span class="s">"2026-01-01"</span>, … }</span>,
+     <span class="hl"><span class="s">"reason"</span>: <span class="s">"Privilege leave of 3 or more days needs 48 hours' notice, …"</span></span> },
+   { <span class="s">"q"</span>: <span class="s">"eligibility.extraHours"</span>, <span class="s">"value"</span>: <span class="n">true</span>,
+     <span class="s">"rule"</span>: { <span class="s">"id"</span>: <span class="s">"ELG-EXH-PLANT"</span>, … },
+     <span class="s">"reason"</span>: <span class="s">"Staff on a shift at a plant can claim extra hours …"</span> } ] }</div>
+  <p class="abs" style="left:558px;top:584px;width:658px;font-size:12.5px;line-height:1.45;color:var(--muted)">No names cross the seam: <code>employeeId</code> is optional and only for the caller's audit; rules never read it. An unknown question or missing context fails that answer alone, never the batch.</p>
+</section>
+
+<!-- ============ RULE ANATOMY ============ -->
+<section class="page" data-sec="The design">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Rules as data</div>
+    <h2 class="t">A rule has an owner, dated versions and its own tests</h2>
+  </div>
+<div class="abs code" style="left:64px;top:150px;width:560px;font-size:11.8px;line-height:1.5;padding:18px 20px"><span class="c">// config/policy/msil/leave-limits.json (one of 17)</span>
+{ <span class="s">"id"</span>: <span class="s">"LV-NOTICE-PL"</span>,  <span class="s">"question"</span>: <span class="s">"leave.notice"</span>,
+  <span class="s">"title"</span>: <span class="s">"Privilege leave of 3 or more days needs 48 hours' notice"</span>,
+  <span class="hl"><span class="s">"owner"</span>: <span class="s">"Leave policy, HR"</span></span>,
+  <span class="s">"versions"</span>: [ {
+    <span class="s">"version"</span>: <span class="n">1</span>, <span class="hl"><span class="s">"from"</span>: <span class="s">"2026-01-01"</span>, <span class="s">"until"</span>: <span class="n">null</span></span>,
+    <span class="s">"when"</span>: [ { <span class="s">"fact"</span>: <span class="s">"leaveType"</span>, <span class="s">"op"</span>: <span class="s">"in"</span>, <span class="s">"values"</span>: [<span class="s">"PL"</span>] } ],
+    <span class="s">"gives"</span>: { <span class="s">"fromDays"</span>: <span class="n">3</span>, <span class="s">"hours"</span>: <span class="n">48</span> },
+    <span class="hl"><span class="s">"reason"</span>: <span class="s">"Privilege leave of 3 or more days needs</span></span>
+<span class="hl"><span class="s">              48 hours' notice, so shift handover can be confirmed."</span></span>,
+    <span class="hl"><span class="s">"approvedBy"</span>: <span class="s">"Head of HR operations"</span></span>,
+    <span class="s">"note"</span>: <span class="s">"Moved out of the One App code; …"</span>
+  } ],
+  <span class="hl"><span class="s">"tests"</span>: [ { <span class="s">"name"</span>: <span class="s">"Privilege leave"</span>, <span class="s">"asOf"</span>: <span class="s">"2026-12-07"</span>,</span>
+<span class="hl">    <span class="s">"facts"</span>: { <span class="s">"leaveType"</span>: <span class="s">"PL"</span> }, <span class="s">"expect"</span>: { <span class="s">"fromDays"</span>: <span class="n">3</span>, <span class="s">"hours"</span>: <span class="n">48</span> } } ]</span> }</div>
+  <div class="abs" style="left:656px;top:150px;width:560px">
+    <div class="lbl">How one answer is picked, the same way every time</div>
+    <div class="lad2" style="margin-top:6px">
+      <div class="stp2"><span class="num">1</span><div><b>In force on the date</b><span>Only the version whose from–until covers <code>asOf</code> counts. Past answers replay exactly.</span></div></div>
+      <div class="stp2"><span class="num">2</span><div><b>Every condition holds</b><span>Conditions read attributes and context. A missing fact is never “in” a list.</span></div></div>
+      <div class="stp2"><span class="num">3</span><div><b>One winner</b><span>Highest priority, then the most conditions (the more specific rule), then the lowest id.</span></div></div>
+      <div class="stp2"><span class="num">4</span><div><b>Value with its reason</b><span>Or <code>null</code> with “no rule covers this”, never a default made up in code.</span></div></div>
+    </div>
+    <div class="refuse" style="margin-top:12px"><b><i class="ic" data-i="lock"></i>The engine refuses to start if</b><p>a rule is malformed, an answer has the wrong shape, two versions of one rule overlap on a day, or any rule's own test fails. 17 rules carry 19 checks today, plus 630 golden cases.</p></div>
+  </div>
+</section>
+
+<!-- ============ TOPOLOGY + FAIL CLOSED ============ -->
+<section class="page" data-sec="The design">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">How it runs</div>
+    <h2 class="t">One core, two ways to run it, and it fails closed</h2>
+    <p class="lead">The same <code>@one/policy</code> core runs inside the BFF or as its own service. Callers can't tell which: both sit behind <code>PolicyPort</code>.</p>
+  </div>
+  <div class="abs topo" style="left:64px;top:214px;width:560px">
+    <div class="bx2"><b><i class="ic" data-i="doc"></i>Rule files · config/policy/msil</b><span>Loaded and validated at start: shape, overlaps, every rule's tests.</span></div>
+    <div class="ar"><i class="ic" data-i="down"></i></div>
+    <div class="bx2 core"><b><i class="ic" data-i="scale"></i>Core · @one/policy</b><span>Catalogue, evaluator, reasons. Pure TypeScript, no I/O beyond reading rules.</span></div>
+    <div class="ar"><i class="ic" data-i="down"></i></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="bx2"><b><i class="ic" data-i="layers"></i>Embedded in the BFF</b><span>On Render today. No network hop.</span></div>
+      <div class="bx2"><b><i class="ic" data-i="globe"></i>Service on :4100</b><span><code>POST /v1/decide</code>, 2 s timeout. Local dev and e2e.</span></div>
+    </div>
+    <div class="ar"><i class="ic" data-i="down"></i></div>
+    <div class="bx2"><b><i class="ic" data-i="key"></i>PolicyPort in the BFF</b><span>One batch per request; answers kept a minute per set of attributes and day; <code>rulesetHash</code> in the cache key, so a rule change is seen at once.</span></div>
+  </div>
+  <div class="abs card" style="left:656px;top:214px;width:560px;padding:16px 18px">
+    <div class="lbl" style="margin-bottom:6px">When there's no answer</div>
+    <table class="ftab">
+      <tr><td><i class="ic" data-i="calendar"></i>Leave preview or application</td><td>Stops with 503 <code>unavailable</code>. Balances can't be read.</td></tr>
+      <tr><td><i class="ic" data-i="clock"></i>Extra hours</td><td>Still listed in the Inbox, but can't be approved.</td></tr>
+      <tr><td><i class="ic" data-i="layout"></i>Studio placement aimed at a question</td><td>Stays hidden.</td></tr>
+      <tr><td><i class="ic" data-i="message"></i>Ask HR answer quoting a rule</td><td>Says it can't answer now, instead of printing a stale number.</td></tr>
+      <tr><td><i class="ic" data-i="lock"></i>A rule with a failing test</td><td>The engine doesn't start; in embedded mode, the BFF doesn't either.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ DIVIDER 04 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">04</div>
+  <div class="divbox"><div class="kicker" style="--c:#B591F7;color:#D9C6FC">What runs today</div><h2 class="divt">Rules out of code, and saying why</h2><p class="divs">Phase 1 shipped on 14 Dec 2026, with two early pieces of the Policy studio. Everything here runs on synthetic data.</p></div>
+  <svg class="abs stack" data-lit="pol,stu,app" data-dim="orb,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ PHASE 1 NUMBERS ============ -->
+<section class="page" data-sec="What runs today">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">Phase 1</div>
+    <h2 class="t">Rules left the code, and no answer changed</h2>
+  </div>
+  <div class="bd stats5" style="top:150px">
+    <div class="card s5"><b>17</b><span>rules in 5 files: entitlement, reasons, limits, extra hours, eligibility</span></div>
+    <div class="card s5"><b>19</b><span>checks inside the rules, run every time the engine starts</span></div>
+    <div class="card s5"><b>10</b><span>typed questions in the catalogue</span></div>
+    <div class="card s5"><b>630</b><span>golden cases from the old code, matched message for message</span></div>
+    <div class="card s5"><b>0</b><span>BFF leave or extra-hours tests changed by the move</span></div>
+  </div>
+  <div class="abs card" style="left:64px;top:300px;width:720px;padding:16px 8px 8px">
+    <table class="wn">
+      <tr><th>Was, in the HR adapter</th><th>Now, a rule</th></tr>
+      <tr><td><code>LEAVE_TYPES[].annual</code>, <code>maxDays</code>, <code>noticeFromDays</code></td><td><code>LV-ENT-*</code>, <code>LV-MAX-*</code>, <code>LV-NOTICE-*</code></td></tr>
+      <tr><td><code>RULES.earnedNoticeHours</code>, leave year start</td><td><code>LV-NOTICE-PL</code>, <code>LV-YEAR-01</code></td></tr>
+      <tr><td><code>LEAVE_REASONS</code>, <code>reasonsFor</code></td><td><code>LV-RSN-*</code></td></tr>
+      <tr><td><code>blockersFor</code> (the policy part)</td><td>the <code>leave.check</code> question</td></tr>
+      <tr><td><code>EXTRA_HOURS</code> (50 / 42 / 16)</td><td><code>EXH-CAP-01</code> and <code>extraHours.check</code></td></tr>
+      <tr><td>tenant <code>earnedLeave*</code> copies</td><td>deleted; <code>LV-CARRY-*</code> and <code>LV-NOTICE-PL</code></td></tr>
+    </table>
+  </div>
+  <div class="abs" style="left:812px;top:300px;width:404px">
+    <div class="lbl">What stayed in the HR adapter</div>
+    <ul class="pts" style="margin-top:6px">
+      <li><i class="ic" data-i="database"></i><span>The system of record's own checks: <b>dates, balance, overlaps</b>, counting working days.</span></li>
+      <li><i class="ic" data-i="list"></i><span>Which leave types it offers, and their labels (rules in phase 2).</span></li>
+      <li><i class="ic" data-i="calendar"></i><span>Weekly offs and holidays per site (calendar rules in phase 2).</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ WHY ON SCREEN ============ -->
+<section class="page" data-sec="What runs today">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">For employees</div>
+    <h2 class="t">Every balance can now answer “Why?”</h2>
+    <p class="lead">The balance arrives with its rule, so the web and phone show the reason, the rule id, its version and the date it took effect. No screen holds the words.</p>
+  </div>
+  <div class="abs cropx" style="left:64px;top:222px;width:690px;height:412px"><img src="img/leave-why-desktop.png" style="width:1263px;left:-222px;top:-112px"></div>
+  <div class="abs phone" style="left:790px;top:206px;width:214px"><div class="scr" style="height:430px;position:relative;overflow:hidden"><img src="img/leave-why-phone.png" style="width:196px"></div></div>
+  <div class="abs" style="left:1036px;top:230px;width:180px;font-size:13px;line-height:1.5;color:var(--muted)"><b style="color:var(--ink)">On the web</b>, “Why?” on each balance card opens the reason in place.<br><br><b style="color:var(--ink)">On the phone</b>, the same reason sits under each balance, with “Why these days?” below them.<br><br>Both read <code>LeaveBalance.why</code>; neither holds the words.</div>
+</section>
+
+<!-- ============ STUDIO AIMS ============ -->
+<section class="page" data-sec="What runs today">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">For Studio</div>
+    <h2 class="t">Studio aims content at a rule instead of copying it</h2>
+    <p class="lead">“Can claim extra hours” sits beside ordinary audiences. Studio doesn't know the rule; it asks the engine, so the banner and the approval agree.</p>
+  </div>
+  <div class="abs cropx" style="left:64px;top:222px;width:420px;height:412px"><img src="img/studio-policy-option.png" style="width:1008px;left:-294px;top:-200px"></div>
+  <div class="abs" style="left:520px;top:222px;width:696px">
+    <ul class="pts">
+      <li><i class="ic" data-i="target"></i><span><b>Any yes/no question is an audience.</b> Home layouts, placements and services can be aimed at <code>eligibility.extraHours</code>.</span></li>
+      <li><i class="ic" data-i="bolt"></i><span><b>One batch per request.</b> The resolver collects the release's questions and asks them together, keeping answers a minute per set of attributes and day.</span></li>
+      <li><i class="ic" data-i="eyeoff"></i><span><b>Hidden when unsure.</b> No answer means the placement doesn't show. Nobody sees content meant for others.</span></li>
+      <li><i class="ic" data-i="warn"></i><span><b>Lint knows the catalogue.</b> Aiming at a question the engine doesn't ask is flagged before review.</span></li>
+      <li><i class="ic" data-i="orbit"></i><span><b>Same seam for Orbit X.</b> Cohorts will ask the same eligibility questions, so marketing and policy can't disagree about who qualifies.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ ASK HR ============ -->
+<section class="page" data-sec="What runs today">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">For Ask HR</div>
+    <h2 class="t">Ask HR quotes the rule instead of retyping the number</h2>
+    <p class="lead">The drifted answer from page 5 is fixed at the root: an answer holds <code>{{leave.notice:hours:PL}}</code>, and each asker gets the value their rule gives.</p>
+  </div>
+  <div class="abs cropx" style="left:64px;top:222px;width:470px;height:360px"><img src="img/story-askhr-picker.png" style="width:1083px;left:-226px;top:-318px"></div>
+  <div class="abs cropx" style="left:556px;top:222px;width:316px;height:364px"><img src="img/story-askhr-try.png" style="width:980px;left:-642px;top:-204px"></div>
+  <div class="abs" style="left:896px;top:222px;width:320px">
+    <ul class="pts">
+      <li><i class="ic" data-i="list"></i><span><b>Pick, don't type.</b> “Insert a rule value” lists every field with today's value.</span></li>
+      <li><i class="ic" data-i="user"></i><span><b>Filled per asker</b> from their attributes, in their language.</span></li>
+      <li><i class="ic" data-i="shield"></i><span><b>Fails closed.</b> No value, no answer: it points to HR instead.</span></li>
+      <li><i class="ic" data-i="check"></i><span><b>Proven.</b> 47 questions × 3 askers give the same answers as before the move.</span></li>
+    </ul>
+  </div>
+  <p class="abs" style="left:64px;top:596px;width:470px;font-size:12px;color:var(--faint)">Left: an HR editor inserting a rule value. Middle: “Try a question” as Suresh, a plant associate, would see it.</p>
+</section>
+
+<!-- ============ RULES PAGE ============ -->
+<section class="page" data-sec="What runs today">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">For HR and admins</div>
+    <h2 class="t">Anyone in Studio can read every rule, in words</h2>
+    <p class="lead">Policy › Rules, read-only: what each rule gives, for whom, since when, who approved it, its checks, how many people it covers (counts only) and where Studio uses it.</p>
+  </div>
+  <div class="abs cropx" style="left:64px;top:222px;width:560px;height:412px"><img src="img/story-rules-list.png" style="width:701px;left:-131px;top:-36px"></div>
+  <div class="abs cropx" style="left:648px;top:222px;width:568px;height:412px"><img src="img/story-rule-plant.png" style="width:730px;left:-137px;top:-52px"></div>
+</section>
+
+<!-- ============ LEARNED ============ -->
+<section class="page" data-sec="What runs today">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">What we learned</div>
+    <h2 class="t">Six lessons from moving the first rules</h2>
+  </div>
+  <div class="bd lrn" style="top:150px">
+    <div class="card lr"><div class="ibox"><i class="ic" data-i="layers"></i></div><b>Drift hides in words, not code</b><span>The code was right. The hand-typed help answer was wrong. Quoting rule values fixed a class of bug, not one bug.</span></div>
+    <div class="card lr"><div class="ibox"><i class="ic" data-i="users"></i></div><b>The old code decided blind</b><span>It asked with no attributes, so no rule could depend on plant or shift. Sending attributes was the real unlock.</span></div>
+    <div class="card lr"><div class="ibox"><i class="ic" data-i="check"></i></div><b>Golden files make moves boring</b><span>630 cases captured before the move turned a risky refactor into a diff that must be empty.</span></div>
+    <div class="card lr"><div class="ibox"><i class="ic" data-i="history"></i></div><b>Dates are cheap if they're there from day one</b><span>Every rule started with a version and a from date, so “since when?” costs nothing now.</span></div>
+    <div class="card lr"><div class="ibox"><i class="ic" data-i="filter"></i></div><b>Small matchers lie</b><span>Ask HR's old matcher found “pass” inside “password”. Whole words with an explicit <code>*</code> fixed it, in Hindi too.</span></div>
+    <div class="card lr"><div class="ibox"><i class="ic" data-i="eye"></i></div><b>Read-only first builds trust</b><span>Showing the rules in words before letting anyone edit them surfaces wording and ownership questions early.</span></div>
+  </div>
+  <div class="abs refuse" style="left:64px;top:540px;width:1152px"><b><i class="ic" data-i="warn"></i>One we haven't proven yet</b><p>That HR owners will change rules themselves. The research says business authoring often falls back to developers (page 11). The Policy studio in phase 3 is where we find out, so it starts with the rules owners ask about most.</p></div>
+</section>
+
+<!-- ============ DIVIDER 05 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">05</div>
+  <div class="divbox"><div class="kicker" style="--c:#FF977F;color:#FFC6B8">Where it goes</div><h2 class="divt">From engineers' files to HR's hands</h2><p class="divs">Three more phases: more domains, a Policy studio where rule owners change rules safely, and access decisions. Then the questions still open, and what we need from HR and IT.</p></div>
+  <svg class="abs stack" data-lit="pol,stu,orb" data-dim="app,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--orb)">Roadmap</div>
+    <h2 class="t">Four phases, each one usable on its own</h2>
+    <p class="lead">The plan from phase 1 still stands. The research in act 02 added the items marked, mostly about proving a change before it goes live.</p>
+  </div>
+  <div class="bd rm" style="top:222px">
+    <div class="card rmc" style="--rc:var(--pol)"><div class="ph2"><span>Phase 1</span><span class="tag t-pol">Done 14 Dec</span></div><b class="tt">Rules out of code</b><ul style="margin-top:8px"><li>Leave and extra hours as 17 dated rules</li><li>“Why?” on balances</li><li>Studio aims at yes/no questions</li><li>Ask HR quotes rule values</li><li>Read-only Rules page</li></ul></div>
+    <div class="card rmc" style="--rc:var(--app)"><div class="ph2"><span>Phase 2</span><span class="tag t-app">Next</span></div><b class="tt">More domains, real rules</b><ul style="margin-top:8px"><li>Holidays and weekly offs per site</li><li>Leave types, encashment, step-up, claim limits, shift swap</li><li>MSIL's real lists replace stand-ins</li><li class="new">Rules by state, for the labour codes</li><li class="new">Shadow mode against the HR system</li><li class="new">Decision log, no names</li></ul></div>
+    <div class="card rmc" style="--rc:var(--stu)"><div class="ph2"><span>Phase 3</span><span class="tag t-stu">Then</span></div><b class="tt">Policy studio</b><ul style="margin-top:8px"><li>Rule owners draft new versions</li><li>“Who would this affect?” in counts</li><li>Maker-checker by the owner</li><li>Dated releases and rollback</li><li>Rules move from files to a store</li><li class="new">Decision-table view for editing</li></ul></div>
+    <div class="card rmc" style="--rc:var(--orb)"><div class="ph2"><span>Phase 4</span><span class="tag t-orb">Later</span></div><b class="tt">Access decisions</b><ul style="margin-top:8px"><li>Studio scopes asked of the engine</li><li>HR apps: “can this person approve this?”</li><li>Orbit X cohorts ask the same questions</li><li class="new">Permit and forbid, deny by default</li></ul></div>
+  </div>
+  <div class="abs today" style="left:64px;top:572px;width:1152px;padding:12px 18px"><i class="ic" data-i="lock"></i><p><b>What no phase changes:</b> one typed catalogue and contract, attributes in and never names, a reason with every answer, dated versions, and failing closed. New phases add rules and owners, not exceptions to these.</p></div>
+</section>
+
+<!-- ============ POLICY STUDIO ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">Phase 3 · Policy studio</div>
+    <h2 class="t">A rule change proves itself before anyone gets it</h2>
+    <p class="lead">The same pages as today's Rules page, with editing. Every step is borrowed from teams that already run rules this way.</p>
+  </div>
+  <div class="bd lcy" style="top:222px">
+    <div class="card lcs"><em class="whom">Owner</em><div class="ibox"><i class="ic" data-i="edit"></i></div><b>Draft</b><span>A new dated version; old ones never change.</span></div>
+    <div class="card lcs"><em class="whom">Engine</em><div class="ibox"><i class="ic" data-i="check"></i></div><b>Check</b><span>The rule's tests, plus overlaps, ties and gaps.</span></div>
+    <div class="card lcs"><em class="whom">Engine</em><div class="ibox"><i class="ic" data-i="users"></i></div><b>Dry run</b><span>Who would change and how, in counts that hide small groups.</span></div>
+    <div class="card lcs"><em class="whom">Checker</em><div class="ibox"><i class="ic" data-i="shieldcheck"></i></div><b>Approve</b><span>A second person, named on the version.</span></div>
+    <div class="card lcs"><em class="whom">Engine</em><div class="ibox"><i class="ic" data-i="eye"></i></div><b>Shadow</b><span>Optional: answer both ways, serve the old, log the gaps.</span></div>
+    <div class="card lcs"><em class="whom">Engine</em><div class="ibox"><i class="ic" data-i="calendar"></i></div><b>Release</b><span>From its date; a new ruleset hash everywhere.</span></div>
+    <div class="card lcs"><em class="whom">Owner</em><div class="ibox"><i class="ic" data-i="history"></i></div><b>Roll back</b><span>Point back to the last release in one step.</span></div>
+  </div>
+  <div class="abs card" style="left:64px;top:410px;width:1152px;padding:10px 20px">
+    <div class="borrow"><span class="tag t-cod">Uber</span><span><b>Draft → shadow → final → live.</b> Uber's support policy engine keeps final versions frozen and requires time in shadow before one can go live.</span></div>
+    <div class="borrow"><span class="tag t-cod">OPA Gatekeeper</span><span><b>Audit before enforce.</b> A policy runs in dry-run mode and reports what it would block across everything that exists today.</span></div>
+    <div class="borrow"><span class="tag t-cod">GitHub Scientist</span><span><b>Serve the old, compare the new.</b> Both paths run on live traffic; mismatches are logged, users see no change.</span></div>
+    <div class="borrow"><span class="tag t-cod">OpenFisca</span><span><b>Values keyed by date, with their legal source.</b> A retired value fails loudly instead of quietly lingering.</span></div>
+  </div>
+</section>
+
+<!-- ============ ACCESS ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--orb)">Phase 4 · Access decisions</div>
+    <h2 class="t">Same seam, a different kind of rule: may this happen?</h2>
+    <p class="lead">Who may edit, approve or see something is a yes-or-no question about an action. The research points to permit-and-forbid rules, deny by default, beside the value rules.</p>
+  </div>
+  <div class="abs" style="left:64px;top:222px;width:420px">
+    <div class="lbl">Questions phase 4 answers</div>
+    <ul class="acq" style="margin-top:6px">
+      <li><i class="ic" data-i="edit"></i><span>Can this editor publish announcements for Manesar?<small>Studio's area scopes, today a members table (decision 62).</small></span></li>
+      <li><i class="ic" data-i="shieldcheck"></i><span>Can this manager approve these extra hours?<small>Same plant, in the reporting line, never their own claim.</small></span></li>
+      <li><i class="ic" data-i="users"></i><span>Who is in this Orbit X cohort?<small>The same eligibility questions, asked in bulk, counts only.</small></span></li>
+      <li><i class="ic" data-i="eye"></i><span>Who can read the decision log?<small>An audit role, and nothing else.</small></span></li>
+    </ul>
+  </div>
+<div class="abs code" style="left:512px;top:222px;width:704px;font-size:12px;line-height:1.55;padding:18px 20px"><span class="c">// access rules: illustrative, in Cedar's syntax</span>
+<span class="k">permit</span> (principal <span class="k">in</span> Role::<span class="s">"ExtraHoursApprover"</span>,
+        action == Action::<span class="s">"approve"</span>,
+        resource <span class="k">is</span> ExtraHoursClaim)
+<span class="k">when</span> { principal.site == resource.site };
+
+<span class="hl"><span class="k">forbid</span> (principal, action == Action::<span class="s">"approve"</span>, resource)</span>
+<span class="hl"><span class="k">when</span> { resource.claimant == principal };   <span class="c">// never your own</span></span></div>
+  <div class="abs" style="left:512px;top:448px;width:704px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="card pc" style="padding:12px 16px"><h4><i class="ic" data-i="check" style="color:var(--pol)"></i>Why this shape</h4>
+      <ul style="margin-top:4px">
+        <li><i class="ic" data-i="lock" style="color:var(--pol)"></i><span>Deny by default; a forbid beats any permit.</span></li>
+        <li><i class="ic" data-i="info" style="color:var(--pol)"></i><span>Every decision names the rules that decided it.</span></li>
+        <li><i class="ic" data-i="shieldcheck" style="color:var(--pol)"></i><span>Provable: “nobody approves their own claim”.</span></li>
+      </ul></div>
+    <div class="card pc" style="padding:12px 16px"><h4><i class="ic" data-i="branch" style="color:var(--orb)"></i>Not chosen yet</h4>
+      <ul style="margin-top:4px">
+        <li><i class="ic" data-i="globe" style="color:var(--orb)"></i><span>Cedar in-process (cedar-wasm in Node) or our own permit and forbid in the core.</span></li>
+        <li><i class="ic" data-i="users" style="color:var(--orb)"></i><span>Relationship engines (OpenFGA) need a synced copy of the org; our questions are about attributes.</span></li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ OPEN QUESTIONS ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--orb)">For architects</div>
+    <h2 class="t">Eight questions we haven't settled</h2>
+    <p class="lead">Each has a current lean, in green. These are the decisions an architecture review should test.</p>
+  </div>
+  <div class="bd oq" style="top:222px">
+    <div class="card oqc"><span class="num">1</span><div><b>Where do rules live after files?</b><span>A versioned table in the engine's own store, or Git with a UI on top. <em>Lean: store, with files as import and export.</em></span></div></div>
+    <div class="card oqc"><span class="num">2</span><div><b>How much can a condition say?</b><span>Typed comparisons today. A general expression language risks rebuilding a programming language. <em>Lean: keep it small; decision tables, not scripts.</em></span></div></div>
+    <div class="card oqc"><span class="num">3</span><div><b>Embedded everywhere, or one service?</b><span>Evaluation is cheap, so cadence and ownership decide. <em>Lean: one core, shipped as signed rulesets to both.</em></span></div></div>
+    <div class="card oqc"><span class="num">4</span><div><b>What does the decision log keep?</b><span>Question, rule, version, ruleset hash and date, never names. How long, and who reads it? <em>Lean: 1 year, audit role only.</em></span></div></div>
+    <div class="card oqc"><span class="num">5</span><div><b>Who wins when the HR system disagrees?</b><span>Balances live in the HR system; a rule may say otherwise. <em>Lean: the HR system wins at run time; the mismatch is logged and owned.</em></span></div></div>
+    <div class="card oqc"><span class="num">6</span><div><b>How is the catalogue versioned?</b><span>A new field or question changes the contract. <em>Lean: add-only, with a version per question.</em></span></div></div>
+    <div class="card oqc"><span class="num">7</span><div><b>One engine for policy and access?</b><span>Same seam, different shape of rule. <em>Lean: one service, two rule sets, see the previous page.</em></span></div></div>
+    <div class="card oqc"><span class="num">8</span><div><b>Who may change a statutory rule?</b><span>Law, company policy and union settlements have different owners. <em>Lean: a source field on every rule, with its own approvers.</em></span></div></div>
+  </div>
+</section>
+
+<!-- ============ INPUTS ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--orb)">What would sharpen this</div>
+    <h2 class="t">What we need from HR and IT, in order of need</h2>
+    <p class="lead">Everything so far runs on synthetic data and stand-in policies. These inputs turn it into MSIL's engine. Counts and attribute lists, please: no names or employee IDs.</p>
+  </div>
+  <div class="bd inp3" style="top:222px">
+    <div class="card inc"><h4><i class="ic" data-i="lock" style="color:#C2412D"></i>Must have<small class="st-bad">Blocks the design</small></h4><p class="why">Without these we would be guessing at the rules or who they apply to.</p>
+      <ul style="margin-top:6px">
+        <li><b>The policies, dated</b>Leave, attendance and overtime, holidays, shifts, for each kind of employee, with the circular and approver behind each version. Standing orders and wage settlements for plants.</li>
+        <li><b>How people are classified</b>Categories, grades, sites and their states, departments, shifts, settlement cover, probation; counts for each.</li>
+        <li><b>Who approves what</b>The reporting line and delegation of authority for leave, overtime and claims.</li>
+        <li><b>Which system holds what</b>The HR system, time and attendance and payroll: where each rule is configured today, how we can read it, and which wins.</li>
+        <li><b>IT guardrails</b>Hosting, identity groups, security, data residency, audit retention.</li>
+      </ul></div>
+    <div class="card inc"><h4><i class="ic" data-i="plus" style="color:var(--app)"></i>Good to have<small class="t-app">Sharpens it</small></h4><p class="why">These size how configurable it must be, and what to move first.</p>
+      <ul style="margin-top:6px">
+        <li><b>Two or three years of policy changes</b>What changed, how often, with what notice.</li>
+        <li><b>How exceptions work</b>Individual grants and discretion, and how many a month.</li>
+        <li><b>Top helpdesk questions</b>The “why” questions people ask most, in counts.</li>
+        <li><b>Law, policy or settlement</b>The source of each rule, state by state.</li>
+        <li><b>What's already licensed</b>Any rules or workflow product MSIL already owns.</li>
+        <li><b>Scale and plans</b>Headcount with contract staff, shift-change peaks, HR system roadmap.</li>
+      </ul></div>
+    <div class="card inc"><h4><i class="ic" data-i="sparkle" style="color:var(--pol)"></i>Cherry on top<small class="t-pol">Proves it</small></h4><p class="why">These let us prove the engine against reality.</p>
+      <ul style="margin-top:6px">
+        <li><b>A year of past decisions</b>Anonymised leave and overtime outcomes, for a golden file from reality.</li>
+        <li><b>A test HR system</b>A sandbox with API access, for shadow runs.</li>
+        <li><b>An hour each</b>With a policy owner, a plant HR manager and IR, to test the wording.</li>
+        <li><b>Past audit findings</b>Where practice and policy differed.</li>
+        <li><b>Wording standards</b>Hindi and plain-language rules for reasons.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section class="page dark nofoot">
+  <div class="grain"></div>
+  <div class="abs" style="left:64px;top:58px;display:flex;align-items:center;gap:14px;color:#fff">
+    <span class="mark"></span><span style="font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em">One App</span>
+    <span style="width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px"></span>
+    <span style="font-size:13px;color:rgba(255,255,255,.6)">Policy Engine</span>
+  </div>
+  <h2 class="abs" style="left:64px;top:190px;width:860px;font-size:56px;line-height:1.08;font-weight:800;letter-spacing:-.035em">Every rule should be able to say <span style="color:var(--amber)">why this, who decided, and since when.</span></h2>
+  <p class="abs" style="left:64px;top:430px;width:760px;font-size:17px;line-height:1.55;color:rgba(255,255,255,.75)">Phase 1 makes that true for leave and extra hours. The rest of the plan makes it true for every rule, and puts the rules in the hands of the people who own them.</p>
+  <p class="abs" style="left:64px;top:584px;width:820px;line-height:1.5;font-size:13px;color:rgba(255,255,255,.5)">One App · Policy Engine: the story · 14 Dec 2026 · Screens show synthetic data; quotes marked illustrative are examples. Research: docs/policy/reports/ · Reference: Policy Engine deep dive · Plan: docs/policy/PLAN.md · decisions 66–69.</p>
+  <svg class="abs stack" data-lit="app,stu,pol,orb,base" data-glow="1" data-labels="0" data-scale="0.62" style="left:900px;top:330px" width="360" height="360"></svg>
+</section>
+
+<script>
+(function(){
+const P={
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ monitor:'<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+ kiosk:'<rect x="6" y="2.5" width="12" height="13" rx="1.5"/><path d="M9 20.5h6M12 15.5v5M9 7h6"/>',
+ scale:'<path d="M12 3.5v17M6 20.5h12M5 7h14"/><path d="M5 7l-2.6 6.2a2.8 2.8 0 0 0 5.2 0z"/><path d="M19 7l-2.6 6.2a2.8 2.8 0 0 0 5.2 0z"/>',
+ layout:'<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9.5 9v12"/>',
+ orbit:'<circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="19.6" cy="7.4" r="1.3" fill="currentColor" stroke="none"/>',
+ user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/>',
+ users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.6c1.8.6 3 2.2 3.4 4.9"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/>',
+ bolt:'<path d="M13 2.5L4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+ message:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+ doc:'<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 13h7M9 16.5h7"/>',
+ code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v4h4M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3.5 3.5l17 17M10.4 6A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.9 3.6M6.4 7.4A16 16 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.9-.4 4.1-1"/>',
+ arrow:'<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+ down:'<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',
+ sliders:'<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/>',
+ shieldcheck:'<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ layers:'<path d="M12 3.5l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.6l9 4.8 9-4.8"/><path d="M3 16.6l9 4.8 9-4.8"/>',
+ key:'<circle cx="8" cy="15" r="4.2"/><path d="M11 12l8.5-8.5M16.5 6.5l2.8 2.8M14 9l2 2"/>',
+ database:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+ history:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5v4h4"/><path d="M12 8v4.2l3 1.8"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+ translate:'<path d="M3 5.5h10M8 3.5v2M5 5.5c.9 3.6 3.6 6.4 7 7.5M11 5.5c-.9 3.6-3.6 6.4-7 7.5M13 20.5l4-9 4 9M14.4 17.5h5.2"/>',
+ pulse:'<path d="M3 12h4l2.5-6.5 4.5 13 2.5-6.5H21"/>',
+ calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ list:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1" fill="currentColor"/><circle cx="4.8" cy="12" r="1" fill="currentColor"/><circle cx="4.8" cy="17.5" r="1" fill="currentColor"/>',
+ gauge:'<path d="M4 17a8.5 8.5 0 1 1 16 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="14" r="1.4"/>',
+ branch:'<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.7v8.6M18 10.2c0 4-5 4.3-11 6.6"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7h7M8.5 11.5h.5M12 11.5h.5M15.5 11.5h.5M8.5 15h.5M12 15h.5M15.5 15h.5M8.5 18h.5M12 18h4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+ food:'<path d="M7 3v8M4.8 3v4.8a2.2 2.2 0 0 0 4.4 0V3M7 11v10M17.5 3c-2 0-3.2 2.4-3.2 5.5s1.2 4 3.2 4V21"/>',
+ bus:'<rect x="4.5" y="3" width="15" height="14" rx="3"/><path d="M4.5 11h15M7.5 20v-3M16.5 20v-3"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="16" cy="14" r=".9" fill="currentColor"/>',
+ route:'<circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="5.5" r="2.2"/><path d="M8.2 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.8"/>',
+ rupee:'<path d="M6.5 4h11M6.5 8.5h11M6.5 4H10a4.5 4.5 0 0 1 0 9H6.5l8.5 7.5"/>',
+ play:'<path d="M7.5 4.5l12 7.5-12 7.5z"/>',
+ send:'<path d="M21 3.5L10.5 14M21 3.5l-6.5 17-4-6.5-6.5-4z"/>',
+ edit:'<path d="M4 20h4L19.2 8.8a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ archive:'<rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v10.5h14V9M10 13h4"/>',
+ filter:'<path d="M3.5 5h17l-6.5 7.8V19l-4 2v-8.2z"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ warn:'<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+ grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+ bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z"/><path d="M10 20.8h4"/>',
+ sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+ chart:'<path d="M4 20V11M10 20V5M16 20v-7M3 20.5h18"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>'
+};
+document.querySelectorAll('i.ic[data-i]').forEach(el=>{
+  const p=P[el.dataset.i]; if(!p){console.warn('icon',el.dataset.i);return;}
+  el.innerHTML='<svg viewBox="0 0 24 24">'+p+'</svg>';
+});
+
+/* footers and page numbers */
+const pages=[...document.querySelectorAll('.page')];
+pages.forEach((pg,i)=>{
+  if(pg.classList.contains('nofoot')) return;
+  const f=document.createElement('div'); f.className='pf';
+  f.innerHTML='<span class="brand"><i></i><b>One App</b>&nbsp;· Policy Engine: the story</span><span>'+(pg.dataset.sec||'')+'</span><span>'+String(i+1).padStart(2,'0')+'</span>';
+  pg.appendChild(f);
+});
+
+/* isometric stack */
+const NS='http://www.w3.org/2000/svg';
+function stack(svg){
+  const lit=(svg.dataset.lit||'').split(',').filter(Boolean);
+  const ghost=(svg.dataset.ghost||'').split(',').filter(Boolean);
+  const dim=(svg.dataset.dim||'').split(',').filter(Boolean);
+  const labels=svg.dataset.labels==='1', glow=svg.dataset.glow==='1';
+  const k=parseFloat(svg.dataset.scale||'1');
+  const w=+svg.getAttribute('width');
+  const S=20*k, W=12*S, T=8*k;
+  const ox=labels?220*k:w/2, oy=250*k;
+  const iso=(x,y,z)=>[ox+(x-y)*0.866, oy+(x+y)*0.5-z*S];
+  const M=(X,Y)=>`matrix(0.866,0.5,-0.866,0.5,${X.toFixed(2)},${Y.toFixed(2)})`;
+  const state=n=>ghost.includes(n)?'ghost':dim.includes(n)?'dim':(lit.includes(n)||!lit.length)?'lit':'dim';
+  const single=lit.length===1;
+  let h='';
+  h+='<defs><radialGradient id="g'+Math.random().toString(36).slice(2,7)+'" cx="50%" cy="50%" r="50%"></radialGradient></defs>';
+  const gid='rg'+Math.random().toString(36).slice(2,7);
+  h+=`<defs><radialGradient id="${gid}"><stop offset="0" stop-color="#FCBE62" stop-opacity=".35"/><stop offset="1" stop-color="#FCBE62" stop-opacity="0"/></radialGradient></defs>`;
+  const zTop=10, zMid=5, zBase=0;
+  if(glow){const [cx,cy]=iso(W/2,W/2,zMid);h+=`<ellipse cx="${cx}" cy="${cy+20*k}" rx="${W*1.05}" ry="${W*0.75}" fill="url(#${gid})"/>`;}
+  // connectors
+  [[0,0],[W,0],[W,W],[0,W]].forEach(([u,v])=>{const a=iso(u,v,zTop),b=iso(u,v,zBase);h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="3 5"/>`;});
+  const slab=(z,x0,y0,ww,dd,top,side,stroke,inner,st,lift)=>{
+    const zz=z+(lift||0); const [X,Y]=iso(0,0,zz); let g='';
+    const op=st==='dim'?0.2:1;
+    if(st==='ghost'){
+      g+=`<g transform="${M(X,Y)}"><rect x="${x0}" y="${y0}" width="${ww}" height="${dd}" rx="${10*k}" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.4)" stroke-width="1.3" stroke-dasharray="6 6"/>${inner||''}</g>`;
+      return g;
+    }
+    g+=`<g opacity="${op}">`;
+    if(st==='lit'&&single&&lift){g+=`<g transform="${M(X,Y+T/2)}"><rect x="${x0-14*k}" y="${y0-14*k}" width="${ww+28*k}" height="${dd+28*k}" rx="${20*k}" fill="${top}" opacity=".16"/><rect x="${x0-7*k}" y="${y0-7*k}" width="${ww+14*k}" height="${dd+14*k}" rx="${15*k}" fill="${top}" opacity=".22"/></g>`;}
+    g+=`<g transform="${M(X,Y+T)}"><rect x="${x0}" y="${y0}" width="${ww}" height="${dd}" rx="${10*k}" fill="${side}"/></g>`;
+    g+=`<g transform="${M(X,Y)}"><rect x="${x0}" y="${y0}" width="${ww}" height="${dd}" rx="${10*k}" fill="${top}" ${stroke?`stroke="${stroke}" stroke-width="1"`:''}/>${inner||''}</g>`;
+    g+='</g>'; return g;
+  };
+  // base: people model
+  let dots='';const cols=['#4FD1BC','#B591F7','#FF977F','#FCBE62','#8E95FF'];
+  for(let i=0;i<9;i++)for(let j=0;j<8;j++){const r=(i*7+j*13)%11;const c=r===0?cols[(i+j)%5]:'rgba(255,255,255,.42)';dots+=`<circle cx="${(24+i*24)*k}" cy="${(22+j*23)*k}" r="${3.3*k}" fill="${c}"/>`;}
+  dots+=`<text x="${16*k}" y="${226*k}" font-family="Manrope" font-weight="800" font-size="${14*k}" fill="rgba(255,255,255,.9)">People model</text>`;
+  h+=slab(zBase,0,0,W,W,'rgba(255,255,255,.09)','rgba(0,0,0,.28)','rgba(255,255,255,.3)',dots,state('base'));
+  // middle tiles
+  const tiles=[['stu','Studio','#9361EA','#5B2BA8'],['pol','Policy','#14A08D','#075E52'],['orb','Orbit X','#EB6E54','#A63A24']];
+  tiles.forEach(([key,name,top,side],i)=>{
+    const y0=i*82*k, dd=76*k; const st=state(key);
+    const txt=`<text x="${W-34*k}" y="${y0+dd/2+6*k}" text-anchor="end" font-family="Manrope" font-weight="800" font-size="${16*k}" fill="${st==='ghost'?'rgba(255,255,255,.55)':'#fff'}">${name}</text>`+(st!=='ghost'?`<circle cx="${W-20*k}" cy="${y0+dd/2}" r="${4.5*k}" fill="rgba(255,255,255,.6)"/>`:'');
+    h+=slab(zMid,0,y0,W,dd,top,side,null,txt,st,(single&&st==='lit')?0.8:0);
+  });
+  // top plane: One App
+  let ui='';
+  ui+=`<rect x="${14*k}" y="${14*k}" width="${W-28*k}" height="${28*k}" rx="${8*k}" fill="#01044B"/>`;
+  ui+=`<text x="${26*k}" y="${33*k}" font-family="Manrope" font-weight="800" font-size="${13*k}" fill="#fff">One App</text>`;
+  ui+=`<circle cx="${W-30*k}" cy="${28*k}" r="${5*k}" fill="#FCBE62"/>`;
+  [[14,54],[126,54],[14,134],[126,134]].forEach(([u,v],n)=>{
+    ui+=`<rect x="${u*k}" y="${v*k}" width="${100*k}" height="${70*k}" rx="${9*k}" fill="${n===0?'#E1F3F0':n===3?'#FDECE7':'#ECEEFE'}"/>`;
+    ui+=`<rect x="${(u+10)*k}" y="${(v+12)*k}" width="${44*k}" height="${7*k}" rx="${3.5*k}" fill="${n===0?'#0B8574':n===3?'#DD5A40':'#3D45D6'}" opacity=".8"/>`;
+    ui+=`<rect x="${(u+10)*k}" y="${(v+27)*k}" width="${70*k}" height="${5*k}" rx="${2.5*k}" fill="#C9CDF0"/>`;
+    ui+=`<rect x="${(u+10)*k}" y="${(v+39)*k}" width="${56*k}" height="${5*k}" rx="${2.5*k}" fill="#C9CDF0"/>`;
+  });
+  ui+=`<text x="${16*k}" y="${226*k}" font-family="Inter" font-weight="600" font-size="${10.5*k}" fill="#5F6485">web · phone · kiosk · WhatsApp</text>`;
+  h+=slab(zTop,0,0,W,W,'rgba(255,255,255,.97)','#9EA4E6',null,ui,state('app'));
+  // labels
+  if(labels){
+    [[zTop,'Experience','web, phone, kiosk, chat'],[zMid,'Engines','compose, decide, learn'],[zBase,'Foundation','people, events, identity']].forEach(([z,t,s])=>{
+      const [X,Y]=iso(W,0,z); const y=Y+(z===zMid?-4:0);
+      h+=`<line x1="${X+10}" y1="${y}" x2="${X+34}" y2="${y}" stroke="rgba(255,255,255,.45)" stroke-width="1"/><circle cx="${X+10}" cy="${y}" r="2.5" fill="#fff"/>`;
+      h+=`<text x="${X+42}" y="${y-2}" font-family="Manrope" font-weight="800" font-size="14" fill="#fff">${t}</text>`;
+      h+=`<text x="${X+42}" y="${y+15}" font-family="Inter" font-size="11.5" fill="rgba(255,255,255,.62)">${s}</text>`;
+    });
+  }
+  svg.innerHTML=h;
+}
+document.querySelectorAll('svg.stack').forEach(stack);
+
+/* histogram on the lifecycle page */
+document.querySelectorAll('.histo').forEach(el=>{
+  const n=30; let html='';
+  for(let i=0;i<n;i++){
+    const hrs=i*2; let v;
+    if(hrs<48) v=8+Math.round(60*Math.exp(-Math.pow((hrs-30)/13,2)));
+    else if(hrs<50) v=88; else v=0;
+    const c=hrs>=48&&hrs<50?'#E0A030':hrs>=42?'#F2C77A':'#C9CFE6';
+    html+=`<div style="flex:1;height:${Math.max(v,2)}%;background:${v?c:'#EEF0F6'};border-radius:3px 3px 0 0"></div>`;
+  }
+  html+='<div style="position:absolute;left:83.3%;top:-4px;bottom:0;border-left:2px dashed #0B8574"></div><div style="position:absolute;left:calc(83.3% + 6px);top:-4px;font-size:10.5px;font-weight:700;color:#075E52">50 h cap today</div><div style="position:absolute;right:0;top:-4px;bottom:0;border-right:2px dashed #14A08D"></div>';
+  el.innerHTML=html;
+});
+/* scale vs configure chart */
+const q=document.getElementById("quad");
+if(q){
+  const L=70,R=620,T=20,B=410,X=v=>L+(R-L)*v,Y=v=>B-(B-T)*v;
+  let h='<defs><marker id="qa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#0B8574"/></marker><marker id="qx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8D92AE"/></marker></defs>';
+  h+=`<rect x="${X(.5)}" y="${Y(1)}" width="${X(1)-X(.5)}" height="${Y(.5)-Y(1)}" rx="14" fill="#E1F3F0" opacity=".7"/>`;
+  h+=`<text x="${X(.98)}" y="${Y(.52)}" text-anchor="end" font-family="Inter" font-size="11.5" font-weight="700" fill="#075E52" letter-spacing=".06em">WHERE WE WANT TO BE</text>`;
+  h+=`<line x1="${L}" y1="${B}" x2="${R+6}" y2="${B}" stroke="#8D92AE" stroke-width="1.5" marker-end="url(#qx)"/><line x1="${L}" y1="${B}" x2="${L}" y2="${T-6}" stroke="#8D92AE" stroke-width="1.5" marker-end="url(#qx)"/>`;
+  h+=`<line x1="${X(.5)}" y1="${T}" x2="${X(.5)}" y2="${B}" stroke="#DCE3F2" stroke-dasharray="4 5"/><line x1="${L}" y1="${Y(.5)}" x2="${R}" y2="${Y(.5)}" stroke="#DCE3F2" stroke-dasharray="4 5"/>`;
+  h+=`<text x="${(L+R)/2}" y="${B+40}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="14" fill="#01044B">Who can change a rule</text>`;
+  h+=`<text x="${L}" y="${B+20}" font-family="Inter" font-size="11.5" fill="#5F6485">Engineers only</text><text x="${R}" y="${B+20}" text-anchor="end" font-family="Inter" font-size="11.5" fill="#5F6485">Rule owners in HR</text>`;
+  h+=`<g transform="translate(${L-44},${(T+B)/2}) rotate(-90)"><text text-anchor="middle" font-family="Manrope" font-weight="800" font-size="14" fill="#01044B">How far one answer reaches</text></g>`;
+  h+=`<g transform="translate(${L-22},${B}) rotate(-90)"><text font-family="Inter" font-size="11.5" fill="#5F6485">One system</text></g><g transform="translate(${L-22},${T}) rotate(-90)"><text text-anchor="end" font-family="Inter" font-size="11.5" fill="#5F6485">Every channel and service</text></g>`;
+  const pt=(x,y,l,c,t,dx,dy,anchor,hollow)=>{let g=`<circle cx="${X(x)}" cy="${Y(y)}" r="17" fill="${hollow?'#fff':c}" stroke="${c}" stroke-width="2.5" ${hollow?'stroke-dasharray="4 3"':''}/>`;g+=`<text x="${X(x)}" y="${Y(y)+5}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="15" fill="${hollow?c:'#fff'}">${l}</text>`;g+=`<text x="${X(x)+dx}" y="${Y(y)+dy}" text-anchor="${anchor||'start'}" font-family="Inter" font-weight="600" font-size="12" fill="#2E3354">${t}</text>`;return g;};
+  h+=`<line x1="${X(.5)+18}" y1="${Y(.78)}" x2="${X(.74)}" y2="${Y(.78)}" stroke="#3D45D6" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="${X(.74)}" cy="${Y(.78)}" r="4" fill="#3D45D6"/><text x="${X(.74)}" y="${Y(.78)+18}" text-anchor="middle" font-family="Inter" font-size="11" fill="#3D45D6">the promise</text>`;
+  h+=`<path d="M${X(.2)+20},${Y(.72)-6} C${X(.45)},${Y(.86)} ${X(.65)},${Y(.9)} ${X(.86)-22},${Y(.87)}" fill="none" stroke="#0B8574" stroke-width="2.2" marker-end="url(#qa)"/>`;
+  h+=`<text x="${X(.5)}" y="${Y(.93)}" text-anchor="middle" font-family="Inter" font-weight="700" font-size="11.5" fill="#075E52">Policy studio (phase 3)</text>`;
+  h+=pt(.62,.22,'A','#56607A','HR system',24,5);
+  h+=pt(.5,.78,'B','#3D45D6','Rules engine',0,34,'middle');
+  h+=pt(.1,.93,'C','#DD5A40','Policy as code',24,5);
+  h+=pt(.2,.72,'D','#0B8574','Ours, today',0,34,'middle');
+  h+=pt(.86,.86,'D','#0B8574','Ours, with the studio',0,-26,'middle',true);
+  q.innerHTML=h;
+}
+/* system picture connectors */
+const sl=document.getElementById("sysl");
+if(sl){
+  let h='<defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8D92AE"/></marker></defs>';
+  const ln=(d,dash)=>`<path d="${d}" fill="none" stroke="#9AA3C4" stroke-width="1.6" ${dash?'stroke-dasharray="5 4"':''} marker-end="url(#sa)"/>`;
+  const tx=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'start'}" font-family="Inter" font-size="10.5" font-weight="600" fill="#5F6485">${t}</text>`;
+  h+=ln("M576,52 L576,82");
+  h+=ln("M576,148 L576,178")+tx(584,168,"questions, attributes, date");
+  h+=ln("M258,280 L298,280")+tx(278,298,"signed","middle");
+  h+=ln("M1024,178 L1024,115 L854,115")+tx(1016,108,"attributes","end");
+  h+=ln("M576,382 L576,412")+tx(584,402,"every decision");
+  h+=ln("M1024,412 L1024,382");
+  h+=ln("M128,382 L128,412",true);
+  sl.innerHTML=h;
+}
+
+/* rating dots */
+document.querySelectorAll(".rt[data-r]").forEach(el=>{const r=+el.dataset.r;let h="";for(let i=0;i<3;i++)h+="<i"+(i<r?" class=\"on\"":"")+"></i>";el.innerHTML=h;});
+/* copies grid */
+const mg=document.getElementById("mgrid"); if(mg){mg.innerHTML="<i></i>".repeat(119);}
+const oc=document.getElementById("onecol"); if(oc){oc.innerHTML="<i></i>".repeat(17);}
+document.body.dataset.ready='1';
+})();
+</script>
+</body>
+</html>

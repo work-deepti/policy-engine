@@ -1,0 +1,366 @@
+[
+  {
+    "id": "LV-RSN-ANY",
+    "question": "leave.reasons",
+    "title": "Leave reasons, any other leave type",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [],
+        "gives": [
+          {
+            "code": "PER",
+            "label": "Personal work",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ],
+        "reason": "For a leave type without its own list: personal work, or Others with a few words.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "A type without its own list",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "ML"
+        },
+        "expect": [
+          {
+            "code": "PER",
+            "label": "Personal work",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LV-RSN-PL",
+    "question": "leave.reasons",
+    "title": "Privilege leave reasons",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "PL"
+            ]
+          }
+        ],
+        "gives": [
+          {
+            "code": "VAC",
+            "label": "Family vacation",
+            "needsDetails": false
+          },
+          {
+            "code": "HOME",
+            "label": "Visiting hometown",
+            "needsDetails": false
+          },
+          {
+            "code": "FEST",
+            "label": "Festival with family",
+            "needsDetails": false
+          },
+          {
+            "code": "MARS",
+            "label": "Own marriage",
+            "needsDetails": false
+          },
+          {
+            "code": "MARF",
+            "label": "Marriage in the family",
+            "needsDetails": false
+          },
+          {
+            "code": "PER",
+            "label": "Personal work",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ],
+        "reason": "Privilege leave is planned time away; pick the closest reason, or Others with a few words.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Privilege leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "PL"
+        },
+        "expect": [
+          {
+            "code": "VAC",
+            "label": "Family vacation",
+            "needsDetails": false
+          },
+          {
+            "code": "HOME",
+            "label": "Visiting hometown",
+            "needsDetails": false
+          },
+          {
+            "code": "FEST",
+            "label": "Festival with family",
+            "needsDetails": false
+          },
+          {
+            "code": "MARS",
+            "label": "Own marriage",
+            "needsDetails": false
+          },
+          {
+            "code": "MARF",
+            "label": "Marriage in the family",
+            "needsDetails": false
+          },
+          {
+            "code": "PER",
+            "label": "Personal work",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LV-RSN-CL",
+    "question": "leave.reasons",
+    "title": "Casual leave reasons",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "CL"
+            ]
+          }
+        ],
+        "gives": [
+          {
+            "code": "PER",
+            "label": "Personal work",
+            "needsDetails": false
+          },
+          {
+            "code": "DOM",
+            "label": "Domestic emergency",
+            "needsDetails": false
+          },
+          {
+            "code": "FAMILL",
+            "label": "Illness in the family",
+            "needsDetails": false
+          },
+          {
+            "code": "FAM",
+            "label": "Family function",
+            "needsDetails": false
+          },
+          {
+            "code": "CHILD",
+            "label": "Child's school or exam",
+            "needsDetails": false
+          },
+          {
+            "code": "BANK",
+            "label": "Bank or government office work",
+            "needsDetails": false
+          },
+          {
+            "code": "BRV",
+            "label": "Bereavement in the family",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ],
+        "reason": "Casual leave covers short, often unforeseen personal needs; pick the closest reason, or Others with a few words.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Casual leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "CL"
+        },
+        "expect": [
+          {
+            "code": "PER",
+            "label": "Personal work",
+            "needsDetails": false
+          },
+          {
+            "code": "DOM",
+            "label": "Domestic emergency",
+            "needsDetails": false
+          },
+          {
+            "code": "FAMILL",
+            "label": "Illness in the family",
+            "needsDetails": false
+          },
+          {
+            "code": "FAM",
+            "label": "Family function",
+            "needsDetails": false
+          },
+          {
+            "code": "CHILD",
+            "label": "Child's school or exam",
+            "needsDetails": false
+          },
+          {
+            "code": "BANK",
+            "label": "Bank or government office work",
+            "needsDetails": false
+          },
+          {
+            "code": "BRV",
+            "label": "Bereavement in the family",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LV-RSN-SL",
+    "question": "leave.reasons",
+    "title": "Sick leave reasons",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "SL"
+            ]
+          }
+        ],
+        "gives": [
+          {
+            "code": "UNWELL",
+            "label": "Feeling unwell",
+            "needsDetails": false
+          },
+          {
+            "code": "DOC",
+            "label": "Doctor's visit or tests",
+            "needsDetails": false
+          },
+          {
+            "code": "HOSP",
+            "label": "Hospitalisation",
+            "needsDetails": false
+          },
+          {
+            "code": "RECOV",
+            "label": "Recovery after surgery or injury",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ],
+        "reason": "Sick leave is for your own health. The reasons name no illness: health details aren't the approver's to read.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Sick leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "SL"
+        },
+        "expect": [
+          {
+            "code": "UNWELL",
+            "label": "Feeling unwell",
+            "needsDetails": false
+          },
+          {
+            "code": "DOC",
+            "label": "Doctor's visit or tests",
+            "needsDetails": false
+          },
+          {
+            "code": "HOSP",
+            "label": "Hospitalisation",
+            "needsDetails": false
+          },
+          {
+            "code": "RECOV",
+            "label": "Recovery after surgery or injury",
+            "needsDetails": false
+          },
+          {
+            "code": "OTH",
+            "label": "Others (give details)",
+            "needsDetails": true
+          }
+        ]
+      }
+    ]
+  }
+]

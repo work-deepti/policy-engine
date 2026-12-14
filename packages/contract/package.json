@@ -1,0 +1,16 @@
+{
+  "name": "@one/contract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Policy Engine's slice of One App's contract. policy.ts is the same file as in One App.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

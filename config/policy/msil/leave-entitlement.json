@@ -1,0 +1,125 @@
+[
+  {
+    "id": "LV-ENT-PL",
+    "question": "leave.entitlement",
+    "title": "Privilege leave a year",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "PL"
+            ]
+          }
+        ],
+        "gives": {
+          "annualDays": 12
+        },
+        "reason": "Privilege leave is 12 days a year for everyone on the rolls; it builds up through the year and up to 10 days carry forward.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Privilege leave, anyone",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "PL",
+          "persona": "office"
+        },
+        "expect": {
+          "annualDays": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "LV-ENT-CL",
+    "question": "leave.entitlement",
+    "title": "Casual leave a year",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "CL"
+            ]
+          }
+        ],
+        "gives": {
+          "annualDays": 6
+        },
+        "reason": "Casual leave is 6 days a year, for short personal needs; it doesn't carry forward.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Casual leave, anyone",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "CL",
+          "persona": "office"
+        },
+        "expect": {
+          "annualDays": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "LV-ENT-SL",
+    "question": "leave.entitlement",
+    "title": "Sick leave a year",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "SL"
+            ]
+          }
+        ],
+        "gives": {
+          "annualDays": 4
+        },
+        "reason": "Sick leave is 4 days a year, for your own health; it doesn't carry forward.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Sick leave, anyone",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "SL",
+          "persona": "office"
+        },
+        "expect": {
+          "annualDays": 4
+        }
+      }
+    ]
+  }
+]

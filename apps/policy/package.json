@@ -1,0 +1,18 @@
+{
+  "name": "@one/policy-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/server.ts",
+    "start": "tsx src/server.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@one/contract": "0.0.0",
+    "@one/policy": "0.0.0",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  }
+}

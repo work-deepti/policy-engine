@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Policy Engine: decided once, explained everywhere</title>
+<link rel="stylesheet" href="../vision/fonts/fonts.css">
+<style>
+:root{
+  --navy:#01044B; --blue:#171C8F; --indigo:#3D45D6; --page:#F3F5FB; --card:#FFFFFF;
+  --ink:#0C0E2A; --text:#2E3354; --muted:#5F6485; --faint:#8D92AE; --line:#DCE3F2; --line2:#E7EBF5; --tint:#EEF0FB;
+  --amber:#FCBE62;
+  --app:#3D45D6; --app-bg:#ECEEFE; --app-ink:#22289A;
+  --pol:#0B8574; --pol-bg:#E1F3F0; --pol-ink:#075E52;
+  --stu:#8247DB; --stu-bg:#F1E9FD; --stu-ink:#5B2BA8;
+  --orb:#DD5A40; --orb-bg:#FDECE7; --orb-ink:#A63A24;
+  --cod:#56607A; --cod-bg:#ECEFF4; --cod-ink:#3A4257;
+  --display:'Manrope',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:var(--body);color:var(--text);font-size:15px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"cv11","ss01"}
+@media screen{body{background:#CDD3E2}.page{margin:28px auto;box-shadow:0 20px 60px rgba(1,4,75,.25)}}
+.page{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;page-break-after:always;background:var(--page)}
+.page:last-child{break-after:auto;page-break-after:auto}
+.abs{position:absolute}
+.ic{display:inline-flex;width:20px;height:20px;flex:none;vertical-align:middle}
+.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- content page scaffolding ---- */
+.pad{position:absolute;left:64px;right:64px;top:52px;bottom:56px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c,var(--blue))}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--blue))}
+h1,h2,h3,h4{font-family:var(--display);color:var(--navy);letter-spacing:-.02em}
+h2.t{font-size:38px;line-height:1.08;font-weight:800;margin-top:12px;max-width:1000px}
+p.lead{font-size:17px;line-height:1.5;color:var(--muted);margin-top:12px;max-width:900px}
+.pf{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--faint);letter-spacing:.02em}
+.pf b{font-weight:600;color:var(--muted)}
+.pf .brand{display:flex;align-items:center;gap:8px}
+.pf .brand i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--navy);position:relative;display:inline-block}
+.pf .brand i::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--amber);top:-3px;right:-3px}
+.card{background:var(--card);border:1px solid #E1E6F2;border-radius:18px;box-shadow:0 1px 0 rgba(1,4,75,.06)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.t-app{background:var(--app-bg);color:var(--app-ink)} .t-pol{background:var(--pol-bg);color:var(--pol-ink)}
+.t-stu{background:var(--stu-bg);color:var(--stu-ink)} .t-orb{background:var(--orb-bg);color:var(--orb-ink)} .t-cod{background:var(--cod-bg);color:var(--cod-ink)}
+.illus{position:absolute;right:64px;top:56px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A5A0B;background:#FFF4E0;border:1px solid #F3D9A8;padding:4px 10px;border-radius:12px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.shot{border-radius:14px;overflow:hidden;border:1px solid rgba(1,4,75,.10);box-shadow:none;background:#fff}
+.shot img{display:block;width:100%}
+.phone{border-radius:40px;padding:9px;background:#0B0D24;box-shadow:none}
+.phone .scr{border-radius:32px;overflow:hidden;background:#fff}
+.phone img{display:block;width:100%}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* ---- dark pages (cover, dividers, close) ---- */
+.dark{background:radial-gradient(900px 600px at 85% 15%,rgba(61,69,214,.55),transparent 60%),radial-gradient(700px 500px at 10% 100%,rgba(130,71,219,.35),transparent 60%),radial-gradient(600px 400px at 60% 110%,rgba(11,133,116,.30),transparent 60%),linear-gradient(160deg,#01044B 0%,#070B5E 55%,#0B1172 100%);color:#fff}
+.dark h1,.dark h2{color:#fff}
+.dark .pf{color:rgba(255,255,255,.45)} .dark .pf b{color:rgba(255,255,255,.7)}
+.dark .pf .brand i{border-color:#fff}
+.grain{display:none;position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent,#000 50%,transparent)}
+
+/* divider */
+.divnum{position:absolute;left:64px;top:120px;font-family:var(--display);font-weight:800;font-size:200px;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.35)}
+.divbox{position:absolute;left:64px;bottom:78px;width:560px}
+.divbox .divt{font-size:52px;line-height:1.05;font-weight:800;margin-top:14px;letter-spacing:-.03em}
+.divbox .divs{font-size:19px;line-height:1.5;color:rgba(255,255,255,.75);margin-top:18px;max-width:520px}
+
+/* misc utilities */
+.row{display:flex;gap:16px}
+.col{display:flex;flex-direction:column}
+.center{display:flex;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.chip .ic{width:16px;height:16px;color:var(--blue)}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:var(--navy);flex:none;font-family:var(--display)}
+.ibox{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
+.ibox .ic{width:22px;height:22px}
+code{font-family:var(--mono);font-size:.92em;background:var(--tint);color:var(--blue);padding:1px 6px;border-radius:6px}
+</style>
+<style>
+.hd{position:absolute;left:64px;top:50px;right:64px}
+.bd{position:absolute;left:64px;right:64px}
+.cover h1{font-size:88px;line-height:.98;font-weight:800;letter-spacing:-.045em}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.mark{width:30px;height:30px;border-radius:50%;border:5px solid currentColor;position:relative;display:inline-block}
+.mark::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--amber);top:-6px;right:-6px}
+.tagl{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.tagl div{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.85)}
+.tagl i{width:9px;height:9px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.tagl b{color:#fff;font-weight:700}
+/* page 2 */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.pill4{padding:22px 22px 20px;position:relative;overflow:hidden}
+.pill4::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--pc)}
+.pill4 .hr{display:flex;gap:14px;align-items:center}
+.pill4 .verb{font-family:var(--display);font-size:24px;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.1}
+.pill4 .nm{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--pc);margin-top:2px}
+.pill4 p{font-size:13.5px;line-height:1.48;color:var(--text);margin-top:14px}
+.pill4 .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pill4 .ex span{font-size:11.5px;font-weight:600;color:var(--pi);background:var(--pb);padding:3px 9px;border-radius:10px}
+.band2{display:flex;align-items:center;gap:16px;padding:14px 20px}
+.attr{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;background:var(--tint);color:var(--blue);font-size:12.5px;font-weight:600;white-space:nowrap}
+.outc{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.outc div{display:flex;gap:14px;align-items:flex-start}
+.outc b{display:block;font-family:var(--display);font-size:17px;color:var(--navy);font-weight:800}
+.outc span{font-size:13.5px;color:var(--muted);line-height:1.4}
+/* page today */
+.stat{display:flex;gap:18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}
+.stat b{font-family:var(--display);font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.03em;width:74px;flex:none;line-height:1}
+.stat span{font-size:14px;color:var(--text);line-height:1.4}
+.stat small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.cap{font-size:11.5px;color:var(--faint)}
+/* code */
+.code{background:#0A0D33;border-radius:18px;padding:22px 24px;color:#C9CEF2;font-family:var(--mono);font-size:12.4px;line-height:1.55;box-shadow:none;white-space:pre;overflow:hidden}
+.code .c{color:#6B72A8}.code .k{color:#B79BFF}.code .s{color:#7FDCC1}.code .n{color:#FFC978}.code .p{color:#8F96D8}
+.code .hl{background:rgba(252,190,98,.13);border-radius:4px;box-shadow:-4px 0 0 rgba(252,190,98,.13),4px 0 0 rgba(252,190,98,.13)}
+.chain{position:relative}
+.chain .st{display:flex;align-items:center;gap:14px;height:46px;position:relative}
+.chain .st .ibox{width:36px;height:36px;border-radius:11px;background:#fff;border:1px solid var(--line);color:var(--cod)}
+.chain .st .ibox .ic{width:18px;height:18px}
+.chain .st b{font-size:14.5px;color:var(--ink);font-weight:600}
+.chain .st small{font-size:12px;color:var(--faint);margin-left:auto}
+.chain::before{content:"";position:absolute;left:18px;top:24px;bottom:24px;width:2px;background:repeating-linear-gradient(var(--line) 0 5px,transparent 5px 9px)}
+/* evidence */
+.ev{padding:20px 22px}
+.ev h4{display:flex;align-items:center;gap:10px;font-size:18px}
+.ev h4 .big{margin-left:auto;font-size:34px;font-weight:800;color:var(--ec);letter-spacing:-.03em}
+.ev ul{list-style:none;margin-top:12px}
+.ev li{display:flex;gap:10px;font-size:13.5px;line-height:1.4;padding:8px 0;border-top:1px solid var(--line2);color:var(--text)}
+.ev li .ic{width:16px;height:16px;color:var(--ec);margin-top:1px}
+.bar3{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:3px}
+/* why now */
+.cmp{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center}
+.cmp .side{padding:20px 22px}
+.cmp .side h4{font-size:17px;margin-bottom:10px}
+.cmp .side li{list-style:none;display:flex;gap:9px;font-size:13.5px;padding:6px 0;color:var(--text)}
+.cmp .side li .ic{width:16px;height:16px;margin-top:1px}
+.chl{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chl:last-child{border-bottom:0}
+.chl .num{background:#fff;color:var(--navy);border:1.5px solid var(--line);width:28px;height:28px;font-size:13px}
+.chl b{font-size:14.5px;color:var(--ink);display:block;font-weight:650}
+.chl span{font-size:12.8px;color:var(--muted);line-height:1.4}
+</style>
+<style>
+/* architecture */
+.arch .row{display:flex;gap:10px;align-items:stretch}
+.arch .rl{width:118px;flex:none;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center}
+.arch .box{white-space:nowrap;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:13px;font-weight:600;color:var(--ink)}
+.arch .box .ic{width:17px;height:17px;color:var(--blue)}
+.pbox{border-radius:16px;padding:16px 18px;flex:1;border:1.5px solid}
+.pbox h4{display:flex;align-items:center;gap:9px;font-size:17px}
+.pbox h4 .ic{width:20px;height:20px}
+.pbox p{font-size:12.5px;line-height:1.45;margin-top:7px;color:var(--text)}
+.pbox .mods{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.pbox .mods span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:9px;background:#fff}
+.gov{border-radius:16px;border:1.5px dashed #C9D1E6;padding:14px 14px;background:rgba(255,255,255,.5)}
+.gov div{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--ink);padding:7px 0;border-bottom:1px solid var(--line2)}
+.gov div:last-child{border-bottom:0}
+.gov .ic{width:16px;height:16px;color:var(--muted)}
+.dn{display:flex;justify-content:center;height:14px;color:#AAB3CF}
+.dn .ic{width:14px;height:14px}
+/* vocabulary */
+.aud{padding:20px 22px}
+.cond{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;color:var(--ink);padding:7px 10px;background:var(--tint);border-radius:9px;margin-top:7px}
+.cond i{font-style:normal;color:var(--blue);font-weight:700}
+.use{display:flex;gap:14px;align-items:center;padding:14px 16px;height:92px}
+.use .ibox{width:42px;height:42px}
+.use b{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.use span{display:block;font-size:14px;color:var(--ink);font-weight:600;margin-top:3px;line-height:1.35}
+.use small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+/* where engine sits */
+.opt{padding:18px 20px;position:relative}
+.opt .lt{font-family:var(--display);font-weight:800;font-size:13px;color:var(--faint)}
+.opt h4{font-size:18px;margin-top:2px;line-height:1.2}
+.opt .pc{margin-top:10px;font-size:12.8px;line-height:1.42}
+.opt .pc div{display:flex;gap:8px;padding:4px 0;color:var(--text)}
+.opt .pc .ic{width:15px;height:15px;margin-top:2px}
+.opt .vd{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2);font-size:12.8px;font-weight:600;color:var(--ink)}
+.rec{position:absolute;top:-11px;right:16px;background:var(--pol);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:11px}
+.flow{display:flex;align-items:center;gap:8px}
+.flow .fx{background:var(--tint);border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.3;color:var(--ink)}
+.flow .fx b{display:block;font-family:var(--mono);font-size:11.5px;color:var(--blue);font-weight:600}
+.flow .ar{color:#9AA3C4;flex:none}
+.flow .ar .ic{width:16px;height:16px}
+</style>
+<style>
+.dec{padding:16px 18px;display:flex;flex-direction:column}
+.dec .h{display:flex;align-items:center;gap:10px}
+.dec .h .ibox{width:34px;height:34px;border-radius:10px;background:var(--pol-bg);color:var(--pol)}
+.dec .h .ibox .ic{width:18px;height:18px}
+.dec .h b{font-family:var(--display);font-size:16px;color:var(--navy);font-weight:800}
+.dec .q{font-size:13px;color:var(--text);margin-top:10px;line-height:1.38}
+.dec .a{margin-top:auto;font-size:12.5px;line-height:1.38;color:var(--pol-ink);background:var(--pol-bg);border-radius:9px;padding:7px 10px;font-weight:550}
+.carry{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.carry .k{font-family:var(--mono);font-size:12px;color:var(--pol-ink);background:#fff;border:1px solid #BFE6DF;border-radius:8px;padding:4px 9px}
+/* rule card */
+.rule{padding:0;overflow:hidden}
+.rule .top{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line2);background:#FAFBFE}
+.rule .top .id{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--navy)}
+.rule .rows{padding:6px 20px 12px}
+.rule .r{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13px;line-height:1.45}
+.rule .r:last-child{border-bottom:0}
+.rule .r>span:first-child{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--pol);padding-top:2px}
+.rule .r code{font-size:12px}
+.rchip{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:8px;background:var(--tint);color:var(--ink);margin:2px 3px 2px 0}
+.json{background:#0A0D33;color:#C9CEF2;border-radius:16px;padding:16px 18px;font-family:var(--mono);font-size:11.8px;line-height:1.6;white-space:pre}
+.json .k{color:#9FD8FF}.json .s{color:#7FDCC1}.json .n{color:#FFC978}.json .c{color:#6B72A8}.json .m{color:#B79BFF}
+.rend{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.rend>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.rend .lbl{font-size:9.5px;margin-bottom:7px}
+.sel{border:1px solid var(--line);border-radius:7px;font-size:11.5px;padding:5px 8px;display:flex;justify-content:space-between;color:var(--ink)}
+.chp{display:flex;flex-wrap:wrap;gap:4px}
+.chp span{font-size:10.5px;padding:2px 7px;border-radius:9px;border:1px solid var(--line);color:var(--ink)}
+.chp span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wa{font-size:10.8px;line-height:1.45;color:#1f2a1f;background:#E7F7DF;border-radius:8px;padding:6px 8px}
+/* specificity */
+.lad{position:relative}
+.lad .lv{position:absolute;border-radius:14px;padding:14px 18px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 rgba(1,4,75,.06)}
+.lad .lv .lbl{font-size:10px}
+.lad .lv b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:3px}
+.lad .lv span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.tl{position:relative;height:120px}
+.tl .ln{position:absolute;left:0;right:0;top:56px;height:2px;background:var(--line)}
+.tl .seg{position:absolute;top:50px;height:14px;border-radius:7px}
+.tl .mk{position:absolute;top:34px;width:2px;height:46px;background:var(--navy)}
+.tl .mk span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--navy)}
+.tl .q{position:absolute;top:86px;transform:translateX(-50%);font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:center;line-height:1.35}
+/* lifecycle */
+.lc{display:grid;grid-template-columns:repeat(8,1fr)}
+.lc::before{content:"";position:absolute;left:6%;right:6%;top:23px;height:2px;background:linear-gradient(90deg,var(--pol),#5EC2B1)}
+.lc .s{text-align:center;position:relative;padding:0 6px}
+.lc .s .o{width:48px;height:48px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#fff;border:2px solid var(--pol);color:var(--pol)}
+.lc .s .o .ic{width:20px;height:20px}
+.lc .s.on .o{background:var(--pol);color:#fff}
+.lc .s b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);margin-top:10px}
+.lc .s span{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.38}
+.simk{padding:14px 16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.simk b{display:block;font-family:var(--display);font-size:26px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.simk span{font-size:12px;color:var(--muted);line-height:1.35;display:block}
+/* concept window */
+.win{background:#fff;border-radius:16px;overflow:hidden;border:1px solid rgba(1,4,75,.12);box-shadow:none}
+.win .tb{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line2);background:#FAFBFE;font-size:12.5px;color:var(--muted)}
+.win .tb i{width:10px;height:10px;border-radius:50%;background:#E3E7F2;display:inline-block}
+.win .tb b{color:var(--ink);font-weight:650;margin-left:10px}
+.nav2 div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--text);padding:7px 10px;border-radius:8px}
+.nav2 div .ic{width:15px;height:15px;color:var(--muted)}
+.nav2 div.on{background:var(--pol-bg);color:var(--pol-ink);font-weight:650}
+.nav2 div.on .ic{color:var(--pol)}
+.nav2 .grp{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:12px 10px 4px}
+table.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+table.dt th{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.dt td{padding:11px 10px;border-bottom:1px solid var(--line2);color:var(--ink)}
+table.dt tr.dr td{background:#FFF8EC}
+table.dt tr.dr td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+.st{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}
+.st.live{background:#E3F5EC;color:#1E7A4C}.st.draft{background:#FFF0D6;color:#8A5A0B}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;font-size:12.5px;font-weight:700}
+.btn.pri{background:var(--navy);color:#fff}.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn .ic{width:15px;height:15px}
+/* access */
+.acc{display:flex;align-items:stretch;gap:0}
+.acc .stg{flex:1;border-radius:16px;padding:16px 18px;background:#fff;border:1px solid var(--line);position:relative}
+.acc .stg h4{font-size:17px;display:flex;gap:8px;align-items:center}
+.acc .stg h4 .ic{width:19px;height:19px}
+.acc .stg p{font-size:12.5px;color:var(--muted);margin-top:4px}
+.acc .stg ul{list-style:none;margin-top:10px}
+.acc .stg li{font-size:12.5px;color:var(--ink);padding:5px 0;border-top:1px solid var(--line2);display:flex;gap:8px;align-items:center}
+.acc .op{width:34px;display:grid;place-items:center;font-family:var(--display);font-size:22px;font-weight:800;color:var(--faint)}
+</style>
+<style>
+.map{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13px}
+.map th{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:0 14px 2px}
+.map td{background:#fff;padding:9px 14px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.35}
+.map td:first-child{border-left:1px solid var(--line2);border-radius:11px 0 0 11px;font-weight:650;width:190px}
+.map td:last-child{border-right:1px solid var(--line2);border-radius:0 11px 11px 0;color:var(--muted);width:250px}
+.map td.ar{width:30px;padding:0;text-align:center;color:#B9A3E8}
+.map td.ar .ic{width:15px;height:15px}
+.map td .new{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--stu);background:var(--stu-bg);padding:2px 7px;border-radius:8px;margin-left:6px}
+/* screen build */
+.pipe{display:grid;grid-template-columns:200px 34px 200px 34px 1fr 34px 220px;align-items:stretch}
+.pipe .ar{display:grid;place-items:center;color:#B9A3E8}
+.pipe .ar .ic{width:18px;height:18px}
+.ps{padding:16px 16px;display:flex;flex-direction:column}
+.ps .n{font-family:var(--display);font-weight:800;font-size:12px;color:var(--stu)}
+.ps h4{font-size:16px;margin-top:2px}
+.ps p{font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:6px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.cgrid div{height:34px;border-radius:8px;background:var(--stu-bg);display:grid;place-items:center;color:var(--stu)}
+.cgrid div .ic{width:16px;height:16px}
+.tmpl{margin-top:12px;display:flex;flex-direction:column;gap:5px}
+.tmpl div{border-radius:6px;border:1.5px dashed #CDB8F3;height:22px;font-size:10.5px;color:var(--stu-ink);display:flex;align-items:center;padding:0 8px;font-weight:600}
+/* screen studio */
+.pal div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink);padding:8px 10px;border:1px solid var(--line2);border-radius:9px;margin-bottom:6px;background:#fff}
+.pal div .ic{width:15px;height:15px;color:var(--stu)}
+.prop{font-size:12.5px}
+.prop .f{margin-top:10px}
+.prop .f>span{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.prop .f>div{border:1px solid var(--line);border-radius:9px;padding:7px 10px;color:var(--ink);background:#fff}
+.ck{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);padding:4px 0}
+.ck .ic{width:14px;height:14px;color:#1E7A4C}
+/* config vs code */
+.cc{padding:20px 22px}
+.cc h4{font-size:19px;display:flex;align-items:center;gap:10px}
+.cc .who{font-size:12px;color:var(--muted);margin-top:4px}
+.cc ul{list-style:none;margin-top:12px}
+.cc li{font-size:13.2px;color:var(--ink);padding:7px 0;border-top:1px solid var(--line2);display:flex;gap:9px;align-items:flex-start;line-height:1.38}
+.cc li .ic{width:15px;height:15px;margin-top:2px;color:var(--ccol)}
+/* guardrails */
+.gr{padding:18px 18px}
+.gr .ibox{width:40px;height:40px;background:var(--stu-bg);color:var(--stu)}
+.gr b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:12px;font-weight:800}
+.gr span{display:block;font-size:12.6px;color:var(--muted);margin-top:5px;line-height:1.45}
+.gr{position:relative}
+.gst{position:absolute;right:14px;top:16px;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.02em;height:20px;padding:0 8px;border-radius:10px;display:inline-flex;align-items:center;white-space:nowrap}
+.gst.on{background:#E3F4EA;color:#1E6B43}
+.sbn{padding:16px 18px;display:flex;flex-direction:column}
+.sbn ul{list-style:none;margin-top:8px}
+.sbn li{display:flex;gap:9px;align-items:flex-start;font-size:12.6px;line-height:1.36;color:var(--ink);padding:5px 0;border-top:1px solid var(--line2)}
+.sbn li:first-child{border-top:0}
+.sbn li .ic{width:15px;height:15px;color:#1E7A4C;margin-top:1px}
+.sbn .pnum{flex:none;min-width:26px;height:19px;padding:0 5px;border-radius:9px;background:var(--stu-bg);color:var(--stu-ink);font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display)}
+.sbn .sseam{margin-top:auto;font-size:11.5px;line-height:1.4;color:var(--pol-ink);background:var(--pol-bg);border-radius:10px;padding:8px 10px}
+.sphs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.sph{display:flex;flex-direction:column;gap:3px}
+.sph i{height:7px;border-radius:4px;background:#E2E6F2;display:block}
+.sph.done i{background:var(--stu)}
+.sph.now i{background:repeating-linear-gradient(135deg,var(--stu) 0 6px,#C9B2FA 6px 12px)}
+.sph b{font-family:var(--display);font-size:11px;font-weight:800;color:var(--navy);margin-top:2px}
+.sph span{font-size:10.5px;color:var(--muted);line-height:1.2}
+.sph.now b::after{content:" · now";color:var(--stu)}
+.flt{padding:14px 14px;display:flex;flex-direction:column}
+.flt .fl{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;color:var(--orb)}
+.flt .fn{font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy);margin-top:4px}
+.flt .fq{font-size:12px;color:var(--muted);margin-top:2px}
+.flt ul{list-style:none;margin-top:6px}
+.flt li{font-size:11.8px;line-height:1.35;color:var(--ink);padding:3px 0 3px 12px;position:relative}
+.flt li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--orb)}
+.fk{padding:16px 18px;display:flex;flex-direction:column}
+.fk b{display:block;font-family:var(--display);font-weight:800;font-size:16px;line-height:1.25;color:var(--navy);margin-top:6px}
+.fk span{display:block;font-size:12.3px;line-height:1.45;color:var(--muted);margin-top:6px}
+.fk .fnb{margin-top:auto;color:var(--orb-ink);font-weight:600}
+table.fpr{width:100%;border-collapse:collapse;font-size:11.8px;margin-top:6px}
+table.fpr th{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:3px 4px}
+table.fpr td{padding:5px 4px;border-top:1px solid var(--line2);color:var(--ink);white-space:nowrap}
+table.fpr td:first-child{font-weight:600}
+.fall{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:236px;margin-top:12px;align-items:end}
+.fb{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.fb .bar{position:absolute;left:0;right:0;border-radius:6px 6px 2px 2px}
+.fb .bar.ghost{background:#E8EBF5}
+.fb .bar.loss{background:#F2A693}
+.fb b{position:absolute;left:0;right:0;top:-2px;text-align:center;font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy)}
+.fb span{position:absolute;left:-4px;right:-4px;bottom:-36px;text-align:center;font-size:10.8px;line-height:1.25;color:var(--muted)}
+.fall{margin-bottom:44px}
+.ftr{padding:12px 14px}
+.ftr b{display:block;font-family:var(--display);font-weight:800;font-size:22px;color:var(--orb-ink);letter-spacing:-.02em}
+.ftr span{display:block;font-size:11.8px;line-height:1.4;color:var(--text);margin-top:2px}
+.fgain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.fgain div{background:var(--orb-bg);border-radius:12px;padding:10px 12px}
+.fgain span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orb-ink)}
+.fgain b{display:block;font-family:var(--display);font-weight:800;font-size:24px;color:var(--navy);margin-top:2px}
+.fgain small{display:block;font-size:11.3px;line-height:1.35;color:var(--text);margin-top:2px}.gst.part{background:#FFF4E0;color:#8A5A0B}.gst.next{background:var(--stu-bg);color:var(--stu-ink)}
+</style>
+<style>
+.lp{position:relative}
+.lp .nd{position:absolute;width:132px;text-align:center;transform:translate(-50%,-50%)}
+.lp .nd .o{width:56px;height:56px;border-radius:50%;margin:0 auto;display:grid;place-items:center;color:#fff;box-shadow:none}
+.lp .nd .o .ic{width:24px;height:24px}
+.lp .nd b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);margin-top:6px}
+.lp .nd span{display:block;font-size:11.5px;color:var(--muted)}
+.exs{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}
+.exs:first-of-type{border-top:0}
+.exs .num{display:grid;place-items:center;color:#fff;width:26px;height:26px;font-size:12px;background:var(--orb);margin-top:0}
+.exs b{display:block;font-size:13.5px;color:var(--ink)}
+.exs span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px}
+.mm{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:var(--text)}
+.mm b{color:var(--ink)}
+.mm .ic{width:16px;height:16px;color:var(--orb);margin-top:1px}
+/* sequence */
+.seq{position:relative}
+.seq .lf{position:absolute;top:0;width:128px;transform:translateX(-50%);text-align:center}
+.seq .lf div{border-radius:11px;padding:9px 6px;font-size:12.5px;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line)}
+.seq .ll{position:absolute;top:40px;bottom:0;width:0;border-left:1.5px dashed #C7CEE3}
+.seq .msg{position:absolute;height:0;border-top:2px solid var(--mc,#6870B8)}
+.seq .msg::after{content:"";position:absolute;top:-6px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.seq .msg.r::after{right:-2px;border-left:8px solid var(--mc,#6870B8)}
+.seq .msg.l::after{left:-2px;border-right:8px solid var(--mc,#6870B8)}
+.seq .msg span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--ink);white-space:nowrap;font-weight:550}
+.seq .msg em{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted);font-style:normal;white-space:nowrap}
+.seq .tm{position:absolute;right:0;font-family:var(--mono);font-size:11px;color:var(--faint)}
+/* day */
+.dy{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.dy .im{height:280px;overflow:hidden;background:#EEF1F8;position:relative;border-bottom:1px solid var(--line2)}
+.dy .im img{width:100%;display:block}
+.dy .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dy .tx .t{font-family:var(--display);font-weight:800;font-size:15px;color:var(--navy);line-height:1.25}
+.dy .tx .w{display:flex;gap:6px;align-items:flex-start;font-size:11.8px;color:var(--text);line-height:1.38}
+.dy .tx .w .dot{margin-top:5px}
+.time{font-family:var(--display);font-weight:800;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.time::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--navy)}
+.time.now::before{background:var(--amber);border-color:var(--amber)}
+/* hr day */
+.hrs{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.hrs::before{content:"";position:absolute;left:20px;right:20px;top:15px;height:2px;background:var(--line)}
+.hrs .s{position:relative}
+.hrs .s .tt{display:inline-flex;align-items:center;gap:6px;background:var(--page);padding-right:6px;font-family:var(--display);font-weight:800;font-size:13px;color:var(--navy)}
+.hrs .s .tt i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.hrs .s .tt i .ic{width:15px;height:15px}
+.hrs .s .cd{margin-top:12px;padding:14px 14px;height:232px}
+.hrs .s .cd b{display:block;font-size:14px;color:var(--ink);font-weight:700}
+.hrs .s .cd p{font-size:12.3px;color:var(--muted);line-height:1.45;margin-top:6px}
+/* best */
+.bx{padding:18px 18px}
+.bx .ibox{width:40px;height:40px;background:var(--tint);color:var(--blue)}
+.bx b{display:block;font-family:var(--display);font-size:19px;color:var(--navy);margin-top:12px;font-weight:800}
+.bx span{display:block;font-size:12.8px;color:var(--text);margin-top:6px;line-height:1.45}
+.bx small{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+/* possible */
+.po{padding:18px 18px;position:relative;overflow:hidden}
+.po .ibox{width:40px;height:40px}
+.po b{display:block;font-family:var(--display);font-size:16.5px;color:var(--navy);margin-top:12px;font-weight:800;line-height:1.25}
+.po span{display:block;font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.po .q{margin-top:10px;font-size:11.8px;color:var(--ink);background:var(--tint);border-radius:9px;padding:7px 9px;line-height:1.4}
+/* tables */
+table.tb2{width:100%;border-collapse:separate;border-spacing:0;font-size:13.2px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line2)}
+table.tb2 th{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:12px 16px;background:#FAFBFE;border-bottom:1px solid var(--line)}
+table.tb2 td{padding:13px 16px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.38;vertical-align:top}
+table.tb2 tr:last-child td{border-bottom:0}
+table.tb2 td.old{color:var(--muted)}
+table.tb2 td.new{color:var(--pol-ink);font-weight:600}
+table.tb2 td .live{display:inline-flex;margin-left:8px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--stu-ink);background:var(--stu-bg);padding:2px 7px;border-radius:8px;vertical-align:1px}
+/* roadmap */
+.ph{padding:20px 20px;display:flex;flex-direction:column;position:relative}
+.ph .pn{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.ph h4{font-size:22px;margin-top:4px}
+.ph p{font-size:12.8px;color:var(--muted);margin-top:4px;line-height:1.4}
+.ph ul{list-style:none;margin-top:12px}
+.ph li{font-size:13px;color:var(--ink);padding:7px 0;border-top:1px solid var(--line2);display:flex;gap:8px;line-height:1.38}
+.ph li .ic{width:15px;height:15px;margin-top:2px}
+.ph .ex{min-height:64px;margin-top:auto;font-size:12.3px;line-height:1.4;border-radius:10px;padding:10px 12px}
+/* decisions */
+.dc{display:flex;gap:18px;align-items:flex-start;padding:16px 20px}
+.dc .num{display:grid;place-items:center;color:#fff;width:40px;height:40px;font-size:17px;margin-top:0}
+.dc b{display:block;font-family:var(--display);font-size:18px;color:var(--navy);font-weight:800;letter-spacing:-.01em}
+.dc span{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4}
+.dc .ow{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--blue);background:var(--tint);padding:5px 10px;border-radius:10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<style>
+/* ---- Policy Engine deck additions ---- */
+.crop{position:absolute;overflow:hidden;border-radius:14px;border:1px solid rgba(1,4,75,.10);background:#fff}
+.crop img{display:block;position:absolute}
+.stp{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line2)}
+.stp:last-child{border-bottom:0}
+.stp .num{width:26px;height:26px;font-size:12.5px}
+.stp b{display:block;font-size:14px;color:var(--ink);font-weight:650}
+.stp>div>span{display:block;font-size:12.6px;color:var(--muted);line-height:1.42;margin-top:2px}
+.stp .tag{margin-left:auto;flex:none}
+.own{width:100%;border-collapse:separate;border-spacing:0;font-size:12.8px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line2)}
+.own th{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:11px 14px;background:#FAFBFE;border-bottom:1px solid var(--line)}
+.own td{padding:11px 14px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.38;vertical-align:top}
+.own tr:last-child td{border-bottom:0}
+.own td:first-child{width:170px}
+.own td.no{color:var(--muted)}
+.box2{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.box2 .lbl{font-size:9.5px}
+.box2 b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);font-weight:800;margin-top:2px}
+.box2 span{display:block;font-size:11.8px;color:var(--muted);line-height:1.38;margin-top:3px}
+.box2 code{font-size:11px}
+.box2.pol{border:2px solid var(--pol);background:#FBFEFD}
+.box2.dash{border:1.5px dashed #C3CADF;background:transparent}
+.lnk{position:absolute;border-top:2px solid #AEB6D3}
+.lnk.v{border-top:0;border-left:2px solid #AEB6D3}
+.lnk.p{border-color:var(--pol)}
+.lnk.d{border-top-style:dashed}
+.lnk.v.d{border-left-style:dashed}
+.lnk em{position:absolute;font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap;background:var(--page);padding:0 5px}
+.mode{padding:14px 16px}
+.mode b{display:block;font-family:var(--display);font-size:15px;color:var(--navy);font-weight:800}
+.mode span{display:block;font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:4px}
+.mode code{font-size:11px}
+.qt{width:100%;border-collapse:separate;border-spacing:0;font-size:12.3px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line2)}
+.qt th{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:9px 12px;background:#FAFBFE;border-bottom:1px solid var(--line)}
+.qt td{padding:6.5px 12px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.3;vertical-align:top}
+.qt tr:last-child td{border-bottom:0}
+.qt td:first-child{font-family:var(--mono);font-size:11.5px;color:var(--pol-ink);font-weight:600;white-space:nowrap}
+.qt td.c{font-family:var(--mono);font-size:11px;color:var(--muted)}.qt .k{white-space:nowrap}
+.qt .k{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:8px}
+.qt .k.l{background:var(--tint);color:var(--blue)} .qt .k.c{background:var(--pol-bg);color:var(--pol-ink)} .qt .k.y{background:var(--stu-bg);color:var(--stu-ink)}
+.ann{position:absolute;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);line-height:1.35}
+.ann i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--pol);color:#fff;font-style:normal;font-weight:800;font-size:11.5px;display:grid;place-items:center;font-family:var(--display)}
+.ann span{color:var(--muted)}
+.ann b{color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pick .p{padding:14px 16px}
+.pick .p .n{font-family:var(--display);font-weight:800;color:var(--pol);font-size:12px;letter-spacing:.08em}
+.pick .p b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:3px;font-weight:800}
+.pick .p span{display:block;font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:5px}
+.who{width:100%;border-collapse:separate;border-spacing:0;font-size:12.8px}
+.who th{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.who td{padding:10px;border-bottom:1px solid var(--line2);color:var(--ink);line-height:1.35}
+.who td.y{color:#1E7A4C;font-weight:700} .who td.n{color:#B23A24;font-weight:700}
+.who td code{font-size:11px}
+.blk{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:11px;font-size:12.5px;line-height:1.38;margin-top:8px}
+.blk .ic{width:16px;height:16px;margin-top:1px;flex:none}
+.blk.hr{background:var(--cod-bg);color:var(--cod-ink)}
+.blk.pe{background:var(--pol-bg);color:var(--pol-ink)}
+.blk small{display:block;font-family:var(--mono);font-size:10.5px;opacity:.85;margin-top:2px}
+.saf{padding:18px 20px;display:flex;flex-direction:column}
+.saf h4{font-size:18px;display:flex;align-items:center;gap:10px}
+.saf h4 .ibox{width:38px;height:38px;border-radius:11px}
+.saf p{font-size:12.8px;color:var(--muted);margin-top:8px;line-height:1.45}
+.saf ul{list-style:none;margin-top:10px}
+.saf li{font-size:12.8px;color:var(--ink);padding:7px 0;border-top:1px solid var(--line2);display:flex;gap:9px;line-height:1.38}
+.saf li .ic{width:15px;height:15px;margin-top:2px;color:var(--pol)}
+.gold{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:stretch}
+.gold .ar{display:grid;place-items:center;color:#9AA3C4}
+.gold .g{padding:16px 18px}
+.gold .g .n{font-family:var(--display);font-weight:800;font-size:12px;color:var(--pol)}
+.gold .g b{display:block;font-family:var(--display);font-size:16px;color:var(--navy);margin-top:3px}
+.gold .g span{display:block;font-size:12.3px;color:var(--muted);line-height:1.42;margin-top:5px}
+.tst li{list-style:none;display:flex;gap:10px;font-size:12.8px;line-height:1.38;padding:8px 0;border-top:1px solid var(--line2);color:var(--ink)}
+.tst li:first-child{border-top:0}
+.tst li .ic{width:15px;height:15px;color:#1E7A4C;margin-top:2px;flex:none}
+.tst li small{display:block;color:var(--muted);font-size:11.8px}
+.lc.s7{grid-template-columns:repeat(7,1fr)}
+</style>
+
+<!-- ============ 1 COVER ============ -->
+<section class="page dark nofoot cover">
+  <div class="grain"></div>
+  <div class="abs" style="left:64px;top:58px;display:flex;align-items:center;gap:14px;color:#fff">
+    <span class="mark"></span><span style="font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em">One App</span>
+    <span style="width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px"></span>
+    <span style="font-size:13px;color:rgba(255,255,255,.6)">Policy Engine</span>
+  </div>
+  <div class="abs eyebrow" style="left:64px;top:178px">Deep dive · December 2026 · after phase 1</div>
+  <h1 class="abs" style="left:62px;top:208px">Decided once,<br>explained<br>everywhere.</h1>
+  <p class="abs" style="left:64px;top:490px;width:540px;font-size:18px;line-height:1.5;color:rgba(255,255,255,.78)">How the Policy Engine fits with One App, Studio and Orbit X, what its first phase runs today, and how HR comes to own the rules.</p>
+  <div class="abs tagl" style="left:64px;top:600px;width:560px">
+    <div><i style="background:#A3A9C9"></i><span><b>One App</b> shows it.</span></div>
+    <div><i style="background:#4FD1BC"></i><span><b>Policy</b> decides it, with the reason.</span></div>
+    <div><i style="background:#B591F7"></i><span><b>Studio</b> composes it.</span></div>
+    <div><i style="background:#FF977F"></i><span><b>Orbit X</b> learns from it.</span></div>
+  </div>
+  <svg class="abs stack" data-lit="pol" data-dim="app,stu,orb,base" data-labels="1" style="left:628px;top:84px" width="620" height="580"></svg>
+</section>
+
+<!-- ============ 2 THE PLATFORM ============ -->
+<section class="page" data-sec="The platform">
+  <div class="hd">
+    <div class="kicker">The platform in one page</div>
+    <h2 class="t">Four parts, one job each, one view of people</h2>
+    <p class="lead">One App shows employees their day. Three parts sit behind it, so what each person sees and may do comes from configuration that HR and admins own, not from code.</p>
+  </div>
+  <div class="bd four" style="top:222px">
+    <div class="card pill4" style="--pc:var(--app);--pb:var(--app-bg);--pi:var(--app-ink)">
+      <div class="hr"><div class="ibox" style="background:var(--app-bg);color:var(--app)"><i class="ic" data-i="phone"></i></div><div><div class="verb">Shows it</div><div class="nm">One App</div></div></div>
+      <p>Web and phone on one Experience API, with eleven systems of record behind ports. It draws what the platform decides.</p>
+      <div class="ex"><span>Home</span><span>Inbox</span><span>Leave</span><span>Services</span></div>
+      <div style="margin-top:12px"><em class="gst on" style="position:static">Running · synthetic data</em></div>
+    </div>
+    <div class="card pill4" style="--pc:var(--pol);--pb:var(--pol-bg);--pi:var(--pol-ink);border:2px solid var(--pol)">
+      <div class="hr"><div class="ibox" style="background:var(--pol-bg);color:var(--pol)"><i class="ic" data-i="scale"></i></div><div><div class="verb">Decides it</div><div class="nm">Policy Engine</div></div></div>
+      <p>Takes a person's attributes and a question, and answers with a value, the rule that gave it and the reason in words.</p>
+      <div class="ex"><span>Leave days</span><span>Notice</span><span>Caps</span></div>
+      <div style="margin-top:12px"><em class="gst on" style="position:static">Phase 1 built · 14 Dec</em></div>
+    </div>
+    <div class="card pill4" style="--pc:var(--stu);--pb:var(--stu-bg);--pi:var(--stu-ink)">
+      <div class="hr"><div class="ibox" style="background:var(--stu-bg);color:var(--stu)"><i class="ic" data-i="layout"></i></div><div><div class="verb">Composes it</div><div class="nm">Studio</div></div></div>
+      <p>Admins compose Home, Services and announcements from approved blocks, aim them at audiences and publish with review.</p>
+      <div class="ex"><span>Layouts</span><span>Audiences</span><span>Reviews</span></div>
+      <div style="margin-top:12px"><em class="gst on" style="position:static">Phases 0–6 built</em></div>
+    </div>
+    <div class="card pill4" style="--pc:var(--orb);--pb:var(--orb-bg);--pi:var(--orb-ink)">
+      <div class="hr"><div class="ibox" style="background:var(--orb-bg);color:var(--orb)"><i class="ic" data-i="orbit"></i></div><div><div class="verb">Learns from it</div><div class="nm">Orbit X</div></div></div>
+      <p>Takes signals from the BFF, offers nudges, and measures how often work flows for groups of ten or more.</p>
+      <div class="ex"><span>Signals</span><span>Nudges</span><span>Flow</span></div>
+      <div style="margin-top:12px"><em class="gst part" style="position:static">Signals and nudges connected</em></div>
+    </div>
+  </div>
+  <div class="bd card band2" style="top:522px">
+    <div style="flex:none;width:236px"><div class="lbl" style="color:var(--blue)">Shared by all four</div><div style="font-family:var(--display);font-weight:800;color:var(--navy);font-size:16px;margin-top:2px">One vocabulary of people</div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">
+      <span class="attr">Persona</span><span class="attr">Site</span><span class="attr">Kind of site</span><span class="attr">Department</span><span class="attr">Grade</span><span class="attr">Shift</span><span class="attr">Language</span><span class="attr">Time at the company</span>
+    </div>
+  </div>
+  <div class="bd" style="top:608px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center"><i class="ic" data-i="info" style="color:var(--blue)"></i><span>The same names are used by Studio's audiences and the engine's rules, so "plant" or "shop floor" means the same thing in both.</span></div>
+</section>
+
+<!-- ============ 3 WHO OWNS WHAT ============ -->
+<section class="page" data-sec="The platform">
+  <div class="hd">
+    <div class="kicker">Boundaries</div>
+    <h2 class="t">Each part owns one kind of truth</h2>
+    <p class="lead">Clear lines let each part change on its own. The engine owns rules; never people, held numbers or screens.</p>
+  </div>
+  <div class="bd" style="top:214px">
+    <table class="own">
+      <tr><th>Part</th><th>Owns</th><th>Doesn't own</th><th>Asks</th></tr>
+      <tr><td><span class="tag t-app">One App</span></td><td>Channels, the Experience API, the contract every screen uses</td><td class="no">Rules, screen composition, measurement</td><td>Systems of record through ports; the engine through <code>PolicyPort</code></td></tr>
+      <tr><td><span class="tag t-pol">Policy Engine</span></td><td>Rules, their versions, owners, reasons and tests; answers to questions in its catalogue</td><td class="no">People's records, balances and accruals, screens, events</td><td>Nobody: callers send the facts it needs</td></tr>
+      <tr><td><span class="tag t-stu">Studio</span></td><td>What each screen shows, for whom and when; audiences; reviews and releases</td><td class="no">Who is entitled to what; the rules behind a number</td><td>The engine, for placements aimed at a yes or no question</td></tr>
+      <tr><td><span class="tag t-orb">Orbit X</span></td><td>Signals, cohorts, nudges and Flow for groups of ten or more</td><td class="no">Decisions about a named person</td><td>Later: the engine's eligibility questions for its cohorts</td></tr>
+      <tr><td><span class="tag t-cod">Systems of record</span></td><td>HR record, balances, attendance, claims, holidays</td><td class="no">How a rule is worded or explained</td><td>The engine, through the adapter, before they accept a request</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 4 ONE TAP ============ -->
+<section class="page" data-sec="The platform">
+  <div class="hd">
+    <div class="kicker">The four together</div>
+    <h2 class="t">Rohit opens Leave: four parts answer in one request</h2>
+    <p class="lead">What happens on the server when a Gurgaon plant manager opens Leave on 14 Dec. Each step is the code that runs today.</p>
+  </div>
+  <div class="bd" style="top:206px;display:grid;grid-template-columns:1fr 410px;gap:28px">
+    <div class="card" style="padding:6px 20px">
+      <div class="stp"><span class="num">1</span><div><b>The phone asks the Experience API for Leave</b><span><code>GET /v1/leave</code>, signed in as Rohit. Nothing on the phone knows a rule.</span></div><span class="tag t-app">One App</span></div>
+      <div class="stp"><span class="num">2</span><div><b>The HR system gives the numbers it holds</b><span>Days accrued and used, for privilege, casual and sick leave; his site, grade and shift.</span></div><span class="tag t-cod">HR system</span></div>
+      <div class="stp"><span class="num">3</span><div><b>The engine answers six questions in one call</b><span>Days a year and the reasons he can pick, for each type, each with its rule: <code>LV-ENT-PL</code> v1, 12 days.</span></div><span class="tag t-pol">Policy</span></div>
+      <div class="stp"><span class="num">4</span><div><b>The engine words the policy highlights</b><span>Carry-forward and notice from <code>LV-CARRY-PL</code> and <code>LV-NOTICE-PL</code>, not from a config file.</span></div><span class="tag t-pol">Policy</span></div>
+      <div class="stp"><span class="num">5</span><div><b>When he applies, Orbit X hears about it</b><span>A server signal with no name, no free text and no amounts.</span></div><span class="tag t-orb">Orbit X</span></div>
+    </div>
+    <div style="position:relative">
+      <div class="crop" style="left:0;top:0;width:410px;height:318px"><img src="img/leave-why-desktop.png" alt="Leave screen with Why? open" style="width:684px;left:-118px;top:-54px"></div>
+      <div class="cap" style="position:absolute;left:0;top:330px;width:410px;line-height:1.45">Leave on the web, with "Why?" open on privilege leave. The answer names rule <b>LV-ENT-PL</b>, version 1, in force since 1 Jan 2026. Synthetic data.</div>
+      <div class="card" style="position:absolute;left:0;top:388px;width:410px;padding:10px 14px;font-size:12.3px;color:var(--text);line-height:1.42"><b style="color:var(--stu-ink)">And Studio?</b> On Home, Studio picks Rohit's layout and cards; a card aimed at the policy question "Can claim extra hours" shows only on the engine's yes.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ONE VOCABULARY ============ -->
+<section class="page" data-sec="The platform">
+  <div class="hd">
+    <div class="kicker">One vocabulary of people</div>
+    <h2 class="t">Audiences and rules describe people the same way</h2>
+    <p class="lead">Both are conditions on attributes: "is one of" or "is not one of". The HR record supplies the attributes, as of the day asked, so a transfer or an anniversary changes the answers on its own.</p>
+  </div>
+<div class="abs json" style="left:64px;top:222px;width:560px"><span class="c">// Studio audience "Plant sites" (who sees a card)</span>
+{ <span class="k">"name"</span>: <span class="s">"Plant sites"</span>,
+  <span class="k">"match"</span>: { <span class="k">"all"</span>: [
+    { <span class="k">"attribute"</span>: <span class="s">"locationKind"</span>, <span class="k">"op"</span>: <span class="s">"in"</span>, <span class="k">"values"</span>: [<span class="s">"plant"</span>] }
+  ] } }
+
+<span class="c">// Policy rule ELG-EXH-PLANT (who may claim extra hours)</span>
+{ <span class="k">"when"</span>: [
+    { <span class="k">"fact"</span>: <span class="s">"locationKind"</span>, <span class="k">"op"</span>: <span class="s">"in"</span>, <span class="k">"values"</span>: [<span class="s">"plant"</span>] },
+    { <span class="k">"fact"</span>: <span class="s">"persona"</span>, <span class="k">"op"</span>: <span class="s">"in"</span>,
+      <span class="k">"values"</span>: [<span class="s">"employee"</span>, <span class="s">"shopfloor"</span>, <span class="s">"manager"</span>] } ],
+  <span class="k">"gives"</span>: <span class="n">true</span> }</div>
+  <div class="abs" style="left:656px;top:222px;width:560px">
+    <div class="lbl" style="margin-bottom:8px">The attributes, and where each comes from</div>
+    <table class="who">
+      <tr><th>Attribute</th><th>From</th><th>Example</th></tr>
+      <tr><td><code>persona</code></td><td>HR record</td><td>manager, shopfloor, office</td></tr>
+      <tr><td><code>locationId</code>, <code>locationKind</code></td><td>HR record and tenant sites</td><td>GGN-PLANT, plant</td></tr>
+      <tr><td><code>department</code>, <code>grade</code></td><td>HR record</td><td>Assembly, L6</td></tr>
+      <tr><td><code>shiftCode</code>, <code>language</code></td><td>HR record</td><td>G, hi</td></tr>
+      <tr><td><code>tenure</code></td><td>Joining date, worked out for the day asked</td><td>3-to-10-years</td></tr>
+    </table>
+    <div class="card" style="margin-top:14px;padding:12px 16px;font-size:12.8px;color:var(--text);line-height:1.45"><b style="color:var(--ink)">The difference:</b> an audience only says who sees something. A rule also says what they get (12 days, 48 hours, yes), and why, with an owner and a version.</div>
+  </div>
+</section>
+
+<!-- ============ DIVIDER 01 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">01</div>
+  <div class="divbox"><div class="kicker" style="--c:#4FD1BC;color:#8EE6D7">Why an engine</div><h2 class="divt">Rules were lines of code</h2><p class="divs">Until 14 Dec, how many days of leave, how much notice and how many extra hours were constants in the HR adapter, and copies of them lived elsewhere.</p></div>
+  <svg class="abs stack" data-lit="pol" data-ghost="stu,orb" data-dim="app,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ 6 BEFORE ============ -->
+<section class="page" data-sec="Why an engine">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--cod)">Before phase 1</div>
+    <h2 class="t">Every rule was a constant, and its copies drifted</h2>
+    <p class="lead">The code below decided leave for every employee. It worked, but no one outside the team could read it, ask it about a past date, or see why it said no.</p>
+  </div>
+<div class="abs code" style="left:64px;top:214px;width:560px"><span class="c">// apps/bff/src/adapters/synthetic/leave-rules.ts (before)</span>
+<span class="k">export const</span> LEAVE_TYPES = [
+  { code: <span class="s">"PL"</span>, label: <span class="s">"Privilege leave"</span>, <span class="hl">annual: <span class="n">12</span></span>,
+    backdate: <span class="n">true</span>, maxDays: <span class="n">null</span>, <span class="hl">noticeFromDays: <span class="n">3</span></span> },
+  { code: <span class="s">"CL"</span>, label: <span class="s">"Casual leave"</span>, annual: <span class="n">6</span>,
+    backdate: <span class="n">true</span>, <span class="hl">maxDays: <span class="n">3</span></span>, noticeFromDays: <span class="n">null</span> },
+  …
+];
+<span class="k">export const</span> RULES = { <span class="hl">earnedNoticeHours: <span class="n">48</span></span>, … };
+
+<span class="c">// apps/bff/src/adapters/synthetic/extra-hours.ts (before)</span>
+<span class="k">export const</span> EXTRA_HOURS =
+  { <span class="hl">quarterCap: <span class="n">50</span></span>, nearCapFrom: <span class="n">42</span>, maxPerDay: <span class="n">16</span> };
+
+<span class="c">// config/tenants/msil.json (a second copy)</span>
+<span class="s">"earnedLeaveNoticeHours"</span>: <span class="n">48</span>, <span class="s">"earnedLeaveCarryForwardDays"</span>: <span class="n">10</span></div>
+  <div class="abs" style="left:656px;top:214px;width:560px">
+    <div class="card ev" style="--ec:#C2412D">
+      <h4><i class="ic" data-i="warn" style="color:#C2412D"></i>What that cost</h4>
+      <ul>
+        <li><i class="ic" data-i="code"></i><span><b>A change needed a developer</b> and a deploy, even to add one leave reason.</span></li>
+        <li><i class="ic" data-i="eye"></i><span><b>HR couldn't read the rule</b>, its history or who approved it.</span></li>
+        <li><i class="ic" data-i="history"></i><span><b>No dates.</b> The code knew only today's rule; past answers couldn't be explained.</span></li>
+        <li><i class="ic" data-i="info"></i><span><b>No "why".</b> A balance of 12 days came with no rule and no reason.</span></li>
+        <li><i class="ic" data-i="layers"></i><span><b>Copies drifted.</b> The notice hours sat in the code and the tenant config; the Ask HR answer had its own hand-typed "capped at 3 days".</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 IS AND ISN'T ============ -->
+<section class="page" data-sec="Why an engine">
+  <div class="hd">
+    <div class="kicker">Scope</div>
+    <h2 class="t">What the engine is, and what it deliberately isn't</h2>
+    <p class="lead">A narrow job done everywhere the same way. Everything else stays where it already lives.</p>
+  </div>
+  <div class="bd" style="top:206px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card cc" style="--ccol:var(--pol)">
+      <h4><i class="ic" data-i="check" style="color:var(--pol)"></i>It is</h4>
+      <div class="who" style="font-size:12px;color:var(--muted)">One service, one core, the same answer for every caller</div>
+      <ul>
+        <li><i class="ic" data-i="list"></i>A catalogue of questions, each with a fixed shape of answer</li>
+        <li><i class="ic" data-i="doc"></i>Rules with an ID, an owner, dated versions, a reason in words, an approver and tests</li>
+        <li><i class="ic" data-i="info"></i>An answer that always names its rule, version and dates, so any screen can show "Why?"</li>
+        <li><i class="ic" data-i="history"></i>Answers for any day: the version in force then decides</li>
+        <li><i class="ic" data-i="shield"></i>Strict: it refuses to start on a rule that is malformed or fails its own tests</li>
+      </ul>
+    </div>
+    <div class="card cc" style="--ccol:#C2412D">
+      <h4><i class="ic" data-i="x" style="color:#C2412D"></i>It isn't</h4>
+      <div class="who" style="font-size:12px;color:var(--muted)">Each of these already has an owner</div>
+      <ul>
+        <li><i class="ic" data-i="database"></i>A store of people. Callers send the facts; it keeps nothing about anyone</li>
+        <li><i class="ic" data-i="calc"></i>The system of record for balances, accruals or pay. It wraps and explains those, later</li>
+        <li><i class="ic" data-i="layout"></i>Studio. It never decides what a screen looks like</li>
+        <li><i class="ic" data-i="orbit"></i>Orbit X. It decides for one person; Orbit X learns about groups</li>
+        <li><i class="ic" data-i="code"></i>A programming language. New kinds of question are code; new rules and values are not</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bd" style="top:586px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center"><i class="ic" data-i="branch" style="color:var(--pol)"></i><span><b style="color:var(--ink)">Owns or wraps.</b> Where no system holds a rule (reason lists, notice, caps), the engine owns it. Where a system computes (accruals, payroll), the engine will wrap it and explain the answer.</span></div>
+</section>
+
+<!-- ============ DIVIDER 02 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">02</div>
+  <div class="divbox"><div class="kicker" style="--c:#4FD1BC;color:#8EE6D7">How it works</div><h2 class="divt">Attributes in. Decision and reason out.</h2><p class="divs">A question, a person's facts and a date go in. A value, the rule that gave it, its version and a sentence of why come out.</p></div>
+  <svg class="abs stack" data-lit="pol" data-dim="app,stu,orb,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ 8 ARCHITECTURE ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Architecture</div>
+    <h2 class="t">One shared core, reached through one port</h2>
+    <p class="lead">One App never calls the engine directly from a screen. The BFF asks through <code>PolicyPort</code>, so whether the engine runs as its own service or inside the BFF changes nothing above it.</p>
+  </div>
+  <div class="abs" style="left:64px;top:222px;width:1152px;height:420px">
+    <!-- callers -->
+    <div class="lbl" style="position:absolute;left:0;top:0">Callers</div>
+    <div class="box2" style="left:0;top:22px;width:250px"><div class="lbl" style="color:var(--app)">One App BFF</div><b>Leave and extra hours</b><span>Ask before accepting a request</span></div>
+    <div class="box2" style="left:0;top:112px;width:250px"><div class="lbl" style="color:var(--stu)">Studio resolver</div><b>Placements aimed at a rule</b><span>One batch per request, then cached</span></div>
+    <div class="box2" style="left:0;top:202px;width:250px"><div class="lbl" style="color:var(--app)">Experience layer</div><b>Policy highlights, Ask HR</b><span>Quote the rules in force today</span></div>
+    <div class="box2 dash" style="left:0;top:292px;width:250px"><div class="lbl">Later</div><b style="color:var(--muted)">Orbit X, kiosk, HR apps</b><span>The same API, the same answers</span></div>
+    <!-- port -->
+    <div class="lnk" style="left:252px;top:62px;width:44px"></div>
+    <div class="lnk" style="left:252px;top:152px;width:44px"></div>
+    <div class="lnk" style="left:252px;top:242px;width:44px"></div>
+    <div class="lnk d" style="left:252px;top:332px;width:44px"></div>
+    <div class="lnk v" style="left:296px;top:62px;height:270px"></div>
+    <div class="box2" style="left:316px;top:150px;width:170px;text-align:center"><div class="lbl" style="color:var(--blue)">In the BFF</div><b>PolicyPort</b><span><code>decide()</code>, <code>catalogue()</code></span></div>
+    <div class="lnk" style="left:296px;top:196px;width:20px"></div>
+    <!-- two adapters -->
+    <div class="lnk" style="left:488px;top:196px;width:30px"></div>
+    <div class="lnk v" style="left:518px;top:92px;height:210px"></div>
+    <div class="lnk" style="left:518px;top:92px;width:22px"></div>
+    <div class="lnk" style="left:518px;top:302px;width:22px"></div>
+    <div class="box2" style="left:540px;top:52px;width:220px"><div class="lbl">With POLICY_URL</div><b>HTTP adapter</b><span>2 s timeout, shared key, no answer means 503</span></div>
+    <div class="box2" style="left:540px;top:262px;width:220px"><div class="lbl">Without it</div><b>Embedded adapter</b><span>The same core inside the BFF (Render today)</span></div>
+    <!-- service -->
+    <div class="lnk p" style="left:762px;top:92px;width:40px"><em style="left:4px;top:-20px">HTTP</em></div>
+    <div class="box2 pol" style="left:802px;top:30px;width:350px"><div class="lbl" style="color:var(--pol)">apps/policy · :4100</div><b>Policy Engine service</b><span><code>POST /v1/decide</code> · <code>GET /v1/rules</code> · <code>/healthz</code> · optional <code>x-policy-key</code></span></div>
+    <div class="lnk v p" style="left:976px;top:128px;height:40px"></div>
+    <div class="lnk p" style="left:762px;top:302px;width:40px"></div>
+    <div class="box2 pol" style="left:802px;top:168px;width:350px"><div class="lbl" style="color:var(--pol)">packages/policy · @one/policy</div><b>Engine core</b><span>Question catalogue · evaluator · loader that refuses bad rules</span>
+      <div style="display:flex;gap:8px;margin-top:10px"><span class="tag t-pol">10 questions</span><span class="tag t-pol">17 rules</span><span class="tag t-pol">19 rule tests</span></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.4">Rules from <code>config/policy/msil/*.json</code>; in phase 3, from the engine's own store, with files kept for import and export.</div></div>
+    <div class="lnk p" style="left:762px;top:302px;width:40px"></div>
+    <div style="position:absolute;left:802px;top:384px;width:350px;font-size:11.8px;color:var(--muted);line-height:1.45">Both adapters run the same core on the same files; a test asks both the same questions and requires identical answers.</div>
+  </div>
+</section>
+
+<!-- ============ 9 DECISION API ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">The Decision API</div>
+    <h2 class="t">One call, many questions, each answer sourced</h2>
+    <p class="lead">A real call, as the engine answers it today for Rohit (manager, Gurgaon plant) on 14 Dec. Up to 50 questions a call; an error in one never stops the others.</p>
+  </div>
+<div class="abs json" style="left:64px;top:214px;width:470px;font-size:11.4px"><span class="c">// POST /v1/decide</span>
+{ <span class="k">"subject"</span>: { <span class="k">"attributes"</span>: {
+    <span class="k">"persona"</span>: <span class="s">"manager"</span>, <span class="k">"locationKind"</span>: <span class="s">"plant"</span>,
+    <span class="k">"locationId"</span>: <span class="s">"GGN-PLANT"</span>, <span class="k">"grade"</span>: <span class="s">"L6"</span>,
+    <span class="k">"shiftCode"</span>: <span class="s">"G"</span>, <span class="k">"tenure"</span>: <span class="s">"10-years-plus"</span> } },
+  <span class="k">"asOf"</span>: <span class="s">"2026-12-14"</span>,
+  <span class="k">"questions"</span>: [
+    { <span class="k">"q"</span>: <span class="s">"leave.entitlement"</span>,
+      <span class="k">"context"</span>: { <span class="k">"leaveType"</span>: <span class="s">"PL"</span> } },
+    { <span class="k">"q"</span>: <span class="s">"eligibility.extraHours"</span> },
+    { <span class="k">"q"</span>: <span class="s">"extraHours.check"</span>,
+      <span class="k">"context"</span>: { <span class="k">"usedHours"</span>: <span class="n">46</span>, <span class="k">"hours"</span>: <span class="n">6</span> } }
+  ] }
+
+<span class="c">// The person's name never goes in.</span>
+<span class="c">// Facts are attributes, as of the day.</span></div>
+<div class="abs json" style="left:556px;top:214px;width:660px;font-size:11.4px"><span class="c">// 200 OK · rulesetHash "a2a83766acb43938"</span>
+{ <span class="k">"q"</span>: <span class="s">"leave.entitlement"</span>, <span class="k">"value"</span>: { <span class="k">"annualDays"</span>: <span class="n">12</span> },
+  <span class="k">"rule"</span>: { <span class="k">"id"</span>: <span class="s">"LV-ENT-PL"</span>, <span class="k">"version"</span>: <span class="n">1</span>, <span class="k">"from"</span>: <span class="s">"2026-01-01"</span>, <span class="k">"until"</span>: <span class="n">null</span> },
+  <span class="k">"reason"</span>: <span class="s">"Privilege leave is 12 days a year for everyone on the rolls;</span>
+<span class="s">             it builds up through the year and up to 10 days carry forward."</span> },
+{ <span class="k">"q"</span>: <span class="s">"eligibility.extraHours"</span>, <span class="k">"value"</span>: <span class="n">true</span>,
+  <span class="k">"rule"</span>: { <span class="k">"id"</span>: <span class="s">"ELG-EXH-PLANT"</span>, <span class="k">"version"</span>: <span class="n">1</span>, … },
+  <span class="k">"reason"</span>: <span class="s">"Staff on a shift at a plant can claim extra hours worked</span>
+<span class="s">             beyond the shift."</span> },
+{ <span class="k">"q"</span>: <span class="s">"extraHours.check"</span>,
+  <span class="k">"value"</span>: { <span class="k">"within"</span>: <span class="n">false</span>, <span class="k">"capHours"</span>: <span class="n">50</span>, <span class="k">"leftHours"</span>: <span class="n">4</span>, … },
+  <span class="k">"uses"</span>: [ { <span class="k">"id"</span>: <span class="s">"EXH-CAP-01"</span>, <span class="k">"version"</span>: <span class="n">1</span>, … } ],
+  <span class="k">"reason"</span>: <span class="s">"Approved extra hours are capped at 50 h a quarter; 4 h are left."</span> }</div>
+  <div class="bd carry" style="top:610px"><b style="color:var(--ink)">Every answer carries</b><span class="k">value</span><span class="k">rule id</span><span class="k">version</span><span class="k">from and until</span><span class="k">reason in words</span><span class="k">rules used</span><span class="k">error, if any</span></div>
+</section>
+
+<!-- ============ 10 CATALOGUE ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">The question catalogue</div>
+    <h2 class="t">Ten questions today: lookups, checks and yes-or-no</h2>
+    <p class="lead">Callers ask from a fixed list, never for "rule X". A <b>lookup</b> is answered by one rule. A <b>check</b> applies several rules to facts the caller sends, so what a rule means is worked out once, in the engine.</p>
+  </div>
+  <div class="bd" style="top:212px">
+    <table class="qt">
+      <tr><th style="width:190px">Question</th><th style="width:92px">Kind</th><th style="width:330px">Context the caller sends</th><th style="width:260px">Answer</th><th>Used by</th></tr>
+      <tr><td>leave.entitlement</td><td><span class="k l">Lookup</span></td><td class="c">leaveType</td><td>Days a year</td><td>Leave balances, "Why?"</td></tr>
+      <tr><td>leave.reasons</td><td><span class="k l">Lookup</span></td><td class="c">leaveType</td><td>Reasons to pick from</td><td>Apply for leave</td></tr>
+      <tr><td>leave.maxDays</td><td><span class="k l">Lookup</span></td><td class="c">leaveType</td><td>Most days at a time, or no limit</td><td>leave.check, Ask HR</td></tr>
+      <tr><td>leave.notice</td><td><span class="k l">Lookup</span></td><td class="c">leaveType</td><td>From how many days, how many hours</td><td>leave.check, highlights</td></tr>
+      <tr><td>leave.year</td><td><span class="k l">Lookup</span></td><td class="c">none</td><td>Year start; past dates allowed?</td><td>leave.check</td></tr>
+      <tr><td>leave.carryForward</td><td><span class="k l">Lookup</span></td><td class="c">leaveType</td><td>Days that carry into next year</td><td>Policy highlights, Ask HR</td></tr>
+      <tr><td>leave.check</td><td><span class="k c">Check</span></td><td class="c">leaveType, leaveLabel, from, days, hoursUntilStart, today</td><td>OK, or blockers, each naming its rule</td><td>Leave preview and apply</td></tr>
+      <tr><td>extraHours.limits</td><td><span class="k l">Lookup</span></td><td class="c">none</td><td>Quarter cap, warn from, most in a day</td><td>extraHours.check</td></tr>
+      <tr><td>extraHours.check</td><td><span class="k c">Check</span></td><td class="c">usedHours, hours</td><td>Within? Near the cap? Hours left</td><td>Inbox: approve or not</td></tr>
+      <tr><td>eligibility.extraHours</td><td><span class="k y">Yes / no</span></td><td class="c">none</td><td>true or false</td><td>Studio audiences</td></tr>
+    </table>
+  </div>
+  <div class="bd" style="top:590px;font-size:12.5px;color:var(--muted)">A new question is a small code change with its answer shape and tests; after that, rules for it are configuration. Yes-or-no questions are the ones Studio can aim a placement at.</div>
+</section>
+
+<!-- ============ 11 ANATOMY ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Anatomy of a rule</div>
+    <h2 class="t">A rule is a dated record with an owner and tests</h2>
+    <p class="lead">This is the real rule behind "48 hours' notice", as it sits in <code>config/policy/msil/leave-limits.json</code>.</p>
+  </div>
+<div class="abs json" style="left:64px;top:206px;width:600px;font-size:11.6px;line-height:1.55">{ <span class="k">"id"</span>: <span class="s">"LV-NOTICE-PL"</span>,
+  <span class="k">"question"</span>: <span class="s">"leave.notice"</span>,
+  <span class="k">"title"</span>: <span class="s">"Privilege leave of 3 or more days needs 48 hours' notice"</span>,
+  <span class="k">"owner"</span>: <span class="s">"Leave policy, HR"</span>,  <span class="k">"priority"</span>: <span class="n">0</span>,
+  <span class="k">"versions"</span>: [ {
+    <span class="k">"version"</span>: <span class="n">1</span>, <span class="k">"from"</span>: <span class="s">"2026-01-01"</span>, <span class="k">"until"</span>: <span class="n">null</span>,
+    <span class="k">"when"</span>: [ { <span class="k">"fact"</span>: <span class="s">"leaveType"</span>, <span class="k">"op"</span>: <span class="s">"in"</span>, <span class="k">"values"</span>: [<span class="s">"PL"</span>] } ],
+    <span class="k">"gives"</span>: { <span class="k">"fromDays"</span>: <span class="n">3</span>, <span class="k">"hours"</span>: <span class="n">48</span> },
+    <span class="k">"reason"</span>: <span class="s">"Privilege leave of 3 or more days needs 48 hours'</span>
+<span class="s">               notice, so shift handover can be confirmed."</span>,
+    <span class="k">"approvedBy"</span>: <span class="s">"Head of HR operations"</span>,
+    <span class="k">"note"</span>: <span class="s">"Moved out of the One App code."</span> } ],
+  <span class="k">"tests"</span>: [ {
+    <span class="k">"name"</span>: <span class="s">"Privilege leave"</span>, <span class="k">"asOf"</span>: <span class="s">"2026-12-07"</span>,
+    <span class="k">"facts"</span>: { <span class="k">"leaveType"</span>: <span class="s">"PL"</span> },
+    <span class="k">"expect"</span>: { <span class="k">"fromDays"</span>: <span class="n">3</span>, <span class="k">"hours"</span>: <span class="n">48</span> } } ] }</div>
+  <div class="ann" style="left:690px;top:214px;width:520px"><i>1</i><div><b>ID, question, owner.</b> <span>One question per rule; an owner who answers for it.</span></div></div>
+  <div class="ann" style="left:690px;top:268px;width:520px"><i>2</i><div><b>Versions with dates.</b> <span>A change is a new version from a date; old ones stay to explain the past. Two versions may not overlap.</span></div></div>
+  <div class="ann" style="left:690px;top:334px;width:520px"><i>3</i><div><b>When.</b> <span>Conditions on facts: "is one of" or "is not one of". No conditions means everyone.</span></div></div>
+  <div class="ann" style="left:690px;top:388px;width:520px"><i>4</i><div><b>Gives.</b> <span>Checked against the question's answer shape when the rules load.</span></div></div>
+  <div class="ann" style="left:690px;top:442px;width:520px"><i>5</i><div><b>Reason and approver.</b> <span>The sentence an employee reads under "Why?", and who signed it off.</span></div></div>
+  <div class="ann" style="left:690px;top:496px;width:520px"><i>6</i><div><b>Tests.</b> <span>Facts in, expected answer and deciding rule out. Every test runs when the engine starts; one failure and it refuses to start.</span></div></div>
+  <div class="abs card" style="left:690px;top:566px;width:526px;padding:10px 14px;font-size:12.3px;color:var(--pol-ink);background:var(--pol-bg);border-color:#BFE6DF;line-height:1.4">Phase 1 holds 17 rules like this one, for leave and extra hours, with 19 tests between them.</div>
+</section>
+
+<!-- ============ 12 HOW AN ANSWER IS CHOSEN ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Choosing the answer</div>
+    <h2 class="t">Defaults for all; the more specific rule wins</h2>
+    <p class="lead">For a lookup, the engine looks at each rule for that question, takes the version in force on the day, and keeps those whose conditions all hold. Then one wins, the same way every time.</p>
+  </div>
+  <div class="bd pick" style="top:214px">
+    <div class="card p"><div class="n">1 · IN FORCE</div><b>The version for the day</b><span>The version whose dates cover <code>asOf</code>. None, and the rule sits out.</span></div>
+    <div class="card p"><div class="n">2 · COVERS</div><b>Every condition holds</b><span>"In" and "not in" on the facts. An unknown fact is never "in" a list.</span></div>
+    <div class="card p"><div class="n">3 · WINS</div><b>Priority, then specificity</b><span>Highest priority first; then the rule with more conditions; then the lowest ID.</span></div>
+    <div class="card p"><div class="n">4 · ANSWERS</div><b>With its provenance</b><span>Value, rule, version, dates, reason. Nothing covers it: no value, and it says so.</span></div>
+  </div>
+  <div class="bd card" style="top:388px;padding:16px 20px">
+    <div style="display:flex;align-items:baseline;gap:12px"><b style="font-family:var(--display);font-size:16px;color:var(--navy)">"Can claim extra hours?" for three people</b><span style="font-size:12.3px;color:var(--muted)">Two rules answer it: <code>ELG-EXH-NO</code> (no conditions, gives no) and <code>ELG-EXH-PLANT</code> (plant, and employee, shop floor or manager, gives yes)</span></div>
+    <table class="who" style="margin-top:8px">
+      <tr><th>Person</th><th>Facts</th><th>Rules that cover them</th><th>Winner</th><th>Answer</th></tr>
+      <tr><td>Rohit, manager</td><td>plant, manager</td><td>ELG-EXH-NO (0 conditions), ELG-EXH-PLANT (2)</td><td><code>ELG-EXH-PLANT</code>: more specific</td><td class="y">Yes</td></tr>
+      <tr><td>Neha, office</td><td>office, office</td><td>ELG-EXH-NO only</td><td><code>ELG-EXH-NO</code></td><td class="n">No</td></tr>
+      <tr><td>Kavita, HR at a plant</td><td>plant, hr</td><td>ELG-EXH-NO only: HR isn't in the list</td><td><code>ELG-EXH-NO</code></td><td class="n">No</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 13 TIME ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Time</div>
+    <h2 class="t">Every rule is dated, so any day can be answered</h2>
+    <p class="lead">A change is a new version that starts on a date. Asked about a day, the engine uses the version in force on that day, and names it.</p>
+  </div>
+  <div class="abs illus">Example from the test suite</div>
+  <div class="abs card" style="left:64px;top:214px;width:640px;padding:18px 22px 12px">
+    <div class="lbl">Effective dating</div>
+    <div style="font-family:var(--display);font-weight:800;color:var(--navy);font-size:16px;margin-top:4px">Casual leave at a time, LV-MAX-CL</div>
+    <div class="tl" style="margin-top:20px">
+      <div class="ln"></div>
+      <div class="seg" style="left:0;width:56%;background:#BFE6DF"></div>
+      <div class="seg" style="left:56%;right:0;background:var(--pol)"></div>
+      <div style="position:absolute;left:6px;top:28px;font-size:11.5px;font-weight:700;color:var(--pol-ink)">v1 · up to 3 days</div>
+      <div style="position:absolute;left:58%;top:28px;font-size:11.5px;font-weight:700;color:var(--pol-ink)">v2 · 2 days, from 1 Dec</div>
+      <div class="mk" style="left:88%;background:#E0A030"><span style="color:#8A5A0B">14 Dec</span></div>
+      <div class="q" style="left:25%">Asked as of 20 Nov<br><b style="color:var(--ink)">3 days, v1</b></div>
+      <div class="q" style="left:84%">Asked as of 14 Dec<br><b style="color:var(--ink)">2 days, v2</b></div>
+    </div>
+    <div style="font-size:12.3px;color:var(--muted);line-height:1.45;margin-top:6px;padding-top:10px;border-top:1px solid var(--line2)">A test gives the engine this second version and checks that a 3-day casual leave from 14 Dec is now blocked with "Casual leave is up to 2 days at a time", with no code change. The live rule still says 3.</div>
+  </div>
+  <div class="abs" style="left:730px;top:214px;width:486px;display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:14px 18px"><i class="ic" data-i="history" style="color:var(--pol)"></i><b style="display:block;font-size:14px;color:var(--ink);margin-top:6px">Add a version; don't edit an old one</b><span style="font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:3px">Past answers stay explainable: "on 20 Nov the limit was 3 days, under v1".</span></div>
+    <div class="card" style="padding:14px 18px"><i class="ic" data-i="warn" style="color:#C2412D"></i><b style="display:block;font-size:14px;color:var(--ink);margin-top:6px">Overlaps are refused</b><span style="font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:3px">Two versions of one rule in force on the same day stop the rules loading.</span></div>
+    <div class="card" style="padding:14px 18px"><i class="ic" data-i="users" style="color:var(--pol)"></i><b style="display:block;font-size:14px;color:var(--ink);margin-top:6px">Transfers and anniversaries just work</b><span style="font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:3px">Facts are read for the day asked: a move to Kharkhoda on 1 Jan, or ten years of service, changes the answer that day.</span></div>
+  </div>
+</section>
+
+<!-- ============ 14 CHECKS ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">A check, step by step</div>
+    <h2 class="t">Can Rohit take 5 days of privilege leave from 16 Dec?</h2>
+    <p class="lead">Asked on 14 Dec, 30 hours before it would start. The HR system and the engine each check what is theirs, and every message names where it came from.</p>
+  </div>
+  <div class="abs" style="left:64px;top:214px;width:560px">
+    <div class="lbl">The HR system checks its own record</div>
+    <div class="blk hr"><i class="ic" data-i="check"></i><div>The dates are in order, half a day is on one date, and not every day is a holiday<small>leave-calendar.ts · working days counted: 5</small></div></div>
+    <div class="blk hr"><i class="ic" data-i="check"></i><div>He has 5 days of privilege leave left, counting requests still waiting<small>balance from the HR record</small></div></div>
+    <div class="blk hr"><i class="ic" data-i="check"></i><div>He has no other leave on these dates<small>overlap with leave already applied</small></div></div>
+    <div class="lbl" style="margin-top:18px">The engine checks the leave rules: <code>leave.check</code></div>
+    <div class="blk pe"><i class="ic" data-i="check"></i><div>16 Dec is inside this leave year<small>LV-YEAR-01 v1</small></div></div>
+    <div class="blk pe"><i class="ic" data-i="check"></i><div>Privilege leave has no limit on days at a time<small>LV-MAX-ANY v1</small></div></div>
+    <div class="blk pe" style="background:#FDECE7;color:#A63A24"><i class="ic" data-i="x"></i><div>Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed.<small>LV-NOTICE-PL v1 · 30 hours is less than 48</small></div></div>
+  </div>
+  <div class="abs" style="left:656px;top:214px;width:560px">
+    <div class="card" style="padding:16px 20px">
+      <div class="lbl">What Rohit sees</div>
+      <div style="margin-top:10px;border:1px solid #F3C7BB;background:#FFF6F3;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#7A2A19;line-height:1.45"><b>This leave can't be applied for yet.</b><br>Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed.</div>
+      <div style="font-size:12.3px;color:var(--muted);margin-top:10px;line-height:1.45">From 17 Dec, or for 2 days or fewer, it would pass. The message is the rule's, word for word, so the screen and the rule can't disagree.</div>
+    </div>
+    <div class="card" style="padding:14px 20px;margin-top:14px">
+      <div class="lbl">Why the split</div>
+      <div style="font-size:12.8px;color:var(--text);line-height:1.5;margin-top:6px">Dates, balances and overlaps are facts the HR system holds and must protect whatever any rule says. Notice, limits and the leave year are policy, and policy changes. Each stays with its owner; the messages keep the order they always had.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 15 SAFETY ============ -->
+<section class="page" data-sec="How it works">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Safety</div>
+    <h2 class="t">Strict on rules, closed on failure, blind to people</h2>
+    <p class="lead">A wrong rule reaches everyone at once, so the engine is built to stop rather than guess.</p>
+  </div>
+  <div class="bd" style="top:206px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+    <div class="card saf"><h4><span class="ibox" style="background:var(--pol-bg);color:var(--pol)"><i class="ic" data-i="shieldcheck"></i></span>Refuses bad rules</h4><p>The engine won't start, in the service or inside the BFF, if any of these is true:</p>
+      <ul><li><i class="ic" data-i="x"></i>A rule is malformed or names an unknown question</li><li><i class="ic" data-i="x"></i>A version's answer has the wrong shape</li><li><i class="ic" data-i="x"></i>Two versions of a rule overlap</li><li><i class="ic" data-i="x"></i>Any rule's own test fails</li></ul></div>
+    <div class="card saf"><h4><span class="ibox" style="background:var(--pol-bg);color:var(--pol)"><i class="ic" data-i="lock"></i></span>Fails closed</h4><p>If the engine doesn't answer within 2 seconds, nothing is decided on a guess:</p>
+      <ul><li><i class="ic" data-i="calendar"></i>Leave preview, apply and balances return 503, "try again in a minute"</li><li><i class="ic" data-i="clock"></i>Extra hours still list in the Inbox, but can't be approved</li><li><i class="ic" data-i="layout"></i>A Studio placement aimed at a policy question stays hidden</li><li><i class="ic" data-i="refresh"></i>The next request asks again</li></ul></div>
+    <div class="card saf"><h4><span class="ibox" style="background:var(--pol-bg);color:var(--pol)"><i class="ic" data-i="eyeoff"></i></span>Blind to people</h4><p>It keeps nothing about anyone, so there is nothing to leak:</p>
+      <ul><li><i class="ic" data-i="user"></i>Callers send attributes, never names</li><li><i class="ic" data-i="database"></i>No database of people; answers aren't stored</li><li><i class="ic" data-i="key"></i>An optional shared key on every call but the health check</li><li><i class="ic" data-i="doc"></i>An employee ID may come along, for the caller's audit only; rules can't read it</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ DIVIDER 03 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">03</div>
+  <div class="divbox"><div class="kicker" style="--c:#4FD1BC;color:#8EE6D7">Phase 1 · built 14 Dec</div><h2 class="divt">No leave or extra-hours rule is left in code</h2><p class="divs">The engine runs today on synthetic data: as its own service locally and in the end-to-end tests, and inside the BFF on Render.</p></div>
+  <svg class="abs stack" data-lit="pol" data-dim="app,stu,orb,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ 16 PHASE 1 IN NUMBERS ============ -->
+<section class="page" data-sec="Phase 1">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Phase 1 in numbers</div>
+    <h2 class="t">What moved out of code, and what answers now</h2>
+  </div>
+  <div class="abs" style="left:64px;top:150px;width:360px">
+    <div class="stat"><b>17</b><span>rules for leave and extra hours<small>in 5 files, 19 tests between them</small></span></div>
+    <div class="stat"><b>10</b><span>questions in the catalogue<small>7 lookups, 2 checks, 1 yes or no</small></span></div>
+    <div class="stat"><b>630</b><span>cases giving exactly what the old code gave<small>message for message</small></span></div>
+    <div class="stat"><b>0</b><span>leave or extra-hours rules left in an adapter<small>phase 1 is done when this is 0</small></span></div>
+    <div class="stat"><b>2.09</b><span>ms, slowest Home at p95<small>budget 3.28 ms; unchanged by the engine</small></span></div>
+  </div>
+  <div class="abs" style="left:456px;top:156px;width:760px">
+    <table class="tb2" style="font-size:12.6px">
+      <tr><th style="width:300px">Was in code or config</th><th>Now a rule</th></tr>
+      <tr><td>Yearly days per leave type <code>LEAVE_TYPES[].annual</code></td><td class="new">LV-ENT-PL, LV-ENT-CL, LV-ENT-SL</td></tr>
+      <tr><td>Reasons per leave type <code>LEAVE_REASONS</code></td><td class="new">LV-RSN-PL, LV-RSN-CL, LV-RSN-SL, LV-RSN-ANY</td></tr>
+      <tr><td>Most days at a time <code>maxDays</code></td><td class="new">LV-MAX-CL, LV-MAX-ANY</td></tr>
+      <tr><td>Notice <code>noticeFromDays</code>, <code>earnedNoticeHours</code></td><td class="new">LV-NOTICE-PL, LV-NOTICE-ANY</td></tr>
+      <tr><td>Leave year and past leave <code>leaveYearStart</code></td><td class="new">LV-YEAR-01</td></tr>
+      <tr><td>Carry-forward, in tenant config</td><td class="new">LV-CARRY-PL, LV-CARRY-ANY</td></tr>
+      <tr><td>Extra hours cap <code>EXTRA_HOURS</code> 50 / 42 / 16</td><td class="new">EXH-CAP-01</td></tr>
+      <tr><td><i style="color:var(--muted)">Nowhere: a new yes-or-no for Studio</i></td><td class="new">ELG-EXH-PLANT, ELG-EXH-NO</td></tr>
+    </table>
+    <div style="font-size:12.3px;color:var(--muted);margin-top:12px;line-height:1.45">Left in the HR adapter on purpose: the leave types it offers, counting working days, weekly offs (phase 2), and its own checks on dates, balance and overlaps. <code>leave-rules.ts</code> became <code>leave-calendar.ts</code>.</div>
+  </div>
+</section>
+
+<!-- ============ 17 WHY ON SCREEN ============ -->
+<section class="page" data-sec="Phase 1">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">"Why?" on screen</div>
+    <h2 class="t">Every leave balance can say where it comes from</h2>
+    <p class="lead">"Why?" opens the rule's reason, its ID, version and the day it took effect. The policy highlights beside it are worded from the rules in force, not typed by hand.</p>
+  </div>
+  <div class="crop" style="left:64px;top:214px;width:820px;height:380px"><img src="img/leave-why-desktop.png" alt="Leave on desktop with Why? open" style="width:992px;left:-172px;top:-55px"></div>
+  <div class="abs phone" style="left:930px;top:200px;width:200px"><div class="scr"><img src="img/leave-why-phone.png" alt="Leave at phone width with Why? open"></div></div>
+  <div class="abs cap" style="left:64px;top:606px;width:820px">Leave on the web at 1440 px and at 390 px, for Rohit Verma on 14 Dec 2026. Synthetic data. The phone app shows the same under "Why these days?".</div>
+  <div class="abs" style="left:1146px;top:230px;width:72px;font-size:11.5px;color:var(--muted);line-height:1.4"><b style="color:var(--pol-ink);display:block">Same answer</b>web, phone and Ask HR</div>
+</section>
+
+<!-- ============ 18 STUDIO MEETS POLICY ============ -->
+<section class="page" data-sec="Phase 1">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--stu)">Studio meets the engine</div>
+    <h2 class="t">A card can show only to people a rule allows</h2>
+    <p class="lead">Studio's "Only for" and "Who gets this Home" lists now offer the engine's yes-or-no questions beside its audiences. Studio stores only the question's ID; the engine decides per person.</p>
+  </div>
+  <div class="crop" style="left:64px;top:206px;width:330px;height:416px"><img src="img/studio-policy-option.png" alt="Studio audience list with a Policy Engine question" style="width:950px;left:-310px;top:-172px"></div>
+  <div class="abs" style="left:430px;top:206px;width:786px">
+    <div class="card" style="padding:6px 20px">
+      <div class="stp"><span class="num">1</span><div><b>An editor picks "Can claim extra hours"</b><span>The placement stores <code>{ kind: "policy", ruleId: "eligibility.extraHours" }</code>. Lint warns if the engine doesn't ask that question.</span></div></div>
+      <div class="stp"><span class="num">2</span><div><b>At publish, the release lists the questions it uses</b><span>Collected once when the release loads, from every placement, layout and service.</span></div></div>
+      <div class="stp"><span class="num">3</span><div><b>Per request, one batch for the person</b><span>The answers join the cache key, so people with the same attributes and answers share one cached screen. Answers are kept for a minute.</span></div></div>
+      <div class="stp"><span class="num">4</span><div><b>Only "yes" shows it</b><span>"No", or no answer at all, hides it. A test shows Rohit (plant manager) gets the card, Neha (office) doesn't, and with the engine down nobody does.</span></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+      <div class="card" style="padding:12px 16px;font-size:12.5px;color:var(--text);line-height:1.45"><b style="color:var(--stu-ink)">Audience or rule?</b> An audience is Studio's own list of who. A rule is HR's decision of who qualifies, with a reason; Studio borrows it.</div>
+      <div class="card" style="padding:12px 16px;font-size:12.5px;color:var(--text);line-height:1.45"><b style="color:var(--orb-ink)">Cohorts next.</b> Orbit X cohorts plug into the same seam; until then a placement aimed at one stays hidden, with a warning.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 19 PROOF ============ -->
+<section class="page" data-sec="Phase 1">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Proof</div>
+    <h2 class="t">Moved without changing a single answer</h2>
+    <p class="lead">The rules were captured from the old code before anything moved, then the engine had to reproduce them exactly.</p>
+  </div>
+  <div class="bd gold" style="top:206px">
+    <div class="card g"><div class="n">1 · CAPTURE</div><b>630 cases from the old code</b><span>Three leave types, seven start dates, six lengths, five notice times; 204 of them blocked.</span></div>
+    <div class="ar"><i class="ic" data-i="arrow"></i></div>
+    <div class="card g"><div class="n">2 · MOVE</div><b>Rules into the engine</b><span>Same values, same wording; the adapter keeps only the HR system's own checks.</span></div>
+    <div class="ar"><i class="ic" data-i="arrow"></i></div>
+    <div class="card g"><div class="n">3 · COMPARE</div><b>Every case, message for message</b><span>And each blocker must name its rule. The BFF's existing leave and extra-hours tests ran unchanged.</span></div>
+  </div>
+  <div class="bd card" style="top:388px;padding:12px 22px;display:grid;grid-template-columns:1fr 1fr;gap:0 32px">
+    <ul class="tst">
+      <li><i class="ic" data-i="check"></i><div>Every rule's own tests pass when it loads<small>engine tests: 10</small></div></li>
+      <li><i class="ic" data-i="check"></i><div>Specificity, priority, dates, "not in" with unknown facts, overlaps<small>evaluator cases</small></div></li>
+      <li><i class="ic" data-i="check"></i><div>The service over HTTP answers exactly as the engine inside the BFF<small>BFF test, with the key checked</small></div></li>
+    </ul>
+    <ul class="tst">
+      <li><i class="ic" data-i="check"></i><div>No engine: leave returns 503; extra hours can't be approved<small>BFF tests: 115 in all</small></div></li>
+      <li><i class="ic" data-i="check"></i><div>A new version takes over on its date, with no code change<small>LV-MAX-CL, 3 to 2 days</small></div></li>
+      <li><i class="ic" data-i="check"></i><div>End to end in a browser with the engine as its own service<small>10 of 10</small></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 20 RUNNING IT ============ -->
+<section class="page" data-sec="Phase 1">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Running it</div>
+    <h2 class="t">One engine, three ways to run it, the same answers</h2>
+    <p class="lead">Whether the engine runs on its own or inside the BFF is a setting, not a code change.</p>
+  </div>
+  <div class="bd" style="top:206px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <div class="card mode"><span class="tag t-app">Render, today</span><b style="margin-top:10px">Inside the BFF</b><span>No <code>POLICY_URL</code>: the BFF loads <code>config/policy/msil</code> at start and answers in-process. One service to deploy; the Docker image now includes the engine core.</span></div>
+    <div class="card mode"><span class="tag t-pol">Local and end to end</span><b style="margin-top:10px">As its own service</b><span><code>npm run dev</code> starts it on :4100 and points the BFF at it; the browser tests do the same on :4611.</span></div>
+    <div class="card mode"><span class="tag t-cod">Production, proposed</span><b style="margin-top:10px">A shared service</b><span>Its own deployment with <code>POLICY_KEY</code>, called by the BFF and, later, by other HR apps and Orbit X.</span></div>
+  </div>
+  <div class="bd card" style="top:390px;padding:16px 22px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+    <div>
+      <div class="lbl">Changing a rule in phase 1</div>
+      <div class="chain" style="margin-top:8px">
+        <div class="st"><span class="ibox"><i class="ic" data-i="edit"></i></span><b>Edit the rule file and its tests</b><small>with the rule's owner</small></div>
+        <div class="st"><span class="ibox"><i class="ic" data-i="check"></i></span><b>Run the engine's tests</b><small>refuses on any failure</small></div>
+        <div class="st"><span class="ibox"><i class="ic" data-i="send"></i></span><b>Deploy</b><small>no code changes</small></div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">Honest limits of phase 1</div>
+      <ul class="tst" style="margin-top:4px">
+        <li><i class="ic" data-i="info" style="color:#8A5A0B"></i><div>Rules are files: a developer still makes the change with HR<small>Policy Studio, phase 3, removes this</small></div></li>
+        <li><i class="ic" data-i="info" style="color:#8A5A0B"></i><div>No simulation of who a change affects yet<small>phase 3</small></div></li>
+        <li><i class="ic" data-i="info" style="color:#8A5A0B"></i><div>Leave types and reasons are stand-ins until HR gives MSIL's lists</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIVIDER 04 ============ -->
+<section class="page dark nofoot divider">
+  <div class="grain"></div>
+  <div class="divnum">04</div>
+  <div class="divbox"><div class="kicker" style="--c:#4FD1BC;color:#8EE6D7">Where it goes</div><h2 class="divt">From rule files to HR owning the rules</h2><p class="divs">Three more phases: more domains, a Policy Studio where owners draft, test and simulate, and access decisions on the same engine.</p></div>
+  <svg class="abs stack" data-lit="pol" data-ghost="orb" data-dim="app,stu,base" data-labels="0" style="left:640px;top:70px" width="600" height="580"></svg>
+</section>
+
+<!-- ============ 21 ROADMAP ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Roadmap</div>
+    <h2 class="t">Four phases, each useful on its own</h2>
+    <p class="lead">Each phase leaves the platform working and the rules more visible. None needs the one after it.</p>
+  </div>
+  <div class="bd" style="top:206px;bottom:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+    <div class="card ph" style="border-top:4px solid var(--pol)"><div style="display:flex;justify-content:space-between;align-items:center"><span class="pn" style="color:var(--pol)">Phase 1</span><em class="gst on" style="position:static">Done</em></div><h4>Out of code</h4><p>Leave and extra hours as versioned rules</p>
+      <ul><li><i class="ic" data-i="check" style="color:var(--pol)"></i>Decision API, PolicyPort, service and core</li><li><i class="ic" data-i="check" style="color:var(--pol)"></i>17 rules, parity on 630 cases</li><li><i class="ic" data-i="check" style="color:var(--pol)"></i>"Why?" on balances; Studio placements aimed at a rule</li></ul>
+      <div class="ex" style="background:var(--pol-bg);color:var(--pol-ink)"><b>Done when</b> no leave or extra-hours rule is left in an adapter. Met on 14 Dec.</div></div>
+    <div class="card ph" style="border-top:4px solid #2E9C8C"><div style="display:flex;justify-content:space-between;align-items:center"><span class="pn" style="color:#2E9C8C">Phase 2</span><em class="gst next" style="position:static">Next</em></div><h4>More domains</h4><p>Calendars, leave types and the rest of the rules in code</p>
+      <ul><li><i class="ic" data-i="arrow" style="color:#2E9C8C"></i>Weekly offs and holidays per site</li><li><i class="ic" data-i="arrow" style="color:#2E9C8C"></i>Leave types and encashment as rules</li><li><i class="ic" data-i="arrow" style="color:#2E9C8C"></i>PF, uniform, step-up, carpool</li></ul>
+      <div class="ex" style="background:var(--pol-bg);color:var(--pol-ink)"><b>Done when</b> a new site's calendar is a rule, not code.</div></div>
+    <div class="card ph" style="border-top:4px solid #2E9C8C"><div style="display:flex;justify-content:space-between;align-items:center"><span class="pn" style="color:#2E9C8C">Phase 3</span><em class="gst next" style="position:static">Then</em></div><h4>Policy Studio</h4><p>Rule owners edit, test, simulate and approve</p>
+      <ul><li><i class="ic" data-i="arrow" style="color:#2E9C8C"></i>Drafts with the same tests</li><li><i class="ic" data-i="arrow" style="color:#2E9C8C"></i>Simulation: who gains, who loses</li><li><i class="ic" data-i="arrow" style="color:#2E9C8C"></i>Maker-checker, dated releases, rollback</li></ul>
+      <div class="ex" style="background:var(--pol-bg);color:var(--pol-ink)"><b>Done when</b> a policy owner publishes a change with no developer.</div></div>
+    <div class="card ph" style="border-top:4px solid var(--cod)"><div style="display:flex;justify-content:space-between;align-items:center"><span class="pn" style="color:var(--cod)">Phase 4</span><em class="gst next" style="position:static">Later</em></div><h4>Access</h4><p>Who may see and approve what, on the same engine</p>
+      <ul><li><i class="ic" data-i="arrow" style="color:var(--cod)"></i>Role, attributes and purpose</li><li><i class="ic" data-i="arrow" style="color:var(--cod)"></i>Studio's areas and HR apps' checks</li><li><i class="ic" data-i="arrow" style="color:var(--cod)"></i>Orbit X cohorts on eligibility</li></ul>
+      <div class="ex" style="background:var(--cod-bg);color:var(--cod-ink)"><b>Done when</b> an HRBP's access follows an assignment, with no ticket.</div></div>
+  </div>
+</section>
+
+<!-- ============ 22 PHASE 2 ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Phase 2</div>
+    <h2 class="t">Rules still in code, and the questions they become</h2>
+    <p class="lead">Found in the adapters and tenant config today. Each moves the way leave did: capture what it does now, move it, prove nothing changed.</p>
+  </div>
+  <div class="bd" style="top:214px">
+    <table class="tb2" style="font-size:12.8px">
+      <tr><th style="width:280px">Rule</th><th style="width:300px">Where it is today</th><th style="width:220px">Becomes</th><th>Why it matters</th></tr>
+      <tr><td><b>Weekly offs by kind of site</b></td><td class="old">leave-calendar.ts, <code>weeklyOffs</code></td><td class="new">calendar.weeklyOffs</td><td>Plants work Monday to Saturday; a site that differs is a rule, not a release</td></tr>
+      <tr><td><b>Holidays</b></td><td class="old">One list in tenant config</td><td class="new">calendar.holidays per site</td><td>Gujarat and Haryana keep different lists</td></tr>
+      <tr><td><b>Leave types a person holds</b></td><td class="old">leave-calendar.ts, <code>LEAVE_TYPES</code></td><td class="new">leave.types</td><td>Needs MSIL's real list from HR first</td></tr>
+      <tr><td><b>PF withdrawal purposes, limits, years of service</b></td><td class="old">pftrust.ts, <code>PURPOSES</code></td><td class="new">pf.withdrawal</td><td>"Why can't I withdraw for this?" gets a rule and a reason</td></tr>
+      <tr><td><b>Uniform allowance by kind of site</b></td><td class="old">stores.ts, <code>ALLOWANCE</code></td><td class="new">uniform.allowance</td><td>Plant and office allowances differ and change yearly</td></tr>
+      <tr><td><b>Approval amount that needs step-up</b></td><td class="old">Tenant config, ₹25,000</td><td class="new">approvals.stepUp</td><td>A security threshold with an owner and a date</td></tr>
+      <tr><td><b>Carpool: rides for today or tomorrow</b></td><td class="old">carpool.ts</td><td class="new">transport.carpool</td><td>Small, but proves non-HR domains fit</td></tr>
+    </table>
+  </div>
+  <div class="bd" style="top:620px;font-size:12.5px;color:var(--muted);display:flex;gap:10px;align-items:center"><i class="ic" data-i="info" style="color:var(--blue)"></i><span><b style="color:var(--ink)">Not a rule:</b> who may choose a flexi shift is a grant HR gives each person (decision 51). It stays in the HR system.</span></div>
+</section>
+
+<!-- ============ 23 LIFECYCLE ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Phase 3 · lifecycle</div>
+    <h2 class="t">Draft, dry run on real people, then live</h2>
+    <p class="lead">Policy owners write and test rules themselves. Before anything publishes, the engine shows who gains, who loses and by how much, in counts that never point at a person.</p>
+  </div>
+  <div class="bd lc" style="top:218px">
+    <div class="s"><div class="o"><i class="ic" data-i="edit"></i></div><b>Draft</b><span>A new version, from a date, on attributes</span></div>
+    <div class="s on"><div class="o"><i class="ic" data-i="check"></i></div><b>Test</b><span>Cases with expected answers, run on every edit</span></div>
+    <div class="s"><div class="o"><i class="ic" data-i="play"></i></div><b>Simulate</b><span>Everyone, as of a date: what changes</span></div>
+    <div class="s"><div class="o"><i class="ic" data-i="users"></i></div><b>Approve</b><span>Maker-checker: no one publishes alone</span></div>
+    <div class="s"><div class="o"><i class="ic" data-i="calendar"></i></div><b>Schedule</b><span>From a date, or back-dated with arrears</span></div>
+    <div class="s on"><div class="o"><i class="ic" data-i="bolt"></i></div><b>Publish</b><span>Every channel at once, with a new ruleset hash</span></div>
+    <div class="s"><div class="o"><i class="ic" data-i="pulse"></i></div><b>Watch</b><span>Flow and helpdesk tickets per rule</span></div>
+    <div class="s on"><div class="o"><i class="ic" data-i="archive"></i></div><b>Retire</b><span>Kept, so past dates still answer</span></div>
+  </div>
+  <div class="bd" style="top:376px;font-size:12px;color:var(--muted)"><span class="dot" style="background:var(--pol)"></span>&nbsp; Filled: works in phase 1, through rule files. Outlined: Policy Studio, phase 3.</div>
+  <div class="bd card" style="top:410px;height:230px;padding:18px 22px;display:grid;grid-template-columns:330px 1fr;gap:28px">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="tag t-pol">Simulation</span><span class="tag" style="background:#FFF4E0;color:#8A5A0B">Illustrative</span></div>
+      <div style="font-family:var(--display);font-weight:800;color:var(--navy);font-size:18px;margin-top:10px;line-height:1.25">Raise the extra hours cap from 50 h to 60 h at Kharkhoda during ramp-up</div>
+      <div style="font-size:12.3px;color:var(--muted);margin-top:8px;line-height:1.45">A new rule, EXH-CAP-02, for Kharkhoda only, from 1 Jan to 31 Mar 2027. It has one more condition than EXH-CAP-01, so it wins there.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start">
+      <div class="simk"><b>412</b><span>people the rule covers</span></div>
+      <div class="simk"><b style="color:var(--pol)">38</b><span>stopped at the cap now, unblocked</span></div>
+      <div class="simk"><b>₹6.2 lakh</b><span>estimated extra pay a quarter</span></div>
+      <div class="simk"><b style="color:#1E7A4C">0</b><span>tests broken, 0 overlaps</span></div>
+      <div style="grid-column:1/5;font-size:12.3px;color:var(--text);line-height:1.45;margin-top:4px;padding-top:10px;border-top:1px solid var(--line2)"><b style="color:var(--ink)">Small groups stay hidden.</b> As with Studio's audience counts, any group under 5 people shows as "fewer than 5", and small sites pool into "other", so a simulation can't single anyone out.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 24 POLICY STUDIO CONCEPT ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Phase 3 · concept screen</div>
+    <h2 class="t">Policy Studio: HR edits a rule, then proves it</h2>
+  </div>
+  <div class="abs illus">Concept · illustrative data</div>
+  <div class="abs win" style="left:64px;top:150px;width:1152px;height:504px">
+    <div class="tb"><i></i><i></i><i></i><b>Policy Studio</b><span>/ Time and attendance / extraHours.limits</span><span style="margin-left:auto">Signed in as the rule's owner · maker</span></div>
+    <div style="display:grid;grid-template-columns:200px 1fr 300px;height:462px">
+      <div class="nav2" style="border-right:1px solid var(--line2);padding:10px 10px">
+        <div class="grp">Questions</div>
+        <div><i class="ic" data-i="calendar"></i>Leave</div>
+        <div class="on"><i class="ic" data-i="clock"></i>Time and attendance</div>
+        <div><i class="ic" data-i="calendar"></i>Calendars</div>
+        <div><i class="ic" data-i="rupee"></i>PF and pay</div>
+        <div><i class="ic" data-i="check"></i>Eligibility</div>
+        <div><i class="ic" data-i="shield"></i>Access</div>
+        <div class="grp">Shared</div>
+        <div><i class="ic" data-i="history"></i>Versions</div>
+        <div><i class="ic" data-i="users"></i>Reviews</div>
+        <div><i class="ic" data-i="doc"></i>Audit log</div>
+      </div>
+      <div style="padding:18px 22px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div><div style="font-family:var(--display);font-weight:800;color:var(--navy);font-size:20px">Caps on approved extra hours</div><div style="font-size:12px;color:var(--muted);margin-top:2px">extraHours.limits · the more specific row wins · owner Time and attendance, HR</div></div>
+          <span class="btn sec" style="margin-left:auto;white-space:nowrap;flex:none"><i class="ic" data-i="plus"></i>Add an override</span>
+        </div>
+        <table class="dt" style="margin-top:14px">
+          <tr><th>Rule</th><th>Applies to</th><th>Cap a quarter</th><th>Warn from</th><th>Max a day</th><th>Effective</th><th>Status</th></tr>
+          <tr><td class="mono" style="font-size:11.5px;white-space:nowrap">EXH-CAP-01</td><td><b>Everyone</b></td><td>50 h</td><td>42 h</td><td>16 h</td><td>1 Jan 2026 →</td><td><span class="st live">Live · v1</span></td></tr>
+          <tr class="dr"><td class="mono" style="font-size:11.5px;white-space:nowrap">EXH-CAP-02</td><td><b>Site = Kharkhoda</b></td><td><b>60 h</b></td><td>52 h</td><td>16 h</td><td>1 Jan → 31 Mar 2027</td><td><span class="st draft">Draft</span></td></tr>
+        </table>
+        <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px"><div class="lbl" style="font-size:9.5px">Tests</div><div style="font-size:12.5px;color:var(--ink);margin-top:6px;line-height:1.6"><span style="color:#1E7A4C">✓</span> Kharkhoda, 55 h used, 4 h more → within<br><span style="color:#1E7A4C">✓</span> Manesar, 55 h used → over the cap<br><span style="color:#1E7A4C">✓</span> Kharkhoda on 1 Apr 2027 → EXH-CAP-01</div></div>
+          <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px"><div class="lbl" style="font-size:9.5px">"Why?", as the employee will read it</div><div style="font-size:12.5px;color:var(--ink);margin-top:6px;line-height:1.5">"Kharkhoda can approve up to 60 hours of extra time a quarter until 31 Mar, while the plant ramps up."</div></div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--muted)">Drafted by Time and attendance, HR · to be approved by the Head of HR operations · changes since v1 shown field by field, as in Studio reviews</div>
+      </div>
+      <div style="border-left:1px solid var(--line2);padding:18px 18px;background:#FBFCFE;display:flex;flex-direction:column">
+        <div class="lbl">Simulation · as of 1 Jan 2027</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <div class="simk" style="padding:10px 12px"><b style="font-size:21px">412</b><span>covered</span></div>
+          <div class="simk" style="padding:10px 12px"><b style="font-size:21px;color:var(--pol)">38</b><span>unblocked</span></div>
+          <div class="simk" style="padding:10px 12px"><b style="font-size:21px">₹6.2 L</b><span>a quarter</span></div>
+          <div class="simk" style="padding:10px 12px"><b style="font-size:21px;color:#1E7A4C">0</b><span>overlaps</span></div>
+        </div>
+        <div class="lbl" style="margin-top:16px">Try someone</div>
+        <div style="margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--ink);background:#fff">Shop floor · Kharkhoda · Shift B</div>
+        <div style="font-size:12px;color:var(--pol-ink);background:var(--pol-bg);border-radius:9px;padding:8px 10px;margin-top:8px;line-height:1.4">60 h · EXH-CAP-02 v1 wins over EXH-CAP-01 v1 (more specific)</div>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+          <span class="btn sec" style="justify-content:center"><i class="ic" data-i="play"></i>Run the simulation again</span>
+          <span class="btn pri" style="justify-content:center"><i class="ic" data-i="send"></i>Ask for review</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 25 ACCESS ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Phase 4 · access on the same engine</div>
+    <h2 class="t">Roles say what. Attributes say where and on whom.</h2>
+    <p class="lead">The same engine that says how many days of leave can say who may open, approve or change what. Each answer names its rule and is logged.</p>
+  </div>
+  <div class="bd acc" style="top:216px;height:250px">
+    <div class="stg"><h4><i class="ic" data-i="key" style="color:var(--blue)"></i>Role</h4><p>What someone can do</p>
+      <ul><li>Employee: own data</li><li>Manager or approver</li><li>HR business partner</li><li>HR operations and payroll</li><li>Rule owner and approver</li><li>Auditor: read only</li></ul></div>
+    <div class="op">∩</div>
+    <div class="stg"><h4><i class="ic" data-i="filter" style="color:var(--pol)"></i>Attributes</h4><p>Where, and on whom</p>
+      <ul><li>Business unit and site</li><li>Department</li><li>Assignment: HRBP cover, delegation</li><li style="color:var(--muted)">All dated, from the HR record</li></ul></div>
+    <div class="op">∩</div>
+    <div class="stg"><h4><i class="ic" data-i="target" style="color:var(--orb)"></i>Purpose</h4><p>Why, in line with DPDP</p>
+      <ul><li>Which kind of data</li><li>For which task</li><li>For how long</li><li style="color:var(--muted)">Payslips aren't needed to approve travel</li></ul></div>
+    <div class="op" style="color:var(--navy)">=</div>
+    <div class="stg" style="background:var(--navy);border-color:var(--navy);color:#fff;flex:.8"><h4 style="color:#fff"><i class="ic" data-i="shieldcheck" style="color:var(--amber)"></i>Decision</h4><p style="color:#C3C7F5">Allow or deny, with the rule</p>
+      <ul><li style="color:#fff;border-color:rgba(255,255,255,.15)">Enforced at the gateway</li><li style="color:#fff;border-color:rgba(255,255,255,.15)">Same in every HR app</li><li style="color:#fff;border-color:rgba(255,255,255,.15)">Logged for audit</li></ul></div>
+  </div>
+  <div class="bd" style="top:486px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <div class="card" style="padding:14px 18px"><div class="lbl" style="color:var(--stu)">Studio</div><div style="font-size:13px;color:var(--ink);margin-top:6px;line-height:1.45">Studio's roles by area (author, reviewer, publisher) become rules, so "can Monika review Home layouts?" has one answer everywhere.</div></div>
+    <div class="card" style="padding:14px 18px"><div class="lbl" style="color:var(--orb)">Orbit X</div><div style="font-size:13px;color:var(--ink);margin-top:6px;line-height:1.45">Cohorts ask the same eligibility questions, so a nudge about extra hours goes only to people who can claim them.</div></div>
+    <div class="card" style="padding:14px 18px"><div class="lbl">Vendor check</div><div style="font-size:13px;color:var(--ink);margin-top:6px;line-height:1.45">For access, a dedicated engine (OPA or Cedar) may sit behind the same Decision API; the port doesn't change.</div></div>
+  </div>
+</section>
+
+<!-- ============ 26 GOVERNANCE ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker" style="--c:var(--pol)">Governance</div>
+    <h2 class="t">Configure the many, code the few</h2>
+    <p class="lead">Every rule has a named owner and an approver. Developers build kinds of question; HR decides the answers.</p>
+  </div>
+  <div class="bd" style="top:206px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card cc" style="--ccol:var(--pol)">
+      <h4><i class="ic" data-i="sliders" style="color:var(--pol)"></i>Configuration: HR</h4>
+      <div class="who" style="font-size:12px;color:var(--muted)">Rule owners draft; an approver signs off; no release</div>
+      <ul>
+        <li><i class="ic" data-i="check"></i>A new value: 12 days to 15, 48 hours to 72</li>
+        <li><i class="ic" data-i="check"></i>A new reason in a list, or one retired</li>
+        <li><i class="ic" data-i="check"></i>An override for a site, a grade or a shift</li>
+        <li><i class="ic" data-i="check"></i>A dated change, ahead or back-dated</li>
+        <li><i class="ic" data-i="check"></i>Who qualifies for a yes-or-no question</li>
+      </ul>
+    </div>
+    <div class="card cc" style="--ccol:var(--cod)">
+      <h4><i class="ic" data-i="code" style="color:var(--cod)"></i>Code: the platform team</h4>
+      <div class="who" style="font-size:12px;color:var(--muted)">Reviewed, tested and released like any code</div>
+      <ul>
+        <li><i class="ic" data-i="check"></i>A new question with its answer shape</li>
+        <li><i class="ic" data-i="check"></i>A new check that combines rules</li>
+        <li><i class="ic" data-i="check"></i>A new attribute in the vocabulary of people</li>
+        <li><i class="ic" data-i="check"></i>Asking the engine from a new screen or system</li>
+        <li><i class="ic" data-i="check"></i>Running and securing the service</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bd" style="top:534px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    <div class="card" style="padding:12px 16px"><div class="lbl">Rule owners today</div><div style="font-size:13px;color:var(--ink);margin-top:5px">Leave policy, HR · Time and attendance, HR</div></div>
+    <div class="card" style="padding:12px 16px"><div class="lbl">Approver today</div><div style="font-size:13px;color:var(--ink);margin-top:5px">Head of HR operations (placeholder until named)</div></div>
+    <div class="card" style="padding:12px 16px"><div class="lbl">Record</div><div style="font-size:13px;color:var(--ink);margin-top:5px">Every version keeps who approved it and when it ran</div></div>
+  </div>
+</section>
+
+<!-- ============ 27 RISKS ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker">Risks and guardrails</div>
+    <h2 class="t">What could go wrong, and what stops it</h2>
+  </div>
+  <div class="bd" style="top:150px">
+    <table class="tb2">
+      <tr><th style="width:330px">Risk</th><th>Guardrail</th></tr>
+      <tr><td><b>A wrong rule reaches everyone at once</b></td><td>Tests that must pass to load; in phase 3, simulation, maker-checker, dated publish and one-step rollback.</td></tr>
+      <tr><td><b>The engine is down</b></td><td>Fail closed with a clear message; the BFF can run the engine inside itself, so the shared service is never a single point of failure for One App.</td></tr>
+      <tr><td><b>Rules drift from the system of record</b></td><td>Where a system computes, the engine wraps and explains it; a test already checks the engine's yearly days match the HR record.</td></tr>
+      <tr><td><b>Screens get slower</b></td><td>Batched questions, answers cached per set of attributes and day, a 2 s timeout; Home p95 is watched on every change.</td></tr>
+      <tr><td><b>Thousands of small rules nobody owns</b></td><td>A fixed catalogue of questions, an owner per rule, and retirement of rules no one asks about.</td></tr>
+      <tr><td><b>Personal data</b></td><td>Attributes in, no names; nothing stored; simulations hide groups under 5.</td></tr>
+      <tr><td><b>Locked into one vendor</b></td><td>The Decision API and PolicyPort are ours, in our contract; the evaluator behind them can be replaced.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 28 DECISIONS ============ -->
+<section class="page" data-sec="Where it goes">
+  <div class="hd">
+    <div class="kicker">Decisions we need</div>
+    <h2 class="t">Five decisions to take the engine further</h2>
+    <p class="lead">None commits to a vendor or a date. They let phase 2 start, and let real owners take over the rules.</p>
+  </div>
+  <div class="bd" style="top:196px;display:flex;flex-direction:column;gap:10px">
+    <div class="card dc"><span class="num">1</span><div><b>The engine is the one place for HR rules</b><span>New rules go to the engine, not into an app; every channel and HR app asks the same one.</span></div><span class="ow">HR and IT leadership</span></div>
+    <div class="card dc"><span class="num">2</span><div><b>Named owners and approvers for leave and time</b><span>The two owners in phase 1 are placeholders; real names make each rule's "approved by" true.</span></div><span class="ow">HR leadership</span></div>
+    <div class="card dc"><span class="num">3</span><div><b>MSIL's real leave types and reason lists</b><span>Phase 1 uses stand-ins for casual and sick leave; the real lists replace them as rule versions.</span></div><span class="ow">HR operations</span></div>
+    <div class="card dc"><span class="num">4</span><div><b>Next: phase 2 domains, or Policy Studio first</b><span>More rules out of code first, or owners editing the rules there are now; both build on phase 1.</span></div><span class="ow">Product</span></div>
+    <div class="card dc"><span class="num">5</span><div><b>How the engine runs in production</b><span>Inside the BFF, as on Render today, or as its own service with a key, ready for other HR apps.</span></div><span class="ow">Architecture</span></div>
+  </div>
+</section>
+
+<!-- ============ 29 CLOSING ============ -->
+<section class="page dark nofoot">
+  <div class="grain"></div>
+  <div class="abs" style="left:64px;top:58px;display:flex;align-items:center;gap:14px;color:#fff">
+    <span class="mark"></span><span style="font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em">One App</span>
+    <span style="width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px"></span>
+    <span style="font-size:13px;color:rgba(255,255,255,.6)">Policy Engine</span>
+  </div>
+  <h2 class="abs" style="left:64px;top:200px;width:880px;font-size:58px;line-height:1.08;font-weight:800;letter-spacing:-.035em">Every number on a screen should be able to answer one question: <span style="color:var(--amber)">why?</span></h2>
+  <div class="abs" style="left:64px;top:480px;display:flex;gap:12px">
+    <span class="tag" style="height:30px;padding:0 13px;font-size:12.5px;background:rgba(142,149,255,.18);color:#C9CCFF">One App shows it</span>
+    <span class="tag" style="height:30px;padding:0 13px;font-size:12.5px;background:rgba(79,209,188,.16);color:#9BEADC">Policy decides it</span>
+    <span class="tag" style="height:30px;padding:0 13px;font-size:12.5px;background:rgba(181,145,247,.18);color:#D9C6FC">Studio composes it</span>
+    <span class="tag" style="height:30px;padding:0 13px;font-size:12.5px;background:rgba(255,151,127,.16);color:#FFC6B8">Orbit X learns from it</span>
+  </div>
+  <p class="abs" style="left:64px;top:584px;width:800px;line-height:1.5;font-size:13px;color:rgba(255,255,255,.5)">One App · Policy Engine deep dive · 14 Dec 2026 · Screens show synthetic data; numbers marked illustrative are examples. Plan: docs/policy/PLAN.md · decision 66.</p>
+  <svg class="abs stack" data-lit="app,stu,pol,orb,base" data-glow="1" data-labels="0" data-scale="0.62" style="left:900px;top:330px" width="360" height="360"></svg>
+</section>
+
+<script>
+(function(){
+const P={
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ monitor:'<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+ kiosk:'<rect x="6" y="2.5" width="12" height="13" rx="1.5"/><path d="M9 20.5h6M12 15.5v5M9 7h6"/>',
+ scale:'<path d="M12 3.5v17M6 20.5h12M5 7h14"/><path d="M5 7l-2.6 6.2a2.8 2.8 0 0 0 5.2 0z"/><path d="M19 7l-2.6 6.2a2.8 2.8 0 0 0 5.2 0z"/>',
+ layout:'<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M9.5 9v12"/>',
+ orbit:'<circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="19.6" cy="7.4" r="1.3" fill="currentColor" stroke="none"/>',
+ user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/>',
+ users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.6c1.8.6 3 2.2 3.4 4.9"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/>',
+ bolt:'<path d="M13 2.5L4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+ message:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+ doc:'<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 13h7M9 16.5h7"/>',
+ code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v4h4M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3.5 3.5l17 17M10.4 6A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.9 3.6M6.4 7.4A16 16 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.9-.4 4.1-1"/>',
+ arrow:'<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+ down:'<path d="M12 4.5v15M6 13.5l6 6 6-6"/>',
+ sliders:'<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/>',
+ shieldcheck:'<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ layers:'<path d="M12 3.5l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.6l9 4.8 9-4.8"/><path d="M3 16.6l9 4.8 9-4.8"/>',
+ key:'<circle cx="8" cy="15" r="4.2"/><path d="M11 12l8.5-8.5M16.5 6.5l2.8 2.8M14 9l2 2"/>',
+ database:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+ history:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5v4h4"/><path d="M12 8v4.2l3 1.8"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+ translate:'<path d="M3 5.5h10M8 3.5v2M5 5.5c.9 3.6 3.6 6.4 7 7.5M11 5.5c-.9 3.6-3.6 6.4-7 7.5M13 20.5l4-9 4 9M14.4 17.5h5.2"/>',
+ pulse:'<path d="M3 12h4l2.5-6.5 4.5 13 2.5-6.5H21"/>',
+ calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ list:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1" fill="currentColor"/><circle cx="4.8" cy="12" r="1" fill="currentColor"/><circle cx="4.8" cy="17.5" r="1" fill="currentColor"/>',
+ gauge:'<path d="M4 17a8.5 8.5 0 1 1 16 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="14" r="1.4"/>',
+ branch:'<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.7v8.6M18 10.2c0 4-5 4.3-11 6.6"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7h7M8.5 11.5h.5M12 11.5h.5M15.5 11.5h.5M8.5 15h.5M12 15h.5M15.5 15h.5M8.5 18h.5M12 18h4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+ food:'<path d="M7 3v8M4.8 3v4.8a2.2 2.2 0 0 0 4.4 0V3M7 11v10M17.5 3c-2 0-3.2 2.4-3.2 5.5s1.2 4 3.2 4V21"/>',
+ bus:'<rect x="4.5" y="3" width="15" height="14" rx="3"/><path d="M4.5 11h15M7.5 20v-3M16.5 20v-3"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="16" cy="14" r=".9" fill="currentColor"/>',
+ route:'<circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="5.5" r="2.2"/><path d="M8.2 18.5H16a3.2 3.2 0 0 0 0-6.4H8a3.2 3.2 0 0 1 0-6.4h7.8"/>',
+ rupee:'<path d="M6.5 4h11M6.5 8.5h11M6.5 4H10a4.5 4.5 0 0 1 0 9H6.5l8.5 7.5"/>',
+ play:'<path d="M7.5 4.5l12 7.5-12 7.5z"/>',
+ send:'<path d="M21 3.5L10.5 14M21 3.5l-6.5 17-4-6.5-6.5-4z"/>',
+ edit:'<path d="M4 20h4L19.2 8.8a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ archive:'<rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v10.5h14V9M10 13h4"/>',
+ filter:'<path d="M3.5 5h17l-6.5 7.8V19l-4 2v-8.2z"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ warn:'<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+ grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+ bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z"/><path d="M10 20.8h4"/>',
+ sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+ chart:'<path d="M4 20V11M10 20V5M16 20v-7M3 20.5h18"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>'
+};
+document.querySelectorAll('i.ic[data-i]').forEach(el=>{
+  const p=P[el.dataset.i]; if(!p){console.warn('icon',el.dataset.i);return;}
+  el.innerHTML='<svg viewBox="0 0 24 24">'+p+'</svg>';
+});
+
+/* footers and page numbers */
+const pages=[...document.querySelectorAll('.page')];
+pages.forEach((pg,i)=>{
+  if(pg.classList.contains('nofoot')) return;
+  const f=document.createElement('div'); f.className='pf';
+  f.innerHTML='<span class="brand"><i></i><b>One App</b>&nbsp;· Policy Engine deep dive</span><span>'+(pg.dataset.sec||'')+'</span><span>'+String(i+1).padStart(2,'0')+'</span>';
+  pg.appendChild(f);
+});
+
+/* isometric stack */
+const NS='http://www.w3.org/2000/svg';
+function stack(svg){
+  const lit=(svg.dataset.lit||'').split(',').filter(Boolean);
+  const ghost=(svg.dataset.ghost||'').split(',').filter(Boolean);
+  const dim=(svg.dataset.dim||'').split(',').filter(Boolean);
+  const labels=svg.dataset.labels==='1', glow=svg.dataset.glow==='1';
+  const k=parseFloat(svg.dataset.scale||'1');
+  const w=+svg.getAttribute('width');
+  const S=20*k, W=12*S, T=8*k;
+  const ox=labels?220*k:w/2, oy=250*k;
+  const iso=(x,y,z)=>[ox+(x-y)*0.866, oy+(x+y)*0.5-z*S];
+  const M=(X,Y)=>`matrix(0.866,0.5,-0.866,0.5,${X.toFixed(2)},${Y.toFixed(2)})`;
+  const state=n=>ghost.includes(n)?'ghost':dim.includes(n)?'dim':(lit.includes(n)||!lit.length)?'lit':'dim';
+  const single=lit.length===1;
+  let h='';
+  h+='<defs><radialGradient id="g'+Math.random().toString(36).slice(2,7)+'" cx="50%" cy="50%" r="50%"></radialGradient></defs>';
+  const gid='rg'+Math.random().toString(36).slice(2,7);
+  h+=`<defs><radialGradient id="${gid}"><stop offset="0" stop-color="#FCBE62" stop-opacity=".35"/><stop offset="1" stop-color="#FCBE62" stop-opacity="0"/></radialGradient></defs>`;
+  const zTop=10, zMid=5, zBase=0;
+  if(glow){const [cx,cy]=iso(W/2,W/2,zMid);h+=`<ellipse cx="${cx}" cy="${cy+20*k}" rx="${W*1.05}" ry="${W*0.75}" fill="url(#${gid})"/>`;}
+  // connectors
+  [[0,0],[W,0],[W,W],[0,W]].forEach(([u,v])=>{const a=iso(u,v,zTop),b=iso(u,v,zBase);h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="3 5"/>`;});
+  const slab=(z,x0,y0,ww,dd,top,side,stroke,inner,st,lift)=>{
+    const zz=z+(lift||0); const [X,Y]=iso(0,0,zz); let g='';
+    const op=st==='dim'?0.2:1;
+    if(st==='ghost'){
+      g+=`<g transform="${M(X,Y)}"><rect x="${x0}" y="${y0}" width="${ww}" height="${dd}" rx="${10*k}" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.4)" stroke-width="1.3" stroke-dasharray="6 6"/>${inner||''}</g>`;
+      return g;
+    }
+    g+=`<g opacity="${op}">`;
+    if(st==='lit'&&single&&lift){g+=`<g transform="${M(X,Y+T/2)}"><rect x="${x0-14*k}" y="${y0-14*k}" width="${ww+28*k}" height="${dd+28*k}" rx="${20*k}" fill="${top}" opacity=".16"/><rect x="${x0-7*k}" y="${y0-7*k}" width="${ww+14*k}" height="${dd+14*k}" rx="${15*k}" fill="${top}" opacity=".22"/></g>`;}
+    g+=`<g transform="${M(X,Y+T)}"><rect x="${x0}" y="${y0}" width="${ww}" height="${dd}" rx="${10*k}" fill="${side}"/></g>`;
+    g+=`<g transform="${M(X,Y)}"><rect x="${x0}" y="${y0}" width="${ww}" height="${dd}" rx="${10*k}" fill="${top}" ${stroke?`stroke="${stroke}" stroke-width="1"`:''}/>${inner||''}</g>`;
+    g+='</g>'; return g;
+  };
+  // base: people model
+  let dots='';const cols=['#4FD1BC','#B591F7','#FF977F','#FCBE62','#8E95FF'];
+  for(let i=0;i<9;i++)for(let j=0;j<8;j++){const r=(i*7+j*13)%11;const c=r===0?cols[(i+j)%5]:'rgba(255,255,255,.42)';dots+=`<circle cx="${(24+i*24)*k}" cy="${(22+j*23)*k}" r="${3.3*k}" fill="${c}"/>`;}
+  dots+=`<text x="${16*k}" y="${226*k}" font-family="Manrope" font-weight="800" font-size="${14*k}" fill="rgba(255,255,255,.9)">People model</text>`;
+  h+=slab(zBase,0,0,W,W,'rgba(255,255,255,.09)','rgba(0,0,0,.28)','rgba(255,255,255,.3)',dots,state('base'));
+  // middle tiles
+  const tiles=[['stu','Studio','#9361EA','#5B2BA8'],['pol','Policy','#14A08D','#075E52'],['orb','Orbit X','#EB6E54','#A63A24']];
+  tiles.forEach(([key,name,top,side],i)=>{
+    const y0=i*82*k, dd=76*k; const st=state(key);
+    const txt=`<text x="${W-34*k}" y="${y0+dd/2+6*k}" text-anchor="end" font-family="Manrope" font-weight="800" font-size="${16*k}" fill="${st==='ghost'?'rgba(255,255,255,.55)':'#fff'}">${name}</text>`+(st!=='ghost'?`<circle cx="${W-20*k}" cy="${y0+dd/2}" r="${4.5*k}" fill="rgba(255,255,255,.6)"/>`:'');
+    h+=slab(zMid,0,y0,W,dd,top,side,null,txt,st,(single&&st==='lit')?0.8:0);
+  });
+  // top plane: One App
+  let ui='';
+  ui+=`<rect x="${14*k}" y="${14*k}" width="${W-28*k}" height="${28*k}" rx="${8*k}" fill="#01044B"/>`;
+  ui+=`<text x="${26*k}" y="${33*k}" font-family="Manrope" font-weight="800" font-size="${13*k}" fill="#fff">One App</text>`;
+  ui+=`<circle cx="${W-30*k}" cy="${28*k}" r="${5*k}" fill="#FCBE62"/>`;
+  [[14,54],[126,54],[14,134],[126,134]].forEach(([u,v],n)=>{
+    ui+=`<rect x="${u*k}" y="${v*k}" width="${100*k}" height="${70*k}" rx="${9*k}" fill="${n===0?'#E1F3F0':n===3?'#FDECE7':'#ECEEFE'}"/>`;
+    ui+=`<rect x="${(u+10)*k}" y="${(v+12)*k}" width="${44*k}" height="${7*k}" rx="${3.5*k}" fill="${n===0?'#0B8574':n===3?'#DD5A40':'#3D45D6'}" opacity=".8"/>`;
+    ui+=`<rect x="${(u+10)*k}" y="${(v+27)*k}" width="${70*k}" height="${5*k}" rx="${2.5*k}" fill="#C9CDF0"/>`;
+    ui+=`<rect x="${(u+10)*k}" y="${(v+39)*k}" width="${56*k}" height="${5*k}" rx="${2.5*k}" fill="#C9CDF0"/>`;
+  });
+  ui+=`<text x="${16*k}" y="${226*k}" font-family="Inter" font-weight="600" font-size="${10.5*k}" fill="#5F6485">web · phone · kiosk · WhatsApp</text>`;
+  h+=slab(zTop,0,0,W,W,'rgba(255,255,255,.97)','#9EA4E6',null,ui,state('app'));
+  // labels
+  if(labels){
+    [[zTop,'Experience','web, phone, kiosk, chat'],[zMid,'Engines','compose, decide, learn'],[zBase,'Foundation','people, events, identity']].forEach(([z,t,s])=>{
+      const [X,Y]=iso(W,0,z); const y=Y+(z===zMid?-4:0);
+      h+=`<line x1="${X+10}" y1="${y}" x2="${X+34}" y2="${y}" stroke="rgba(255,255,255,.45)" stroke-width="1"/><circle cx="${X+10}" cy="${y}" r="2.5" fill="#fff"/>`;
+      h+=`<text x="${X+42}" y="${y-2}" font-family="Manrope" font-weight="800" font-size="14" fill="#fff">${t}</text>`;
+      h+=`<text x="${X+42}" y="${y+15}" font-family="Inter" font-size="11.5" fill="rgba(255,255,255,.62)">${s}</text>`;
+    });
+  }
+  svg.innerHTML=h;
+}
+document.querySelectorAll('svg.stack').forEach(stack);
+
+/* histogram on the lifecycle page */
+document.querySelectorAll('.histo').forEach(el=>{
+  const n=30; let html='';
+  for(let i=0;i<n;i++){
+    const hrs=i*2; let v;
+    if(hrs<48) v=8+Math.round(60*Math.exp(-Math.pow((hrs-30)/13,2)));
+    else if(hrs<50) v=88; else v=0;
+    const c=hrs>=48&&hrs<50?'#E0A030':hrs>=42?'#F2C77A':'#C9CFE6';
+    html+=`<div style="flex:1;height:${Math.max(v,2)}%;background:${v?c:'#EEF0F6'};border-radius:3px 3px 0 0"></div>`;
+  }
+  html+='<div style="position:absolute;left:83.3%;top:-4px;bottom:0;border-left:2px dashed #0B8574"></div><div style="position:absolute;left:calc(83.3% + 6px);top:-4px;font-size:10.5px;font-weight:700;color:#075E52">50 h cap today</div><div style="position:absolute;right:0;top:-4px;bottom:0;border-right:2px dashed #14A08D"></div>';
+  el.innerHTML=html;
+});
+document.body.dataset.ready='1';
+})();
+</script>
+</body>
+</html>

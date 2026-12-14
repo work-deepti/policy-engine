@@ -1,0 +1,6099 @@
+[
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed."
+  ]
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "PL",
+  "leaveLabel": "Privilege leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed.",
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "CL",
+  "leaveLabel": "Casual leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Casual leave is up to 3 days at a time."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2025-12-30",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": [
+   "Leave can be applied for any day from 1 Jan 2026. Earlier leave years are closed."
+  ]
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-01-01",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-11-20",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-07",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-08",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-09",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 0.5,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 1,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 2,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 3,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 4,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": -500,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 5,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 47.9,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 48,
+  "today": "2026-12-07",
+  "blockers": []
+ },
+ {
+  "leaveType": "SL",
+  "leaveLabel": "Sick leave",
+  "from": "2026-12-20",
+  "days": 7,
+  "hoursUntilStart": 300,
+  "today": "2026-12-07",
+  "blockers": []
+ }
+]

@@ -1,0 +1,265 @@
+[
+  {
+    "id": "LV-MAX-ANY",
+    "question": "leave.maxDays",
+    "title": "No limit on days at a time",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [],
+        "gives": {
+          "days": null
+        },
+        "reason": "Most leave types can be taken for as many days as the balance allows.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Privilege leave has no limit",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "PL"
+        },
+        "expect": {
+          "days": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "LV-MAX-CL",
+    "question": "leave.maxDays",
+    "title": "Casual leave, up to 3 days at a time",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "CL"
+            ]
+          }
+        ],
+        "gives": {
+          "days": 3
+        },
+        "reason": "Casual leave is for short needs: up to 3 days at a time. Use privilege leave for longer.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Casual leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "CL"
+        },
+        "expect": {
+          "days": 3
+        }
+      },
+      {
+        "name": "Not sick leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "SL"
+        },
+        "expect": {
+          "days": null
+        },
+        "by": "LV-MAX-ANY"
+      }
+    ]
+  },
+  {
+    "id": "LV-NOTICE-ANY",
+    "question": "leave.notice",
+    "title": "No notice needed",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [],
+        "gives": {
+          "fromDays": null,
+          "hours": null
+        },
+        "reason": "Casual and sick leave need no notice; they're often unforeseen.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Sick leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "SL"
+        },
+        "expect": {
+          "fromDays": null,
+          "hours": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "LV-NOTICE-PL",
+    "question": "leave.notice",
+    "title": "Privilege leave of 3 or more days needs 48 hours' notice",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "PL"
+            ]
+          }
+        ],
+        "gives": {
+          "fromDays": 3,
+          "hours": 48
+        },
+        "reason": "Privilege leave of 3 or more days needs 48 hours' notice, so shift handover can be confirmed.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Privilege leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "PL"
+        },
+        "expect": {
+          "fromDays": 3,
+          "hours": 48
+        }
+      }
+    ]
+  },
+  {
+    "id": "LV-YEAR-01",
+    "question": "leave.year",
+    "title": "The leave year is the calendar year",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [],
+        "gives": {
+          "startsOn": "01-01",
+          "backdateWithinYear": true
+        },
+        "reason": "The leave year runs from 1 January, as balances do. Leave can be applied for any day of it, past or ahead; days already gone count as unplanned leave.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Anyone",
+        "asOf": "2026-12-07",
+        "facts": {},
+        "expect": {
+          "startsOn": "01-01",
+          "backdateWithinYear": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "LV-CARRY-ANY",
+    "question": "leave.carryForward",
+    "title": "Leave that resets each year",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [],
+        "gives": {
+          "days": 0
+        },
+        "reason": "Casual and sick leave reset at the start of the leave year.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Casual leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "CL"
+        },
+        "expect": {
+          "days": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "LV-CARRY-PL",
+    "question": "leave.carryForward",
+    "title": "Privilege leave carries forward up to 10 days",
+    "owner": "Leave policy, HR",
+    "versions": [
+      {
+        "version": 1,
+        "from": "2026-01-01",
+        "until": null,
+        "when": [
+          {
+            "fact": "leaveType",
+            "op": "in",
+            "values": [
+              "PL"
+            ]
+          }
+        ],
+        "gives": {
+          "days": 10
+        },
+        "reason": "Up to 10 days of privilege leave carry into the next leave year; the rest lapse.",
+        "approvedBy": "Head of HR operations",
+        "note": "Moved out of the One App code; as the HR system applies it today."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Privilege leave",
+        "asOf": "2026-12-07",
+        "facts": {
+          "leaveType": "PL"
+        },
+        "expect": {
+          "days": 10
+        }
+      }
+    ]
+  }
+]

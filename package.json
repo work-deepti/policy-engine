@@ -1,0 +1,21 @@
+{
+  "name": "policy-engine",
+  "private": true,
+  "type": "module",
+  "description": "The Policy Engine for One App: typed questions, dated rules with reasons and tests, served embedded or as a service.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "start": "npm run start -w @one/policy-engine",
+    "dev": "npm run dev -w @one/policy-engine"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
