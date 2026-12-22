@@ -49,6 +49,8 @@ export const readRules = (dir: string): Rule[] => readFolder(dir).rules;
 export function trustedEngine({ rules, facts, checks, released }: RuleFolder): Engine {
   const edited = released ? changedReleased(rules, released) : [];
   if (edited.length) throw new RuleSetError(edited);
+  const untested = rules.filter((r) => !r.tests.length).map((r) => `${r.id}: it needs at least one test.`);
+  if (untested.length) throw new RuleSetError(untested);
   const engine = createEngine(rules, { facts, checks });
   const failures = engine.runTests();
   if (failures.length) throw new RuleSetError(failures);

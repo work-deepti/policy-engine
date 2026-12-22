@@ -3,10 +3,12 @@
 // attributes and go out as counts per effect, with 1 to 4 people hidden.
 import type { PolicyDryRun, PolicyDryRunRequest, PolicyFact } from "@one/contract";
 import type { FactList } from "./analysis.ts";
+import { look, valuesOf } from "./page.ts";
 import { QUESTIONS, isQuestion } from "./questions.ts";
-import { canon, pickRule, shiftDay, type Rule } from "./rule.ts";
+import { canon, shiftDay, type Rule } from "./rule.ts";
 
 const SMALL = 5;
+type Side = { value: unknown; rule: string | null };
 type Effect = PolicyDryRun["effects"][number];
 
 export function dryRun(before: readonly Rule[], after: readonly Rule[], facts: FactList | null, req: PolicyDryRunRequest): PolicyDryRun {
@@ -14,28 +16,28 @@ export function dryRun(before: readonly Rule[], after: readonly Rule[], facts: F
   const changed = after.filter((r) => canon(old.get(r.id)) !== canon(r));
   const effects: Effect[] = [];
   for (const q of new Set(changed.map((r) => r.question))) {
-    if (!isQuestion(q)) continue;
+    const question = isQuestion(q) ? QUESTIONS[q]! : null;
+    if (question?.kind !== "lookup") continue;
     const was = before.filter((r) => r.question === q), now = after.filter((r) => r.question === q);
     // The days on which a version that is new, or ends differently, takes effect.
     const days = new Set(req.dates ?? changed.filter((r) => r.question === q).flatMap((r) => r.versions
       .filter((v) => canon(old.get(r.id)?.versions.find((x) => x.version === v.version)) !== canon(v))
       .flatMap((v) => (old.get(r.id)?.versions.some((x) => x.version === v.version) ? [] : [v.from]).concat(v.until ? [shiftDay(v.until, 1)] : []))));
     let contexts: Record<string, PolicyFact>[] = [{}];
-    for (const key of QUESTIONS[q]!.context) {
-      const named = [...was, ...now].flatMap((r) => r.versions.flatMap((v) => v.when.filter((c) => c.fact === key).flatMap((c) => c.values)));
+    for (const key of question.context) {
+      const conditions = [...was, ...now].flatMap((r) => r.versions.flatMap((v) => v.when));
       const closed = facts?.facts[key]?.values;
-      const values = closed ? Object.keys(closed) : [...new Set(named)];
+      const values = (closed ? Object.keys(closed) : valuesOf(key, conditions, facts)) as PolicyFact[];
       contexts = contexts.flatMap((c) => values.map((v) => ({ ...c, [key]: v })));
     }
     for (const asOf of [...days].sort()) for (const context of contexts) {
       const groups = new Map<string, Effect & { people: number }>();
       for (const g of req.population) {
         const f = { ...g.attributes, ...context };
-        const a = pickRule(was, f, asOf), b = pickRule(now, f, asOf);
-        const x = a?.version.gives ?? null, y = b?.version.gives ?? null;
-        if (canon(x) === canon(y)) continue;
-        const key = canon([x, y, a?.rule.id ?? null, b?.rule.id ?? null]);
-        const group = groups.get(key) ?? { q, context, asOf, before: x, after: y, ruleBefore: a?.rule.id ?? null, ruleAfter: b?.rule.id ?? null, people: 0 };
+        const [a, b] = [was, now].map((rules) => { const w = look(question, rules, f, asOf, facts); return w && "value" in w ? { value: w.value, rule: w.lead.rule.id } : { value: null, rule: null }; }) as [Side, Side];
+        if (canon(a.value) === canon(b.value)) continue;
+        const key = canon([a, b]);
+        const group = groups.get(key) ?? { q, context, asOf, before: a.value, after: b.value, ruleBefore: a.rule, ruleAfter: b.rule, people: 0 };
         group.people += g.people;
         groups.set(key, group);
       }

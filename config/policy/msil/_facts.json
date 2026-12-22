@@ -2,14 +2,21 @@
   "coversFrom": "2026-01-01",
   "facts": {
     "leaveType": { "label": "Leave type", "values": { "PL": "Privilege leave", "CL": "Casual leave", "SL": "Sick leave" } },
-    "locationKind": { "label": "Site kind", "values": null },
-    "locationId": { "label": "Site", "values": null },
-    "state": { "label": "State", "values": null },
-    "persona": { "label": "Kind of work", "values": null },
-    "department": { "label": "Department", "values": null },
-    "grade": { "label": "Grade", "values": null },
-    "shiftCode": { "label": "Shift", "values": null },
-    "language": { "label": "Language", "values": null },
-    "tenure": { "label": "Time at the company", "values": null }
+    "request": { "label": "Request" },
+    "amountInr": { "label": "Amount in ₹", "kind": "number" },
+    "locationKind": { "label": "Site kind" },
+    "locationId": { "label": "Site" },
+    "persona": { "label": "Kind of work" },
+    "department": { "label": "Department" },
+    "grade": { "label": "Grade" },
+    "shiftCode": { "label": "Shift", "whenMissing": "none" },
+    "language": { "label": "Language" },
+    "tenure": { "label": "Time at the company" },
+    "state": { "label": "State", "sent": false },
+    "businessUnit": { "label": "Business unit", "sent": false },
+    "function": { "label": "Function", "sent": false },
+    "level": { "label": "Level", "sent": false },
+    "employment": { "label": "Employment type", "sent": false },
+    "serviceYears": { "label": "Years of service", "kind": "number", "sent": false }
   }
 }

@@ -1,7 +1,7 @@
 // The same policy in five formats, and a small evaluator for each. All get the
 // same help (dates, ranges such as "5 years or more", "can't say" when an
 // unknown fact would change the answer), so what differs is the format.
-import type { Facts, Value } from "./cases.ts";
+import type { Facts, Value } from "../../packages/policy/test/fixtures/page-cases.ts";
 
 export type Range = { min?: number; below?: number };
 export type Who = Record<string, string[] | { not: string[] } | Range>;

@@ -1,69 +1,56 @@
 // What can be proved about a rule set before anyone is answered by it
 // (docs/policy/PLAN.md, 1.4). Conditions only test whether a fact is in a
-// list, so these are exact, not samples:
-// - ties: two rules that can cover the same person on the same day with
-//   nothing to say which wins;
+// list or a number in a range, so these are exact, not samples:
+// - ties: two rules that set the same thing for the same person on the same
+//   day with nothing to say which wins;
 // - gaps: people or days a question's rules leave without an answer;
+// - mixes: exceptions and limits that together make an answer no one meant;
 // - words: a fact or value no caller sends, such as "plnat".
 import { z } from "zod";
+import { partsOf, sets, valuesOf, workOut } from "./page.ts";
 import { QUESTIONS, isQuestion } from "./questions.ts";
-import { holds, pickRule, shiftDay, type Condition, type Facts, type Rule, type RuleVersion } from "./rule.ts";
+import { narrower, nameOf, nobody, overlap, shiftDay, type Condition, type Facts, type Rule, type RuleVersion } from "./rule.ts";
 
 const value = z.union([z.string(), z.number(), z.boolean()]);
 /** A tenant's words (config/policy/<tenant>/_facts.json): what rules may ask about, and the values each can have where that list is closed. */
 export const FactList = z.object({
   /** Every question that has rules must have an answer for everyone from this day on. */
   coversFrom: z.iso.date(),
-  facts: z.record(z.string(), z.object({ label: z.string().min(2), values: z.record(z.string(), z.string()).nullable().default(null) })),
+  facts: z.record(z.string(), z.object({
+    label: z.string().min(2),
+    values: z.record(z.string(), z.string()).nullable().default(null),
+    /** "number" facts are compared with ranges, the rest with lists. */
+    kind: z.enum(["word", "number"]).default("word"),
+    /** What null means: "unknown" (HR's record is incomplete) or "none", a real answer (office staff have no shift). */
+    whenMissing: z.enum(["unknown", "none"]).default("unknown"),
+    /** False until callers send it: rules can't use it yet, or no one it touches would get an answer. */
+    sent: z.boolean().default(true),
+  })),
 });
 export type FactList = z.infer<typeof FactList>;
-type Value = z.infer<typeof value>;
-
-// The values a version allows for one fact: only these, or anything but these.
-const without = (a: Set<Value>, b: Set<Value>) => new Set([...a].filter((x) => !b.has(x)));
-const shared = (a: Set<Value>, b: Set<Value>) => new Set([...a].filter((x) => b.has(x)));
-const inside = (a: Set<Value>, b: Set<Value>) => [...a].every((x) => b.has(x));
-type Allowed = { only: Set<Value> } | { not: Set<Value> };
-function allowed(when: readonly Condition[]): Map<string, Allowed> {
-  const out = new Map<string, Allowed>();
-  for (const c of when) {
-    const was: Allowed = out.get(c.fact) ?? { not: new Set() };
-    const vs = new Set<Value>(c.values);
-    if (c.op === "in") out.set(c.fact, { only: "only" in was ? shared(was.only, vs) : without(vs, was.not) });
-    else out.set(c.fact, "only" in was ? { only: without(was.only, vs) } : { not: new Set([...was.not, ...vs]) });
-  }
-  return out;
-}
-const nobody = (m: Map<string, Allowed>) => [...m.values()].some((a) => "only" in a && a.only.size === 0);
-
-const overlap = (a: readonly Condition[], b: readonly Condition[]) => !nobody(allowed([...a, ...b]));
-/** Everyone `a` covers, `b` covers too. */
-function within(a: readonly Condition[], b: readonly Condition[]): boolean {
-  const A = allowed(a);
-  return [...allowed(b)].every(([fact, y]) => {
-    const x = A.get(fact);
-    if (!x) return false;
-    if ("only" in x) return "only" in y ? inside(x.only, y.only) : shared(x.only, y.not).size === 0;
-    return "not" in y && inside(y.not, x.not);
-  });
-}
 const sameDays = (a: RuleVersion, b: RuleVersion) => (a.until === null || b.from <= a.until) && (b.until === null || a.from <= b.until);
+
+/** The parts of the answer both versions set. Limits and additions join whatever is set, so they never tie. */
+const bothSet = (q: string, v: RuleVersion, w: RuleVersion) => {
+  const question = isQuestion(q) ? QUESTIONS[q]! : null;
+  const parts = question?.kind === "lookup" ? partsOf(question) : null;
+  return (parts ? Object.keys(parts) : ["*"]).filter((p) => sets(v, p) && sets(w, p));
+};
 
 export function findTies(rules: readonly Rule[]): string[] {
   const out: string[] = [];
   const ids = new Map(rules.map((r) => [r.id, r]));
   for (const r of rules) for (const v of r.versions) {
-    if (nobody(allowed(v.when))) out.push(`${r.id} v${v.version}: its conditions can never all hold.`);
+    if (nobody(v.when)) out.push(`${r.id} v${v.version}: its conditions can never all hold.`);
     for (const o of v.overrides ?? []) if (o === r.id || ids.get(o)?.question !== r.question) out.push(`${r.id} v${v.version}: it overrides ${o}, which isn't another rule for the same question.`);
   }
-  // `beats` follows the same order as pickRule. More conditions only settles
-  // it fairly when that rule really is the narrower one.
+  // The same order as `winner` in rule.ts.
   const beats = (r: Rule, v: RuleVersion, s: Rule, w: RuleVersion) =>
-    r.priority > s.priority || (r.priority === s.priority && v.when.length > w.when.length && within(v.when, w.when));
+    r.priority > s.priority || (r.priority === s.priority && narrower(v.when, w.when));
   rules.forEach((r, i) => rules.slice(i + 1).forEach((s) => {
     if (r.question !== s.question || r.id === s.id) return;
     for (const v of r.versions) for (const w of s.versions) {
-      if (!sameDays(v, w) || !overlap(v.when, w.when)) continue;
+      if (!sameDays(v, w) || !bothSet(r.question, v, w).length || !overlap(v.when, w.when)) continue;
       const rOver = v.overrides?.includes(s.id) ?? false, sOver = w.overrides?.includes(r.id) ?? false;
       const pair = `${r.id} v${v.version} and ${s.id} v${w.version}`;
       if (rOver && sOver) out.push(`${pair} override each other.`);
@@ -88,43 +75,71 @@ export function findUnknownWords(rules: readonly Rule[], list: FactList): string
     if (known.values) for (const v of values) if (v !== null && !Object.hasOwn(known.values, String(v))) out.add(`${where}: "${String(v)}" isn't a ${known.label.toLowerCase()}.`);
   };
   for (const r of rules) {
-    for (const v of r.versions) for (const c of v.when) check(`${r.id} v${v.version}`, c.fact, c.values);
+    for (const v of r.versions) for (const c of v.when) {
+      const where = `${r.id} v${v.version}`, fact = Object.hasOwn(list.facts, c.fact) ? list.facts[c.fact]! : null;
+      check(where, c.fact, c.op === "range" ? [] : c.values);
+      if (fact && (fact.kind === "number") !== (c.op === "range")) out.add(`${where}: "${c.fact}" is ${fact.kind === "number" ? "a number, so it needs a range" : "not a number, so it needs a list"}.`);
+      if (fact && !fact.sent) out.add(`${where}: callers don't send "${c.fact}" yet, so no one could get this answer. Set "sent" in _facts.json once they do.`);
+    }
     for (const t of r.tests) for (const k of Object.keys(t.facts)) check(`${r.id} "${t.name}"`, k, []);
   }
   return [...out];
 }
 
-const OTHER = "(any other)";
 const LIMIT = 200_000;
-export function findGaps(rules: readonly Rule[], list: FactList): string[] {
-  const out: string[] = [];
+const PER_QUESTION = 5;
+/** Lines whose value a limit changes for someone: allowed, but whoever wrote the line should know. */
+export type HeldBack = { line: string; by: string; words: string };
+
+/**
+ * Works out every answer the rules can give, one for each kind of person they
+ * tell apart, on each day an answer can change. Finds people left without an
+ * answer (from `coversFrom` on, when the tenant's words are given), limits that
+ * contradict each other, and answers put together from several lines that
+ * don't make sense as a whole.
+ */
+export function workOutAll(rules: readonly Rule[], list: FactList | null): { problems: string[]; held: HeldBack[] } {
+  const problems: string[] = [], held = new Map<string, HeldBack>();
   for (const q of new Set(rules.map((r) => r.question))) {
-    if (!isQuestion(q)) continue;
+    const question = isQuestion(q) ? QUESTIONS[q]! : null;
+    if (question?.kind !== "lookup") continue;
     const mine = rules.filter((r) => r.question === q);
     const conditions = mine.flatMap((r) => r.versions.flatMap((v) => v.when));
-    const context = QUESTIONS[q]!.context;
     // One value per group that no condition tells apart keeps this small.
-    const axes = [...new Set(conditions.map((c) => c.fact))].map((fact) => {
-      const on = conditions.filter((c) => c.fact === fact);
-      const closed = list.facts[fact]?.values;
-      const values: (Value | null)[] = closed ? Object.keys(closed) : [...new Set(on.flatMap((c) => c.values)), OTHER];
-      if (!context.includes(fact)) values.push(null);
-      const groups = new Map(values.map((v) => [on.map((c) => (holds(c, { [fact]: v }) ? 1 : 0)).join(""), v]));
-      return { fact, values: [...groups.values()] };
-    });
+    const axes = [...new Set(conditions.map((c) => c.fact))].map((fact) => ({
+      fact, values: [...valuesOf(fact, conditions, list), ...(list?.facts[fact]?.whenMissing === "none" ? [null] : [])],
+    }));
     const size = axes.reduce((n, a) => n * a.values.length, 1);
-    if (size > LIMIT) { out.push(`${q}: its rules use too many combinations of facts to check for gaps (${size}).`); continue; }
+    if (size > LIMIT) { problems.push(`${q}: its rules use too many combinations of facts to check (${size}).`); continue; }
     let combos: Facts[] = [{}];
     for (const a of axes) combos = combos.flatMap((c) => a.values.map((v) => ({ ...c, [a.fact]: v })));
+    const who = (c: Facts) => Object.entries(c).map(([k, v]) => `${list?.facts[k]?.label ?? k}: ${v === null ? "none" : String(v)}`).join(", ") || "anyone";
     // Answers can only change on a day a version starts or the day after one ends.
-    const days = new Set([list.coversFrom, ...mine.flatMap((r) => r.versions.flatMap((v) => (v.until ? [v.from, shiftDay(v.until, 1)] : [v.from])))]);
-    for (const day of [...days].filter((d) => d >= list.coversFrom).sort()) {
-      const missing = combos.filter((c) => !pickRule(mine, c, day));
-      if (!missing.length) continue;
-      const who = Object.entries(missing[0]!).map(([k, v]) => `${list.facts[k]?.label ?? k}: ${v === null ? "not known" : String(v)}`).join(", ") || "anyone";
-      out.push(`${q}: no rule answers from ${day} for ${who}${missing.length > 1 ? ` (and ${missing.length - 1} more)` : ""}.`);
-      break;
+    const days = new Set([...(list ? [list.coversFrom] : []), ...mine.flatMap((r) => r.versions.flatMap((v) => (v.until ? [v.from, shiftDay(v.until, 1)] : [v.from])))]);
+    const found = new Map<string, string>();
+    let gap = false;
+    for (const day of [...days].sort()) {
+      const missing: Facts[] = [];
+      for (const c of combos) {
+        const got = workOut(question, mine, c, day);
+        if (got === null) { missing.push(c); continue; }
+        if (typeof got === "string") { found.set(got, `${got}, from ${day} for ${who(c)}.`); continue; }
+        for (const h of got.held) {
+          const line = nameOf(h.line), by = nameOf(h.by);
+          held.set(`${line}|${by}|${h.part}`, { line, by, words: `${line} says ${h.value} for "${h.part}", but ${by} holds it to ${h.to} for some people.` });
+        }
+        // A single whole answer was checked on its own; only a mix can go wrong here.
+        if (got.used.length < 2 && !got.used[0]!.version.changes) continue;
+        const parsed = question.value.safeParse(got.value);
+        const lines = got.used.map(nameOf).join(" and ");
+        if (!parsed.success) found.set(lines, `${q}: ${lines} together don't make a usable answer from ${day} for ${who(c)}. ${parsed.error.issues[0]?.message}`);
+      }
+      if (list && !gap && day >= list.coversFrom && missing.length) {
+        gap = true;
+        found.set("gap", `${q}: no rule answers from ${day} for ${who(missing[0]!)}${missing.length > 1 ? ` (and ${missing.length - 1} more)` : ""}.`);
+      }
     }
+    problems.push(...[...found.values()].slice(0, PER_QUESTION));
   }
-  return out;
+  return { problems, held: [...held.values()] };
 }

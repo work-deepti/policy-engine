@@ -1,9 +1,11 @@
 // The rule files from the command line:
 //   npm run rules -- check   [dir]   everything that would stop these rules loading
+//   npm run rules -- pages   [dir]   every policy as a page in words
 //   npm run rules -- release [dir]   record new versions as released; they can't be edited after that
 //   npm run rules -- report  [dir]   questions without rules, values without a source, versions ending soon
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { workOutAll } from "./analysis.ts";
 import { RuleSetError } from "./engine.ts";
 import { readFolder, trustedEngine } from "./load.ts";
 import { QUESTIONS } from "./questions.ts";
@@ -23,6 +25,12 @@ try {
   console.log(`${rules.length} rules pass. Rule set ${engine.rulesetHash}.`);
   if (command === "check") {
     list("Versions not released yet", waiting.map(({ rule, version }) => `${rule.id} v${version.version} from ${version.from}`));
+    list("Held to a limit", workOutAll(rules, folder.facts).held.map((h) => h.words));
+  } else if (command === "pages") {
+    for (const page of engine.pages(new Date().toISOString().slice(0, 10)).pages) {
+      console.log(`\n${page.title} (${page.question})`);
+      for (const l of page.lines) console.log(`  ${l.kind.padEnd(9)} ${l.who}: ${l.does}\n            ${l.ruleId} v${l.version}, ${l.from} to ${l.until ?? "open"}${l.overrides.length ? `, wins over ${l.overrides.join(", ")}` : ""}`);
+    }
   } else if (command === "release") {
     // Records new versions, and end dates or sources added to old ones.
     const today = new Date().toISOString().slice(0, 10);
@@ -34,7 +42,7 @@ try {
     list("In force without a source", rules.filter((r) => { const v = versionOn(r, today); return v && !v.source; }).map((r) => `${r.id} (${r.owner})`));
     list("Ending within 90 days", rules.flatMap((r) => r.versions.filter((v) => v.until && v.until >= today && v.until <= soon && !versionOn(r, shiftDay(v.until, 1))).map((v) => `${r.id} v${v.version} on ${v.until}`)));
   } else {
-    console.error(`Unknown command "${command}". Use check, release or report.`);
+    console.error(`Unknown command "${command}". Use check, pages, release or report.`);
     process.exitCode = 2;
   }
 } catch (e) {

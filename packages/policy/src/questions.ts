@@ -9,6 +9,7 @@ const amount = z.number().nonnegative();
 /** A check can't be worked out without every rule it reads. */
 const uncovered = (what: string[]) => ({ value: null, reason: `No rule covers ${what.join(" or ")} for this person on this day, so this can't be checked.` });
 
+const unique = <T>(key: (x: T) => string) => (list: T[]) => new Set(list.map(key)).size === list.length;
 const reason = z.object({ code: z.string().min(1).max(12), label: z.string().min(2).max(60), needsDetails: z.boolean() });
 
 /** A lookup: one rule answers it. `fields` names the parts of its answer a text may quote ("hours" → "hours' notice"). */
@@ -36,7 +37,7 @@ const day = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.sl
 export const QUESTIONS: Record<string, Question> = {
   // --- Leave ---
   "leave.entitlement": lookup("Days of a leave type a year", ["leaveType"], z.object({ annualDays: z.number().nonnegative() }), { annualDays: "days a year" }),
-  "leave.reasons": lookup("Reasons someone can pick for a leave type", ["leaveType"], z.array(reason).min(1).refine((list) => list.filter((r) => r.needsDetails).length <= 1, "At most one reason asks for details.")),
+  "leave.reasons": lookup("Reasons someone can pick for a leave type", ["leaveType"], z.array(reason).min(1).refine((list) => list.filter((r) => r.needsDetails).length <= 1, "At most one reason asks for details.").refine(unique((r: { code: string }) => r.code), "A reason is in the list twice.")),
   "leave.maxDays": lookup("Most days of a leave type at a time", ["leaveType"], z.object({ days: z.number().positive().nullable() }), { days: "most days at a time" }),
   "leave.notice": lookup("Notice a leave type needs", ["leaveType"], z.object({ fromDays: z.number().positive().nullable(), hours: z.number().positive().nullable() }), { fromDays: "days from which notice is needed", hours: "hours' notice" }),
   "leave.year": lookup("When the leave year starts, and whether past leave can be applied for", [], z.object({ startsOn: z.string().regex(/^\d{2}-\d{2}$/), backdateWithinYear: z.boolean() })),
@@ -76,7 +77,7 @@ export const QUESTIONS: Record<string, Question> = {
   },
 
   // --- Extra hours ---
-  "extraHours.limits": lookup("Caps on approved extra hours", [], z.object({ quarterCap: z.number().positive(), nearCapFrom: z.number().positive(), maxPerDay: z.number().positive() }),
+  "extraHours.limits": lookup("Caps on approved extra hours", [], z.object({ quarterCap: z.number().positive(), nearCapFrom: z.number().positive(), maxPerDay: z.number().positive().max(24) }).refine((v) => v.nearCapFrom <= v.quarterCap, "It warns after the cap."),
     { quarterCap: "hours a quarter, at most", nearCapFrom: "hours from which it warns", maxPerDay: "hours a day, at most" }),
   "extraHours.check": {
     kind: "check", title: "Whether extra hours fit the quarter's cap", uses: ["extraHours.limits"],
@@ -98,6 +99,11 @@ export const QUESTIONS: Record<string, Question> = {
       };
     },
   },
+
+  // --- Calendars and approvals (no tenant has rules for these yet) ---
+  "calendar.holidays": lookup("Holidays", [], z.array(z.object({ date: isoDay, name: z.string().min(2).max(60) })).refine(unique((h: { date: string }) => h.date), "A day is in the list twice.")),
+  // `amountInr` is 0 for a request that isn't about money.
+  "approvals.steps": lookup("Who approves a request, in order", ["request", "amountInr"], z.array(z.object({ role: z.string().regex(/^[a-z][a-z-]{1,39}$/), label: z.string().min(2).max(60) })).min(1).refine(unique((s: { role: string }) => s.role), "A step is in the list twice.")),
 
   // --- Eligibility (yes or no): Studio can aim a placement at these ---
   "eligibility.extraHours": lookup("Can claim extra hours", [], z.boolean(), {}, true),

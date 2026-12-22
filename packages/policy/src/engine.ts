@@ -1,15 +1,17 @@
-// The evaluator (docs/policy/PLAN.md, 1.3): small, pure and fast. For a
-// lookup it finds every rule for the question whose version in force on the
-// day covers this person and takes the one that wins (pickRule in rule.ts), so
-// the same question always gets the same answer. A check runs its lookups the
+// The evaluator (docs/policy/PLAN.md, 1.3): small, pure and fast. A lookup
+// reads its question's rules as one page (page.ts): the usual answer, the
+// exceptions that cover this person on the day, and the limits, so the same
+// question always gets the same answer. A check runs its lookups the
 // same way, and has no answer if any of them has none.
-import type { DecideRequest, DecideResponse, PolicyAnswer, PolicyCatalogue, RuleRef } from "@one/contract";
+import type { DecideRequest, DecideResponse, PolicyAnswer, PolicyCatalogue, PolicyPageList, RuleRef } from "@one/contract";
 import { z } from "zod";
-import { findGaps, findTies, findUnknownWords, type FactList } from "./analysis.ts";
-import { QUESTIONS, isQuestion, type Answered } from "./questions.ts";
-import { canon, digest, pickRule, type Facts, type Rule, type RuleVersion } from "./rule.ts";
+import { findTies, findUnknownWords, workOutAll, type FactList } from "./analysis.ts";
+import { describePages } from "./describe.ts";
+import { look, partsOf, type Looked } from "./page.ts";
+import { QUESTIONS, isQuestion, type Answered, type Lookup } from "./questions.ts";
+import { canon, digest, nameOf, type Facts, type Picked, type Rule, type RuleVersion } from "./rule.ts";
 
-const refOf = (rule: Rule, v: RuleVersion): RuleRef => ({ id: rule.id, version: v.version, title: rule.title, from: v.from, until: v.until });
+const refOf = ({ rule, version: v }: Picked): RuleRef => ({ id: rule.id, version: v.version, title: rule.title, from: v.from, until: v.until });
 
 /** A rule set that can't be trusted: every problem, so they're fixed in one go. */
 export class RuleSetError extends Error {
@@ -26,7 +28,21 @@ export const CheckCase = z.object({
 export type CheckCase = z.infer<typeof CheckCase>;
 export type EngineOptions = { facts?: FactList | null; checks?: readonly CheckCase[] };
 
-/** The problems in a rule set: unknown questions, answers of the wrong shape, versions that overlap, ties; with the tenant's words, also gaps and unknown words. */
+/** What is wrong with an exception's changes, taken one by one; whether they fit together is workOutAll's. */
+function badChanges(q: Lookup, { changes = {} }: RuleVersion): string[] {
+  const out: string[] = [], parts = partsOf(q);
+  const item = q.value instanceof z.ZodArray ? (q.value.element as z.ZodType) : null;
+  if (changes.add && !item) out.push('"add" is for answers that are a list');
+  if (item) for (const x of changes.add ?? []) if (!item.safeParse(x).success) out.push(`${JSON.stringify(x)} can't be added to this list`);
+  for (const [how, given] of [["set", changes.set], ["atMost", changes.atMost], ["atLeast", changes.atLeast]] as const) for (const [part, x] of Object.entries(given ?? {})) {
+    const schema = parts && Object.hasOwn(parts, part) ? parts[part]! : null;
+    if (!schema) out.push(`"${part}" isn't part of this answer${parts ? ` (${Object.keys(parts).join(", ")})` : "; give the whole answer instead"}`);
+    else if (!schema.safeParse(x).success) out.push(`${JSON.stringify(x)} can't be the ${how === "set" ? "value" : "limit"} of "${part}"`);
+  }
+  return out;
+}
+
+/** The problems in a rule set: unknown questions, answers of the wrong shape, versions that overlap, ties; with the tenant's words, also gaps and unknown words; and whether every answer they can make is usable. */
 export function checkRules(rules: readonly Rule[], facts: FactList | null = null): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
@@ -38,7 +54,8 @@ export function checkRules(rules: readonly Rule[], facts: FactList | null = null
     if (q.kind !== "lookup") { out.push(`${r.id}: "${r.question}" is worked out from other rules; a rule can't answer it.`); continue; }
     const versions = [...r.versions].sort((a, b) => a.from.localeCompare(b.from));
     versions.forEach((v, i) => {
-      const parsed = q.value.safeParse(v.gives);
+      if (v.changes) out.push(...badChanges(q, v).map((p) => `${r.id} v${v.version}: ${p}.`));
+      const parsed = v.changes ? { success: true as const } : q.value.safeParse(v.gives);
       if (!parsed.success) out.push(`${r.id} v${v.version}: "gives" isn't a ${q.title.toLowerCase()} answer (${parsed.error.issues[0]?.message}).`);
       if (v.until !== null && v.until < v.from) out.push(`${r.id} v${v.version}: it ends before it starts.`);
       const next = versions[i + 1];
@@ -48,9 +65,13 @@ export function checkRules(rules: readonly Rule[], facts: FactList | null = null
   }
   if (out.length) return out; // ties and gaps only mean something once each rule is sound
   out.push(...findTies(rules));
-  if (facts) out.push(...findUnknownWords(rules, facts), ...findGaps(rules, facts));
+  if (facts) out.push(...findUnknownWords(rules, facts));
+  if (!out.length) out.push(...workOutAll(rules, facts).problems);
   return out;
 }
+
+/** Raise it when the same rules would answer differently: it is part of the rule set hash. 2: pages, and "can't say" for facts that aren't known. */
+const EVALUATOR = 2;
 
 export type Engine = ReturnType<typeof createEngine>;
 
@@ -60,31 +81,40 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
   const byQuestion = new Map<string, Rule[]>();
   for (const r of rules) byQuestion.set(r.question, [...(byQuestion.get(r.question) ?? []), r]);
   const revisions = Object.fromEntries(Object.entries(QUESTIONS).flatMap(([id, q]) => (q.kind === "check" ? [[id, q.revision]] : [])));
-  const rulesetHash = digest({ rules: [...rules].sort((a, b) => (a.id < b.id ? -1 : 1)), revisions });
-  const pick = (q: string, facts: Facts, asOf: string) => pickRule(byQuestion.get(q) ?? [], facts, asOf);
+  const rulesetHash = digest({ evaluator: EVALUATOR, rules: [...rules].sort((a, b) => (a.id < b.id ? -1 : 1)), revisions });
+  const list = opts.facts ?? null;
+  type Omitted = "unknown" | "other";
+  const find = (q: string, facts: Facts, asOf: string, omitted: Omitted): Looked => look(QUESTIONS[q] as Lookup, byQuestion.get(q) ?? [], facts, asOf, list, omitted);
+  const cantSay = (needs: string[]) => {
+    const names = needs.map((n) => { const l = list?.facts[n]?.label ?? n; return l.charAt(0).toLowerCase() + l.slice(1); });
+    return `Can't say: ${names.join(" and ")} ${names.length > 1 ? "aren't" : "isn't"} known for this person.`;
+  };
 
-  function answer(q: string, subject: Facts, context: Facts, asOf: string): PolicyAnswer {
-    if (!isQuestion(q)) return { q, value: null, rule: null, reason: null, uses: [], error: "unknown-question", source: null };
+  function answer(q: string, subject: Facts, context: Facts, asOf: string, omitted: Omitted = "unknown"): PolicyAnswer {
+    if (!isQuestion(q)) return { q, value: null, rule: null, reason: null, uses: [], error: "unknown-question", source: null, needs: [] };
     const question = QUESTIONS[q]!;
     const facts = { ...subject, ...context };
     const missing = question.context.filter((k) => context[k] === undefined || context[k] === null);
-    const bad = (reason: string): PolicyAnswer => ({ q, value: null, rule: null, reason, uses: [], error: "bad-context", source: null });
+    const bad = (reason: string): PolicyAnswer => ({ q, value: null, rule: null, reason, uses: [], error: "bad-context", source: null, needs: [] });
     if (missing.length) return bad(`Missing: ${missing.join(", ")}.`);
     if (question.kind === "lookup") {
-      const found = pick(q, facts, asOf);
-      if (!found) return { q, value: null, rule: null, reason: "No rule covers this for this person on this day.", uses: [], error: null, source: null };
-      return { q, value: found.version.gives, rule: refOf(found.rule, found.version), reason: found.version.reason, uses: [], error: null, source: found.version.source ?? null };
+      const found = find(q, facts, asOf, omitted);
+      if (found && "needs" in found) return { q, value: null, rule: null, reason: cantSay(found.needs), uses: [], error: null, source: null, needs: found.needs };
+      if (!found) return { q, value: null, rule: null, reason: "No rule covers this for this person on this day.", uses: [], error: null, source: null, needs: [] };
+      return { q, value: found.value, rule: refOf(found.lead), reason: found.reason, uses: found.used.length > 1 ? found.used.map(refOf) : [], error: null, source: found.lead.version.source ?? null, needs: [] };
     }
     const input = question.input.safeParse(context);
     if (!input.success) return bad(`Not usable: ${[...new Set(input.error.issues.map((i) => String(i.path[0])))].join(", ")}.`);
-    const uses = new Map<string, RuleRef>();
+    const uses = new Map<string, RuleRef>(), needs = new Set<string>();
     const ask = (sub: string, more: Facts = {}): Answered => {
-      const found = pick(sub, { ...facts, ...more }, asOf);
-      if (found) uses.set(found.rule.id, refOf(found.rule, found.version));
-      return { value: found?.version.gives ?? null, ruleId: found?.rule.id ?? null };
+      const found = find(sub, { ...facts, ...more }, asOf, omitted);
+      if (found && "needs" in found) { for (const n of found.needs) needs.add(n); return { value: null, ruleId: null }; }
+      for (const l of found?.used ?? []) uses.set(nameOf(l), refOf(l));
+      return { value: found?.value ?? null, ruleId: found?.lead.rule.id ?? null };
     };
     const { value, reason } = question.run(context, ask);
-    return { q, value, rule: null, reason, uses: [...uses.values()], error: null, source: null };
+    if (needs.size) return { q, value: null, rule: null, reason: cantSay([...needs]), uses: [...uses.values()], error: null, source: null, needs: [...needs] };
+    return { q, value, rule: null, reason, uses: [...uses.values()], error: null, source: null, needs: [] };
   }
 
   return {
@@ -93,17 +123,19 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
       const subject: Facts = { ...req.subject.attributes };
       return { asOf: req.asOf, rulesetHash, decisionId: null, answers: req.questions.map((x) => answer(x.q, subject, x.context ?? {}, req.asOf)) };
     },
-    /** Every rule's own tests, and the tenant's cases for checks; each failure in words. */
+    /** Every question's rules as a page in words, as of a day. */
+    pages: (asOf: string): PolicyPageList => ({ asOf, rulesetHash, pages: describePages(rules, list, asOf) }),
+    /** Every rule's own tests, and the tenant's cases for checks; each failure in words. A fact a test leaves out is one no exception names; null is one that isn't known. */
     runTests(): string[] {
       const failures: string[] = [];
       for (const r of rules) for (const t of r.tests) {
-        const got = answer(r.question, {}, Object.fromEntries(Object.entries(t.facts)), t.asOf);
+        const got = answer(r.question, {}, Object.fromEntries(Object.entries(t.facts)), t.asOf, "other");
         const by = t.by ?? r.id;
-        if ((got.rule?.id ?? null) !== (by === "none" ? null : by)) failures.push(`${r.id} "${t.name}": decided by ${got.rule?.id ?? "no rule"}, expected ${by}.`);
+        if (by === "none" ? got.rule : got.rule?.id !== by && !got.uses.some((u) => u.id === by)) failures.push(`${r.id} "${t.name}": decided by ${got.rule?.id ?? "no rule"}, expected ${by}.`);
         else if (canon(got.value) !== canon(t.expect)) failures.push(`${r.id} "${t.name}": gave ${JSON.stringify(got.value)}, expected ${JSON.stringify(t.expect)}.`);
       }
       for (const c of opts.checks ?? []) {
-        const got = answer(c.q, c.attributes, c.context, c.asOf);
+        const got = answer(c.q, c.attributes, c.context, c.asOf, "other");
         if (got.error) failures.push(`${c.q} "${c.name}": ${got.error}. ${got.reason ?? ""}`.trim());
         else if (canon(got.value) !== canon(c.expect)) failures.push(`${c.q} "${c.name}": gave ${JSON.stringify(got.value)}, expected ${JSON.stringify(c.expect)}.`);
       }
@@ -118,7 +150,7 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
         })),
         rules: [...rules].sort((a, b) => a.id.localeCompare(b.id)).map((r) => ({
           id: r.id, question: r.question, title: r.title, owner: r.owner, priority: r.priority, tests: r.tests.length,
-          versions: r.versions.map((v) => ({ version: v.version, from: v.from, until: v.until, when: v.when, gives: v.gives, reason: v.reason, approvedBy: v.approvedBy, note: v.note ?? null, source: v.source ?? null, overrides: v.overrides ?? [] })),
+          versions: r.versions.map((v) => ({ version: v.version, from: v.from, until: v.until, when: v.when.map((c) => ({ fact: c.fact, op: c.op, values: c.op === "range" ? [] : c.values, min: c.op === "range" ? c.min ?? null : null, below: c.op === "range" ? c.below ?? null : null })), gives: v.gives ?? null, changes: v.changes ?? null, reason: v.reason, approvedBy: v.approvedBy, note: v.note ?? null, source: v.source ?? null, overrides: v.overrides ?? [] })),
           cases: r.tests.map((t) => ({ name: t.name, asOf: t.asOf, facts: t.facts, expect: t.expect, by: t.by ?? null })),
         })),
       };

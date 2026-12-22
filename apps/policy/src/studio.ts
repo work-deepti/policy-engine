@@ -4,15 +4,16 @@
 // `from` date; releasing only makes the engine know about it. Going back is a
 // new release of older rules.
 import { randomUUID } from "node:crypto";
-import type { PolicyActor, PolicyChange, PolicyChangeAction, PolicyChangeCheck, PolicyChangeSave, PolicyDryRun, PolicyDryRunRequest, PolicyRollbackRequest } from "@one/contract";
-import { canon, changedReleased, dryRun, recordReleased, reusedVersions, Rule, RuleSetError, trustedEngine, unreleased, type Engine, type RuleFolder, type Released } from "@one/policy";
+import type { DecideRequest, PolicyActor, PolicyChange, PolicyChangeAction, PolicyChangeCheck, PolicyChangeSave, PolicyDryRun, PolicyDryRunRequest, PolicyRollbackRequest, PolicyTry } from "@one/contract";
+import { canon, changedReleased, dryRun, recordReleased, reusedVersions, Rule, RuleSetError, trustedEngine, unreleased, workOutAll, type Engine, type RuleFolder, type Released } from "@one/policy";
 import type { Store, StoredChange } from "./store.ts";
 
 export class Refused extends Error {
   constructor(readonly status: 403 | 404 | 409, readonly code: string, message: string, readonly problems: string[] = []) { super(message); }
 }
 export type Studio = ReturnType<typeof createStudio>;
-const istDay = (at: Date) => new Date(at.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+/** The day it is in India. */
+export const istDay = (at: Date) => new Date(at.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 
 /** `folder` brings the first rules, and the words and check cases that stay in files. */
 export function createStudio(store: Store, folder: RuleFolder, now: () => Date = () => new Date()) {
@@ -51,6 +52,11 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
     }
     if (!problems.length) try { engineOf(rules); } catch (e) { if (!(e instanceof RuleSetError)) throw e; problems.push(...e.problems); }
 
+    // A limit that cuts a line short is allowed, but whoever writes or approves either should know.
+    if (!problems.length) {
+      const fresh = new Set(unreleased(mine, recordReleased(live.rules)).map(({ rule, version }) => `${rule.id} v${version.version}`));
+      warnings.push(...workOutAll(rules, folder.facts).held.filter((h) => fresh.has(h.line) || fresh.has(h.by)).map((h) => h.words));
+    }
     const today = istDay(now());
     for (const { rule, version: v } of unreleased(mine, recordReleased(live.rules))) {
       if (v.from < today) warnings.push(`${rule.id} v${v.version} starts on ${v.from}, before today, so answers for past days change.`);
@@ -122,6 +128,10 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
 
     dryRun(id: string, req: PolicyDryRunRequest): PolicyDryRun {
       return dryRun(live.rules, clean(find(id)).rules, folder.facts, req);
+    },
+
+    tryOut(id: string, req: DecideRequest): PolicyTry {
+      return { before: live.engine.decide(req), after: engineOf(clean(find(id)).rules).decide(req) };
     },
 
     act(id: string, { actor, action, note: text }: PolicyChangeAction): PolicyChange {

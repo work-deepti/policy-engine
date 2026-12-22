@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { changedReleased, checkRules, createEngine, dryRun, readFolder, recordReleased, trustedEngine, unreleased, type Condition, type FactList, type Rule, type RuleVersion } from "../src/index.ts";
+import { changedReleased, checkRules, createEngine, dryRun, FactList, readFolder, recordReleased, trustedEngine, unreleased, type Condition, type Rule, type RuleVersion } from "../src/index.ts";
 
 const MSIL = readFolder(fileURLToPath(new URL("../../../config/policy/msil", import.meta.url)));
 const inn = (fact: string, ...values: string[]): Condition => ({ fact, op: "in", values });
@@ -67,7 +67,7 @@ describe("ties", () => {
 });
 
 describe("gaps and words", () => {
-  const facts: FactList = { coversFrom: "2026-01-01", facts: { leaveType: { label: "Leave type", values: { PL: "Privilege", CL: "Casual" } }, locationKind: { label: "Site kind", values: null } } };
+  const facts = FactList.parse({ coversFrom: "2026-01-01", facts: { leaveType: { label: "Leave type", values: { PL: "Privilege", CL: "Casual" } }, locationKind: { label: "Site kind" } } });
   test("someone, or some day, without an answer is a problem", () => {
     assert.match(checkRules([rule("A-1", [v([PL])])], facts)[0]!, /no rule answers from 2026-01-01 for Leave type: CL/);
     assert.match(checkRules([rule("A-1", [v([], 1, { until: "2026-06-30" }), v([], 2, { version: 2, from: "2026-07-02" })])], facts)[0]!, /from 2026-07-01 for anyone/);
@@ -78,6 +78,10 @@ describe("gaps and words", () => {
     assert.match(checkRules([rule("A-1", [v([])]), rule("B-1", [v([inn("locatonKind", "plant")])])], facts)[0]!, /isn't a fact callers send/);
     assert.match(checkRules([rule("A-1", [v([])]), rule("B-1", [v([inn("leaveType", "PLL")])])], facts)[0]!, /"PLL" isn't a leave type/);
   });
+});
+
+test("a rule with no tests doesn't load", () => {
+  assert.throws(() => trustedEngine({ rules: [rule("A-1", [v([])])], facts: null, checks: [], released: null }), /A-1: it needs at least one test/);
 });
 
 describe("released versions", () => {

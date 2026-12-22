@@ -57,7 +57,10 @@ describe("MSIL rules", () => {
   test("eligibility is yes or no, by site and persona", () => {
     assert.equal(ask("eligibility.extraHours", {}, { locationKind: "office", persona: "office" }).value, false);
     assert.equal(ask("eligibility.extraHours", {}, { locationKind: "plant", persona: "employee" }).value, true);
-    assert.equal(ask("eligibility.extraHours", {}, { locationKind: null, persona: "employee" }).value, false, "unknown site is never in");
+    assert.equal(ask("eligibility.extraHours", {}, { locationKind: null, persona: "office" }).value, false, "the site doesn't matter for office work");
+    const a = ask("eligibility.extraHours", {}, { locationKind: null, persona: "employee" });
+    assert.deepEqual([a.value, a.rule, a.needs], [null, null, ["locationKind"]], "an unknown site isn't a no");
+    assert.match(a.reason!, /^Can't say: site kind isn't known/);
     assert.equal(ask("eligibility.extraHours", {}, { locationKind: "plant", persona: "shopfloor" }).value, true);
   });
 
@@ -77,7 +80,7 @@ describe("the evaluator", () => {
     r("C-KKD", [v("2027-01-01", "2027-03-31", { days: 20 }, [{ fact: "leaveType", op: "in", values: ["PL"] }, { fact: "locationId", op: "in", values: ["KKD-PLANT"] }])]),
     r("C-OVERRIDE", [v("2027-06-01", "2027-06-30", { days: 1 })], 5),
   ]);
-  const days = (asOf: string, leaveType: string, locationId: string | null = null) => {
+  const days = (asOf: string, leaveType: string, locationId = "NOIDA") => {
     const a = e.decide({ subject: { attributes: { locationId } }, asOf, questions: [{ q: "leave.carryForward", context: { leaveType } }] }).answers[0]!;
     return `${a.rule?.id} v${a.rule?.version}: ${(a.value as { days: number }).days}`;
   };

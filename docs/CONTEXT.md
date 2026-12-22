@@ -116,9 +116,9 @@ must match message for message.
 **The contract** (`packages/contract/src/policy.ts`): `DecideRequest`
 (`subject.attributes`, `asOf`, 1–50 `questions` of `{ q, context }`),
 `DecideResponse` (`asOf`, `answers`, `rulesetHash`), `PolicyAnswer` (`q`,
-`value`, `rule`, `reason`, `uses`, `error`), `RuleRef`, `PolicyCatalogue`
+`value`, `rule`, `reason`, `uses`, `error`, `needs`), `RuleRef`, `PolicyCatalogue`
 (questions, rule summaries, `rulesetHash`), `PolicyRuleSummary` (versions with
-`when`, `gives`, `note`; `priority`; `cases`; new fields have defaults so older
+`when`, `gives` or `changes`, `note`; `priority`; `cases`; new fields have defaults so older
 callers still parse), `PolicyWhy`, `policyRoutes`, `POLICY_KEY_HEADER`.
 **Change the contract first, then the engine, then One App.**
 

@@ -2,7 +2,7 @@
 // Runs every format through the same cases, the same seven changes and the same
 // careless mistakes, and counts. Nothing here is scored by opinion.
 import { writeFileSync } from "node:fs";
-import { at, CASES, CHANGES, type Facts, type Value } from "./cases.ts";
+import { at, CASES, CHANGES, type Facts, type Value } from "../../packages/policy/test/fixtures/page-cases.ts";
 import { Clash, FORMATS, key, type Format, type FormatId, type Line, type Range } from "./formats.ts";
 
 const same = (a: unknown, b: unknown) => { const c = (v: unknown) => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x)); return c(a) === c(b); };

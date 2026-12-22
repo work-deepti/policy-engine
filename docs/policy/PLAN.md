@@ -14,14 +14,14 @@ It is a **separate, shared service**. One App, Orbit X, the HR apps and Studio a
 |---|---|---|
 | Rules | `config/policy/<tenant>/*.json` | Versioned rules, one array per file, each with its own tests. |
 | Core | `packages/policy` (`@one/policy`) | Rule schema, question catalogue, evaluator, loader. No I/O beyond reading the rule files. |
-| Service | `apps/policy` (`@one/policy-engine`, :4100) | `POST /v1/decide`, `GET /v1/rules`, `GET /healthz`. Optional shared key in `x-policy-key` (`POLICY_KEY`). |
+| Service | `apps/policy` (`@one/policy-engine`, :4100) | `POST /v1/decide`, `GET /v1/rules`, `GET /v1/pages` (the same rules in words), `GET /healthz`. Optional shared key in `x-policy-key` (`POLICY_KEY`). |
 | Contract | `packages/contract/src/policy.ts` | `DecideRequest`, `DecideResponse`, `PolicyAnswer`, `RuleRef`, `PolicyCatalogue`, `PolicyWhy`. |
 | Client | `apps/bff/src/adapters/policy/` | `PolicyPort`. `http.ts` when `POLICY_URL` is set (2 s timeout, 503 on failure); otherwise `embedded.ts`, the same core in-process. |
 
 Render runs the BFF alone, so it uses the embedded engine on the same rule files. Locally, `npm run dev` starts the service and points the BFF at it. The e2e suite does the same.
 
 ### 1.2 Questions
-A **lookup** is answered by one rule. A **check** applies several lookups to facts the caller sends, so what a rule means is worked out once, in the engine, for every app that asks.
+A **lookup** is answered by its question's rules, read as one page (1.3). A **check** applies several lookups to facts the caller sends, so what a rule means is worked out once, in the engine, for every app that asks.
 
 | Question | Kind | Context | Answer |
 |---|---|---|---|
@@ -34,6 +34,8 @@ A **lookup** is answered by one rule. A **check** applies several lookups to fac
 | `leave.check` | check | `leaveType, leaveLabel, from, days, hoursUntilStart, today` | `{ ok, blockers: [{ message, ruleId }] }` |
 | `extraHours.limits` | lookup | | `{ quarterCap, nearCapFrom, maxPerDay }` |
 | `extraHours.check` | check | `usedHours, hours` | `{ within, nearCap, capHours, leftHours, leftAfter, overDay }` |
+| `calendar.holidays` | lookup | | list of `{ date, name }`; no rules yet |
+| `approvals.steps` | lookup | `request, amountInr` | list of `{ role, label }`, in order; no rules yet |
 | `eligibility.extraHours` | lookup, yes/no | | `true` or `false` |
 
 Yes/no questions are the ones Studio can aim a placement at.
@@ -41,12 +43,22 @@ Yes/no questions are the ones Studio can aim a placement at.
 ### 1.3 How an answer is chosen
 1. **Subject facts.** The caller sends the person's attributes. They use the same names as Studio audiences: `persona`, `locationId`, `locationKind`, `department`, `grade`, `shiftCode`, `language`, `tenure`. The caller also sends `asOf`, a date.
 2. **Context.** Context facts (`leaveType`) are added to the subject facts.
-3. **Covering rules.** A rule covers the question when its version in force on `asOf` has `when` conditions that all hold. A null fact is never "in" a list.
-4. **Picking one.** A rule that `overrides` another beats it; then the highest `priority` wins, then the most conditions (the narrower rule). Rules that this wouldn't settle don't load.
-5. **The answer.** It carries the rule, its version, the version's dates and the version's reason in words; a check lists every rule it used. If no rule covers the question, the value is `null` and the reason says so. An unknown question gives `unknown-question`; missing context gives `bad-context`. Neither stops the other answers in the batch.
+3. **Covering rules.** A rule covers the question when its version in force on `asOf` has `when` conditions that all hold. Conditions are lists (`in`, `notIn`) or, for numbers, a `range` from `min` up to, not including, `below`.
+4. **Reading the page.** The usual answer `gives` a whole answer. An exception can give one too, or have `changes`, only what it changes:
+
+| `changes` | Means | Example |
+|---|---|---|
+| `set` | These values, the rest as they were | `{ "quarterCap": 60, "nearCapFrom": 52 }` |
+| `add` | More items for a list | one more holiday |
+| `atMost` | Never more, whatever sets it (a law) | `{ "quarterCap": 48 }` |
+| `atLeast` | Never less (a settlement) | `{ "annualDays": 14 }` |
+
+5. **Who wins.** For each value, among the rules that set it: one that `overrides` another beats it; then the highest `priority`; then the narrower rule ("10 years or more" before "5 years or more"). Rules that this wouldn't settle don't load. Then additions, then limits.
+6. **Unknown facts.** If a fact isn't known and could change the answer, the value is `null`, `needs` names the fact and the reason says "Can't say: …". If it couldn't, the answer stands.
+7. **The answer.** It carries the rule that had the last word, its version, dates and the reasons in words; `uses` lists every rule in it when there is more than one. If no rule covers the question, the value is `null` and the reason says so. An unknown question gives `unknown-question`; missing context gives `bad-context`. Neither stops the other answers in the batch.
 
 ### 1.4 Safety
-- **Refuses bad rules.** The engine won't load if any rule is malformed, any version's answer has the wrong shape, two versions of one rule are in force on the same day, two rules tie, a question leaves someone without an answer, a released version was edited, or any test fails. The service won't start, and the BFF won't start in embedded mode.
+- **Refuses bad rules.** The engine won't load if any rule is malformed, any version's answer has the wrong shape, two versions of one rule are in force on the same day, two rules tie, a question leaves someone without an answer, exceptions and limits together make an answer that doesn't fit (every combination is worked out), a released version was edited, or any test fails. The service won't start, and the BFF won't start in embedded mode.
 - **Fails closed.** Nothing is ever checked against a guess:
   - Without an answer, a leave preview or application stops with 503 `unavailable`, and leave balances can't be read.
   - Extra hours still list in the Inbox, but can't be approved.
@@ -97,6 +109,7 @@ Everything follows one loop: **a rule is drafted, checked, dry-run, approved by 
 |---|---|
 | 1. Rules out of code | Done 14 Dec |
 | 2A. Trust: checks fail closed, no ties, no gaps, released versions frozen, sources | Done 22 Dec, here |
+| 3. Policy pages: exceptions, limits, ranges, "can't say" (P3, P4) | Done 22 Dec, here |
 | 2B. Evidence: decision log, shadow runs | Engine side done 22 Dec; One App wiring to do |
 | 3A. Changing rules: draft, check, dry run, approval, release, rollback | Engine side done 22 Dec; Studio pages to do |
 | 2C. More domains, real rules | Waits for HR's inputs and One App's current values |
@@ -111,13 +124,14 @@ Everything follows one loop: **a rule is drafted, checked, dry-run, approved by 
 - **The rule set hash covers how checks work** (`revision`), not only the rule files.
 
 ### 2B. Evidence
-- **Decision log** (`POLICY_STORE`): decision ID, app, question, day, rule, version, hash and yes/no/value/none/error. No attributes, context, amounts or staff IDs. Kept 365 days.
+- **Decision log** (`POLICY_STORE`): decision ID, app, question, day, rule, version, hash and yes/no/value/none/cant-say/error (with the names of missing facts). No attributes, context, amounts or staff IDs. Kept 365 days.
 - **Shadow runs** compare the HR system's outcome with the engine's and count matches by rule. A domain is ready at a site when its mismatches are all explained.
 
 ### 3A. Changing rules
 - **States:** draft, in review, approved, released; or withdrawn. Only a draft can be edited.
 - **Two people.** Nobody who edited a change can approve it, and the approver must act for the owner of every rule in it.
 - **Checked four times** the same way: on demand, when sent, when approved, when released. A change whose rule was released again meanwhile, or whose start date passed, goes back.
+- **Try someone** (`/v1/changes/:id/try`): one person's answer now and with the change. Not logged. **Warnings** name any line a limit cuts short.
 - **Dry run:** counts of people whose answer changes, by day; 1 to 4 people are hidden; nothing is stored.
 - **Releases never change.** Rolling back makes a new one. A rolled-back version keeps its number.
 - **Store and files.** With `POLICY_STORE`, files bring in the first release and the store holds the rules after that. `npm run export-rules` writes them back. New questions, facts and check cases stay in code and files. One service instance per store.
@@ -139,7 +153,7 @@ Studio's scopes and "can this person approve this?" move to the engine, deny by 
 ## 4. Running it
 ```bash
 npm test -w @one/policy                 # every rule's tests, the leave golden, the evaluator
-npm run rules -- check                  # what would stop these rules loading; also release, report
+npm run rules -- check                  # what would stop these rules loading; also pages, release, report
 npm run start -w @one/policy-engine     # :4100; POLICY_RULES_DIR, POLICY_KEY, POLICY_PORT
 POLICY_STORE=var/policy.db POLICY_ADMIN_KEY=… npm start   # with the log and rule changes (mkdir var first)
 POLICY_URL=http://127.0.0.1:4100 npm run dev -w @one/bff

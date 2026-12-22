@@ -7,13 +7,13 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import Fastify from "fastify";
 import {
-  DecideRequest, PolicyChangeAction, PolicyChangeSave, PolicyDryRunRequest, PolicyRollbackRequest, PolicyShadowRequest,
+  DecideRequest, IsoDate, PolicyChangeAction, PolicyChangeSave, PolicyDryRunRequest, PolicyRollbackRequest, PolicyShadowRequest,
   POLICY_KEY_HEADER, policyRoutes, type DecideResponse, type PolicyAnswer, type PolicyDecisionRecord,
 } from "@one/contract";
 import { canon, type Engine } from "@one/policy";
 import type { z } from "zod";
 import type { Store } from "./store.ts";
-import { Refused, type Studio } from "./studio.ts";
+import { istDay, Refused, type Studio } from "./studio.ts";
 
 export interface PolicyAppOptions {
   /** When set, every call except the health check must carry this key. */
@@ -40,6 +40,7 @@ function read<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
 /** An answer without its value: enough to audit, nothing about the person. */
 function outcomeOf(a: PolicyAnswer): PolicyDecisionRecord["outcome"] {
   if (a.error) return "error";
+  if (a.needs.length) return "cant-say";
   if (a.value === null || a.value === undefined) return "none";
   const v = typeof a.value === "object" ? (a.value as { ok?: unknown; within?: unknown }).ok ?? (a.value as { within?: unknown }).within : a.value;
   return v === true ? "yes" : v === false ? "no" : "value";
@@ -76,6 +77,8 @@ export function buildPolicyApp(fixed: Engine, opts: PolicyAppOptions = {}) {
 
   app.get(policyRoutes.rules, async () => engine().catalogue());
 
+  app.get<{ Querystring: { asOf?: string } }>(policyRoutes.pages, async (req) => engine().pages(read(IsoDate, req.query.asOf ?? istDay(new Date()))));
+
   app.post(policyRoutes.decide, async (req): Promise<DecideResponse> => {
     const body = read(DecideRequest, req.body);
     const res = engine().decide(body);
@@ -84,7 +87,7 @@ export function buildPolicyApp(fixed: Engine, opts: PolicyAppOptions = {}) {
     try {
       store.log(res.answers.map((a) => ({
         decisionId, at, caller: body.caller ?? null, q: a.q, asOf: res.asOf, ruleId: a.rule?.id ?? null, version: a.rule?.version ?? null,
-        uses: a.uses.map((u) => `${u.id} v${u.version}`), rulesetHash: res.rulesetHash, outcome: outcomeOf(a),
+        uses: a.uses.map((u) => `${u.id} v${u.version}`), rulesetHash: res.rulesetHash, outcome: outcomeOf(a), needs: a.needs,
       })));
     } catch (e) {
       // The answer is right whether or not it was logged; no ID says it wasn't.
@@ -122,6 +125,7 @@ export function buildPolicyApp(fixed: Engine, opts: PolicyAppOptions = {}) {
     admin.put<Id>(`${policyRoutes.changes}/:id`, async (req) => studio.save(req.params.id, read(PolicyChangeSave, req.body)));
     admin.get<Id>(`${policyRoutes.changes}/:id/check`, async (req) => studio.check(req.params.id));
     admin.post<Id>(`${policyRoutes.changes}/:id/dry-run`, { bodyLimit: 8 * 1024 * 1024 }, async (req) => studio.dryRun(req.params.id, read(PolicyDryRunRequest, req.body)));
+    admin.post<Id>(`${policyRoutes.changes}/:id/try`, async (req) => studio.tryOut(req.params.id, read(DecideRequest, req.body)));
     admin.post<Id>(`${policyRoutes.changes}/:id/act`, async (req) => studio.act(req.params.id, read(PolicyChangeAction, req.body)));
 
     admin.get(policyRoutes.releases, async () => ({ releases: studio.releases() }));

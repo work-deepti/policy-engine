@@ -1,20 +1,21 @@
 // A rule is a small, dated, owned document (docs/policy/PLAN.md). It answers
-// one question from the catalogue for the people its conditions cover, and
+// one question from the catalogue for the people its conditions cover, either
+// with a whole answer (`gives`) or by changing part of one (`changes`), and
 // keeps every version it has had, each with the dates it was in force, a
 // reason in plain words and who approved it. Its tests travel with it.
 import { createHash } from "node:crypto";
-import { PolicySource } from "@one/contract";
+import { PolicyChanges, PolicySource } from "@one/contract";
 import { z } from "zod";
 
 const date = z.iso.date();
 const factValue = z.union([z.string(), z.number(), z.boolean()]);
 
-/** A fact (a subject attribute such as "locationKind", or a context key such as "leaveType") is one of, or none of, these values. */
-export const Condition = z.object({
-  fact: z.string().min(1),
-  op: z.enum(["in", "notIn"]),
-  values: z.array(factValue).min(1),
-});
+/** A fact (a subject attribute such as "locationKind", or a context key such as "leaveType") is one of, or none of, these values; or a number from `min` up to, not including, `below`. */
+export const Condition = z.discriminatedUnion("op", [
+  z.strictObject({ fact: z.string().min(1), op: z.enum(["in", "notIn"]), values: z.array(factValue).min(1) }),
+  z.strictObject({ fact: z.string().min(1), op: z.literal("range"), min: z.number().nonnegative().optional(), below: z.number().positive().optional() })
+    .refine((c) => (c.min !== undefined || c.below !== undefined) && (c.min ?? 0) < (c.below ?? Infinity), "A range needs a min, a below, or both, with min first."),
+]);
 export type Condition = z.infer<typeof Condition>;
 
 export const RuleVersion = z.object({
@@ -25,7 +26,9 @@ export const RuleVersion = z.object({
   /** Every condition must hold; none means everyone the question is asked about. */
   when: z.array(Condition).default([]),
   /** The answer; its shape is the question's (checked when rules load). */
-  gives: z.unknown(),
+  gives: z.unknown().optional(),
+  /** Instead of a whole answer: only what this exception changes. */
+  changes: PolicyChanges.strict().optional(),
   reason: z.string().min(10).max(300),
   approvedBy: z.string().min(2),
   /** What changed from the version before. */
@@ -34,7 +37,7 @@ export const RuleVersion = z.object({
   source: PolicySource.optional(),
   /** Rules this version beats wherever both cover someone, when neither is simply narrower. */
   overrides: z.array(z.string()).optional(),
-});
+}).refine((v) => (v.gives === undefined || v.gives === null) === (v.changes !== undefined && Object.keys(v.changes).length > 0), 'A version has either "gives", a whole answer, or "changes", what an exception changes.');
 export type RuleVersion = z.infer<typeof RuleVersion>;
 
 /** A case the rule must get right: these facts on this day give this answer, decided by this rule (or `by`). */
@@ -52,7 +55,7 @@ export const Rule = z.object({
   question: z.string().min(3),
   title: z.string().min(3).max(80),
   owner: z.string().min(2),
-  /** When two rules cover the same person: one that overrides the other wins, then the higher priority, then the one with more conditions. */
+  /** When two rules cover the same person: one that overrides the other wins, then the higher priority, then the narrower one. */
   priority: z.number().int().default(0),
   versions: z.array(RuleVersion).min(1),
   tests: z.array(RuleTest).default([]),
@@ -64,30 +67,77 @@ export const versionOn = (rule: Rule, asOf: string): RuleVersion | null =>
   rule.versions.find((v) => v.from <= asOf && (v.until === null || asOf <= v.until)) ?? null;
 
 export type Facts = Record<string, unknown>;
-/** A null or missing fact is never "in" a list, so it is always "not in" one. */
+/** A null or missing fact is never "in" a list or a range, so it is always "not in" a list. */
 export const holds = (c: Condition, facts: Facts): boolean => {
   const v = facts[c.fact];
+  if (c.op === "range") return typeof v === "number" && v >= (c.min ?? 0) && v < (c.below ?? Infinity);
   const has = v !== null && v !== undefined && c.values.some((x) => x === v);
   return c.op === "in" ? has : !has;
 };
 
+type Value = z.infer<typeof factValue>;
+
+// The values a version allows for one fact: only these, anything but these, or
+// a range. A fact is compared with lists or with ranges, never both (findUnknownWords).
+const without = (a: Set<Value>, b: Set<Value>) => new Set([...a].filter((x) => !b.has(x)));
+const shared = (a: Set<Value>, b: Set<Value>) => new Set([...a].filter((x) => b.has(x)));
+const inside = (a: Set<Value>, b: Set<Value>) => [...a].every((x) => b.has(x));
+type Allowed = { only: Set<Value> } | { not: Set<Value> } | { min: number; below: number };
+function allowed(when: readonly Condition[]): Map<string, Allowed> {
+  const out = new Map<string, Allowed>();
+  for (const c of when) {
+    const before = out.get(c.fact);
+    if (c.op === "range") {
+      const r = before && "min" in before ? before : { min: 0, below: Infinity };
+      out.set(c.fact, { min: Math.max(r.min, c.min ?? 0), below: Math.min(r.below, c.below ?? Infinity) });
+      continue;
+    }
+    const was = before && !("min" in before) ? before : { not: new Set<Value>() };
+    const vs = new Set<Value>(c.values);
+    if (c.op === "in") out.set(c.fact, { only: "only" in was ? shared(was.only, vs) : without(vs, was.not) });
+    else out.set(c.fact, "only" in was ? { only: without(was.only, vs) } : { not: new Set([...was.not, ...vs]) });
+  }
+  return out;
+}
+export const nobody = (when: readonly Condition[]) => [...allowed(when).values()].some((a) => ("only" in a ? a.only.size === 0 : "min" in a && a.min >= a.below));
+
+export const overlap = (a: readonly Condition[], b: readonly Condition[]) => !nobody([...a, ...b]);
+/** Everyone `a` covers, `b` covers too. */
+function within(a: readonly Condition[], b: readonly Condition[]): boolean {
+  const A = allowed(a);
+  return [...allowed(b)].every(([fact, y]) => {
+    const x = A.get(fact);
+    if (!x) return false;
+    if ("min" in x || "min" in y) return "min" in x && "min" in y && x.min >= y.min && x.below <= y.below;
+    if ("only" in x) return "only" in y ? inside(x.only, y.only) : shared(x.only, y.not).size === 0;
+    return "not" in y && inside(y.not, x.not);
+  });
+}
+/** `a` covers only people `b` covers too, and not all of them. */
+export const narrower = (a: readonly Condition[], b: readonly Condition[]) => within(a, b) && !within(b, a);
+
 export type Picked = { rule: Rule; version: RuleVersion };
-/**
- * The rule that decides, among one question's rules: of those covering these
- * facts on the day, drop any that another one overrides, then take the highest
- * priority, then the most conditions. Rules load only if that always settles
- * it (analysis.ts); the lowest ID is there so the order of files never matters.
- */
-export function pickRule(rules: readonly Rule[], facts: Facts, asOf: string): Picked | null {
-  const covering: Picked[] = [];
+export const nameOf = (p: Picked) => `${p.rule.id} v${p.version.version}`;
+/** The versions in force on a day that cover these facts. */
+export function covering(rules: readonly Rule[], facts: Facts, asOf: string): Picked[] {
+  const out: Picked[] = [];
   for (const rule of rules) {
     const version = versionOn(rule, asOf);
-    if (version && version.when.every((c) => holds(c, facts))) covering.push({ rule, version });
+    if (version && version.when.every((c) => holds(c, facts))) out.push({ rule, version });
   }
-  if (covering.length < 2) return covering[0] ?? null;
-  const beaten = new Set(covering.flatMap((c) => c.version.overrides ?? []));
-  return covering.filter((c) => !beaten.has(c.rule.id)).sort((a, b) =>
-    b.rule.priority - a.rule.priority || b.version.when.length - a.version.when.length || (a.rule.id < b.rule.id ? -1 : 1))[0] ?? null;
+  return out;
+}
+const byRank = (a: Picked, b: Picked) => b.rule.priority - a.rule.priority || (narrower(a.version.when, b.version.when) ? -1 : narrower(b.version.when, a.version.when) ? 1 : a.rule.id < b.rule.id ? -1 : 1);
+/**
+ * Which of several lines decides: drop any that another one overrides, then
+ * take the highest priority, then the narrowest ("10 years or more" before "5
+ * years or more"). Rules load only if that always settles it (analysis.ts);
+ * the lowest ID is there so the order of files never matters.
+ */
+export function winner(lines: readonly Picked[]): Picked | null {
+  if (lines.length < 2) return lines[0] ?? null;
+  const beaten = new Set(lines.flatMap((c) => c.version.overrides ?? []));
+  return lines.filter((c) => !beaten.has(c.rule.id)).sort(byRank)[0] ?? null;
 }
 
 /** JSON with object keys sorted, so two equal values compare equal whatever their key order. */

@@ -13,7 +13,13 @@ What One App changes to use what was built here on 22 Dec 2026. Written from the
 |---|---|---|
 | `leave.check` said `ok: true` when a rule it reads was missing | `value: null`, reason "No rule covers …" | The HR adapter treats a null value as 503 `unavailable`, for a check as for a lookup |
 | `leave.check` and `extraHours.check` accepted text or missing numbers | `error: "bad-context"`, naming the fact | The adapter sends numbers and `YYYY-MM-DD` dates, and treats `error` as unavailable |
+| An unknown fact was ignored: site kind unknown gave `eligibility.extraHours: false` | `value: null`, `needs: ["locationKind"]`, reason "Can't say: …" | A null value stays unavailable or hidden. Show `needs` to HR, not to the employee |
 | A lookup about a leave type, asked without one, gave the catch-all's answer | `error: "bad-context"` | Every `leave.*` lookup except `leave.year` sends `leaveType` |
+
+**New shapes, once a rule uses them.** Nothing live does yet; take these before the first one.
+- Contract: conditions can have `op: "range"` with `min` and `below`; a version can have `changes` and `gives: null`; answers have `needs`; attributes can be numbers. An older copy of the contract refuses a catalogue with a range in it.
+- `policy-words.ts` reads anything but `in` as "is not", and would show a blank for `gives: null`. Use `GET /v1/pages` (or `engine.pages(asOf)` embedded) for the words instead.
+- `viewerOf`: send `state`, `businessUnit`, `function`, `level`, `employment`, `serviceYears` (a number) when the HR system gives them, then drop `"sent": false` in `_facts.json`.
 
 ## 1. Keep the evidence
 - `http.ts`: send `caller: "one-app"`; return `decisionId` and `rulesetHash` with the answers.
@@ -28,6 +34,8 @@ The BFF signs the person in, works out their `actor`, and calls the engine with 
 | Screen | Call |
 |---|---|
 | Rules list and rule page (exists) | `GET /v1/rules`; now also `source` and `overrides` |
+| A policy as one page: usual answer, exceptions, limits, in words | `GET /v1/pages?asOf=` |
+| "Try someone" on a draft: the answer now and after | `POST /v1/changes/:id/try` with a `DecideRequest` |
 | Changes list, one change | `GET /v1/changes`, `GET /v1/changes/:id` |
 | "Change this rule": copy the live rule, end its last version, add the next | `POST /v1/changes`, `PUT /v1/changes/:id` |
 | Problems and warnings beside the draft | `GET /v1/changes/:id/check` |

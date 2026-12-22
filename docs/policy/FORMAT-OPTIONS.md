@@ -54,7 +54,7 @@ All five got the same help: dates, number ranges, and "can't say" for unknown fa
 | "Intuitive" is untested | Try it with three to five rule owners before building the screens |
 
 ## Needed whichever format wins
-**The engine guesses when a fact is missing.** If a rule depends on business unit and the person's unit isn't known, today's engine gives the company-wide answer. It should answer "can't say: business unit isn't known", but only when that fact would change the answer (cases 33 to 37).
+**The engine guesses when a fact is missing.** If a rule depends on business unit and the person's unit isn't known, the engine before 22 Dec gave the company-wide answer. It should answer "can't say: business unit isn't known", but only when that fact would change the answer (cases 33 to 37).
 
 ## Plan
 | Step | What | Done when |
@@ -65,4 +65,4 @@ All five got the same help: dates, number ranges, and "can't say" for unknown fa
 | 4. Screens | Studio shows pages read-only, then drafts through the approval workflow already built | An owner changes a value without a developer |
 | 5. New policies | Business unit, site calendars, days of leave, approvers by amount | Each has its cases, and a shadow run against the HR system |
 
-Steps 2 and 3 need nothing from One App. Step 4 does.
+**22 Dec: the owner chose pages. Steps 2 and 3 are done.** The cases, changes and mistakes run on the real engine in `packages/policy/test/pages.test.ts`. The 17 rules needed no edits: they already read as 8 pages (`npm run rules -- pages`). Step 1 hasn't happened and should come before the screens in step 4, which need One App.

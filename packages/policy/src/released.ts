@@ -13,7 +13,7 @@ export type Released = z.infer<typeof Released>;
 
 const fingerprint = (r: Rule, v: RuleVersion) => digest({
   question: r.question, priority: r.priority, version: v.version, from: v.from, when: v.when,
-  gives: v.gives ?? null, reason: v.reason, approvedBy: v.approvedBy, overrides: v.overrides ?? [],
+  gives: v.gives ?? null, changes: v.changes, reason: v.reason, approvedBy: v.approvedBy, overrides: v.overrides ?? [],
 });
 const sourceOf = (v: RuleVersion) => (v.source ? canon(v.source) : null);
 

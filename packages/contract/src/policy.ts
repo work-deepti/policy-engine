@@ -10,7 +10,8 @@ import { IsoDate } from "./common.ts";
 export const PolicySubject = z.object({
   /** For audit on the engine's side; rules never read it. */
   employeeId: z.string().optional(),
-  attributes: z.record(z.string(), z.string().nullable()),
+  /** Null means not known, or "none" for a fact where that is an answer (no shift). Numbers for facts such as years of service. */
+  attributes: z.record(z.string(), z.union([z.string(), z.number(), z.null()])),
 });
 export type PolicySubject = z.infer<typeof PolicySubject>;
 
@@ -54,16 +55,18 @@ export type PolicySource = z.infer<typeof PolicySource>;
 export const PolicyAnswer = z.object({
   q: z.string(),
   value: z.unknown(),
-  /** The rule that decided it; null when no rule covers the question for this person (value is then null). */
+  /** The rule that decided it; null when no rule covers the question for this person (value is then null). When several made the answer, the one that had the last word; `uses` has them all. */
   rule: RuleRef.nullable(),
   /** In plain words, for "Why?". */
   reason: z.string().nullable(),
-  /** For a check that reads several rules: every rule it read. */
+  /** Every rule in the answer, when there is more than one: the usual answer and the exceptions and limits that changed it, or all that a check read. */
   uses: z.array(RuleRef).default([]),
   /** "unknown-question" or "bad-context"; the other answers still stand. */
   error: z.string().nullable().default(null),
   /** What the rule's value is taken from; null when the rule doesn't cite anything yet. */
   source: PolicySource.nullable().default(null),
+  /** Facts that aren't known and would change the answer ("businessUnit"). The value is then null: the engine can't say. */
+  needs: z.array(z.string()).default([]),
 });
 export type PolicyAnswer = z.infer<typeof PolicyAnswer>;
 
@@ -77,13 +80,24 @@ export const DecideResponse = z.object({
 });
 export type DecideResponse = z.infer<typeof DecideResponse>;
 
-/** A fact (an attribute of the person, or a context key such as "leaveType") is one of, or none of, these values. */
+/** A fact (an attribute of the person, or a context key such as "leaveType") is one of, or none of, these values; or a number from `min` up to, not including, `below`. */
 export const PolicyCondition = z.object({
   fact: z.string(),
-  op: z.enum(["in", "notIn"]),
-  values: z.array(z.union([z.string(), z.number(), z.boolean()])),
+  op: z.enum(["in", "notIn", "range"]),
+  values: z.array(z.union([z.string(), z.number(), z.boolean()])).default([]),
+  min: z.number().nullable().default(null),
+  below: z.number().nullable().default(null),
 });
 export type PolicyCondition = z.infer<typeof PolicyCondition>;
+
+/** What an exception changes, and nothing else: values it sets, items it adds to a list, a most or a least that always holds. */
+export const PolicyChanges = z.object({
+  set: z.record(z.string(), z.unknown()).optional(),
+  add: z.array(z.unknown()).min(1).optional(),
+  atMost: z.record(z.string(), z.number()).optional(),
+  atLeast: z.record(z.string(), z.number()).optional(),
+});
+export type PolicyChanges = z.infer<typeof PolicyChanges>;
 
 /** A rule as the engine lists it: what it answers, who owns it, its versions and the checks it must pass. */
 export const PolicyRuleSummary = z.object({
@@ -99,8 +113,9 @@ export const PolicyRuleSummary = z.object({
     until: IsoDate.nullable(),
     /** Every condition must hold; none means everyone the question is asked about. */
     when: z.array(PolicyCondition).default([]),
-    /** What this version answers. */
+    /** What this version answers; null for an exception, which has `changes`. */
     gives: z.unknown(),
+    changes: PolicyChanges.nullable().default(null),
     reason: z.string(),
     approvedBy: z.string(),
     /** What changed from the version before. */
@@ -136,6 +151,28 @@ export type PolicyQuestionInfo = z.infer<typeof PolicyQuestionInfo>;
 export const PolicyCatalogue = z.object({ questions: z.array(PolicyQuestionInfo), rules: z.array(PolicyRuleSummary), rulesetHash: z.string() });
 export type PolicyCatalogue = z.infer<typeof PolicyCatalogue>;
 
+/** One line of a policy page, in words. */
+export const PolicyPageLine = z.object({
+  ruleId: z.string(), version: z.number().int().positive(), title: z.string(), owner: z.string(),
+  /** "usual": the answer unless something below changes it; "exception"; "limit": a most or a least that always holds. */
+  kind: z.enum(["usual", "exception", "limit"]),
+  /** "Everyone", or "Site is North, and time at the company is 5 or more". */
+  who: z.string(),
+  /** "Hours a quarter, at most: 60". */
+  does: z.string(),
+  reason: z.string(),
+  from: IsoDate, until: IsoDate.nullable(),
+  state: z.enum(["past", "now", "next"]),
+  overrides: z.array(z.string()),
+  source: PolicySource.nullable(),
+});
+export type PolicyPageLine = z.infer<typeof PolicyPageLine>;
+/** A question's rules read as one page: the usual answer, then the exceptions, then the limits. */
+export const PolicyPage = z.object({ question: z.string(), title: z.string(), lines: z.array(PolicyPageLine) });
+export type PolicyPage = z.infer<typeof PolicyPage>;
+export const PolicyPageList = z.object({ asOf: IsoDate, rulesetHash: z.string(), pages: z.array(PolicyPage) });
+export type PolicyPageList = z.infer<typeof PolicyPageList>;
+
 /** "Why?" beside a number on a screen: the rule, its version and date, in words. */
 export const PolicyWhy = z.object({ rule: RuleRef, reason: z.string() });
 export type PolicyWhy = z.infer<typeof PolicyWhy>;
@@ -154,8 +191,10 @@ export const PolicyDecisionRecord = z.object({
   /** For a check: every rule it read, as "LV-NOTICE-PL v1". */
   uses: z.array(z.string()),
   rulesetHash: z.string(),
-  /** "yes", "no", "value" (a lookup that isn't yes or no), "none" (no rule covers it) or "error". */
-  outcome: z.enum(["yes", "no", "value", "none", "error"]),
+  /** "yes", "no", "value" (a lookup that isn't yes or no), "none" (no rule covers it), "cant-say" (a fact isn't known) or "error". */
+  outcome: z.enum(["yes", "no", "value", "none", "cant-say", "error"]),
+  /** The names of the facts that weren't known. */
+  needs: z.array(z.string()).default([]),
 });
 export type PolicyDecisionRecord = z.infer<typeof PolicyDecisionRecord>;
 export const PolicyDecisionList = z.object({ decisions: z.array(PolicyDecisionRecord) });
@@ -252,6 +291,10 @@ export const PolicyDryRun = z.object({
 });
 export type PolicyDryRun = z.infer<typeof PolicyDryRun>;
 
+/** Try someone: the same request (DecideRequest) answered by the live rules and by the change. Not logged. */
+export const PolicyTry = z.object({ before: DecideResponse, after: DecideResponse });
+export type PolicyTry = z.infer<typeof PolicyTry>;
+
 /** A rule set that was made live. Never edited; going back makes a new one. */
 export const PolicyRelease = z.object({
   id: z.number().int(),
@@ -276,6 +319,7 @@ export type PolicyRollbackRequest = z.infer<typeof PolicyRollbackRequest>;
 export const policyRoutes = {
   decide: "/v1/decide",
   rules: "/v1/rules",
+  pages: "/v1/pages",
   health: "/healthz",
   shadow: "/v1/shadow",
   /** From here on, only with the admin key. */

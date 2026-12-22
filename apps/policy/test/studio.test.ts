@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { DecideResponse, PolicyChange, PolicyChangeCheck, PolicyDecisionList, PolicyDryRun, PolicyRelease, PolicyReleaseList, PolicyShadowSummary, type PolicyActor } from "@one/contract";
+import { DecideResponse, PolicyChange, PolicyChangeCheck, PolicyDecisionList, PolicyDryRun, PolicyPageList, PolicyRelease, PolicyReleaseList, PolicyShadowSummary, PolicyTry, type PolicyActor } from "@one/contract";
 import { readFolder, trustedEngine, type Rule } from "@one/policy";
 import { buildPolicyApp } from "../src/app.ts";
 import { openStore } from "../src/store.ts";
@@ -139,7 +139,7 @@ describe("evidence", () => {
     assert.deepEqual(PolicyDecisionList.parse(raw).decisions.map((d) => [d.q, d.ruleId, d.uses, d.outcome]),
       [["eligibility.extraHours", "ELG-EXH-PLANT", [], "yes"], ["extraHours.check", null, ["EXH-CAP-01 v1"], "no"], ["leave.nope", null, [], "error"]]);
     assert.doesNotMatch(JSON.stringify(raw), /SECRET|plant|shopfloor/);
-    for (const d of raw.decisions) assert.deepEqual(Object.keys(d).sort(), ["asOf", "at", "caller", "decisionId", "outcome", "q", "ruleId", "rulesetHash", "uses", "version"], "no field for facts or amounts");
+    for (const d of raw.decisions) assert.deepEqual(Object.keys(d).sort(), ["asOf", "at", "caller", "decisionId", "needs", "outcome", "q", "ruleId", "rulesetHash", "uses", "version"], "no field for facts or amounts");
   });
 
   test("shadow runs count matches and mismatches by rule", async () => {
@@ -158,5 +158,51 @@ describe("evidence", () => {
     const store = openStore(":memory:");
     const open = buildPolicyApp(trustedEngine(folder), { store, studio: createStudio(store, folder) });
     assert.equal((await open.inject({ url: "/v1/changes" })).statusCode, 404);
+  });
+});
+
+describe("policy pages", () => {
+  /** An exception that says only what it changes: Kakinada carries 20 days. */
+  const kkd = (days = 20): Rule => ({
+    id: "LV-CARRY-KKD", question: "leave.carryForward", title: "Carry forward at Kakinada", owner: "Leave policy, HR", priority: 0,
+    versions: [{ version: 1, from: "2027-01-01", until: null, when: [{ fact: "leaveType", op: "in", values: ["PL"] }, { fact: "locationId", op: "in", values: ["KKD-PLANT"] }], changes: { set: { days } }, reason: `Up to ${days} days carry forward at Kakinada.`, approvedBy: "Leave policy, HR", note: "A test change." }],
+    tests: [{ name: "At Kakinada", asOf: "2027-01-01", facts: { leaveType: "PL", locationId: "KKD-PLANT" }, expect: { days } }],
+  });
+  const about = (locationId: string | null, asOf = "2027-02-01") => ({ subject: { attributes: { locationId } }, asOf, questions: [{ q: "leave.carryForward", context: { leaveType: "PL" } }] });
+
+  test("an exception goes from draft to live, and a page shows it", async () => {
+    const t = setup();
+    const { id } = PolicyChange.parse((await t.call("POST", "/v1/changes", save([kkd()]))).body);
+    const tried = PolicyTry.parse((await t.call("POST", `/v1/changes/${id}/try`, about("KKD-PLANT"))).body);
+    assert.deepEqual([tried.before.answers[0]!.value, tried.after.answers[0]!.value], [{ days: 10 }, { days: 20 }]);
+    assert.deepEqual(tried.after.answers[0]!.uses, [], "it sets the whole answer, so nothing else is in it");
+    assert.equal(PolicyDecisionList.parse((await t.call("GET", "/v1/decisions")).body).decisions.length, 0, "trying isn't logged");
+
+    for (const [who, action] of [[maker, "submit"], [owner, "approve"], [owner, "release"]] as const) { const r = await t.act(id, who, action); assert.equal(r.status, 200, JSON.stringify(r.body)); }
+    const { pages } = PolicyPageList.parse((await t.call("GET", "/v1/pages?asOf=2027-02-01", undefined, "app")).body);
+    const lines = pages.find((p) => p.question === "leave.carryForward")!.lines;
+    assert.deepEqual(lines.map((l) => [l.kind, l.ruleId]), [["usual", "LV-CARRY-ANY"], ["usual", "LV-CARRY-PL"], ["exception", "LV-CARRY-KKD"]]);
+
+    const live = async (site: string | null) => DecideResponse.parse((await t.call("POST", "/v1/decide", { ...about(site), caller: "one-app" }, "app")).body).answers[0]!;
+    assert.deepEqual((await live("KKD-PLANT")).value, { days: 20 });
+    assert.deepEqual((await live("NOIDA")).value, { days: 10 });
+    const unknown = await live(null);
+    assert.deepEqual([unknown.value, unknown.needs, unknown.reason], [null, ["locationId"], "Can't say: site isn't known for this person."]);
+    const log = PolicyDecisionList.parse((await t.call("GET", "/v1/decisions")).body).decisions;
+    assert.deepEqual(log.filter((d) => d.outcome === "cant-say").map((d) => d.needs), [["locationId"]]);
+  });
+  test("a limit that cuts a line short is allowed, and both sides are warned", async () => {
+    const t = setup();
+    const law: Rule = { ...kkd(), id: "LV-CARRY-MOST", versions: [{ ...kkd().versions[0]!, when: [], changes: { atMost: { days: 8 } }, reason: "No more than 8 days may carry forward." }], tests: [{ name: "Held", asOf: "2027-01-01", facts: { leaveType: "PL" }, expect: { days: 8 } }] };
+    const { id } = PolicyChange.parse((await t.call("POST", "/v1/changes", save([law]))).body);
+    const check = PolicyChangeCheck.parse((await t.call("GET", `/v1/changes/${id}/check`)).body);
+    assert.deepEqual(check.problems, []);
+    assert.ok(check.warnings.includes('LV-CARRY-PL v1 says 10 for "days", but LV-CARRY-MOST v1 holds it to 8 for some people.'), check.warnings.join("\n"));
+  });
+  test("trying someone needs a person in Studio's key, and a bad day is refused", async () => {
+    const t = setup();
+    assert.equal((await t.call("GET", "/v1/pages?asOf=soon", undefined, "app")).status, 400);
+    const { id } = PolicyChange.parse((await t.call("POST", "/v1/changes", save([kkd()]))).body);
+    assert.equal((await t.call("POST", `/v1/changes/${id}/try`, about("NOIDA"), "app")).status, 401);
   });
 });
