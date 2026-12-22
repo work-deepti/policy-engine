@@ -8,20 +8,20 @@
   const START = "2026-01-01";
   const topics = new Map(S.topics.map((t) => [t.id, t]));
   const settings = new Map(S.topics.flatMap((t) => t.settings.map((s) => [s.id, { ...s, topic: t.id }])));
-  const FACTS = ["businessUnit", "division", "locationId", "level"];
+  // The company's shape: business unit, vertical, division, department; then site and level.
+  const LISTS = { businessUnit: S.units, vertical: S.verticals, division: S.divisions, department: S.departments, locationId: S.sites, level: S.levels };
+  const LABELS = { businessUnit: "Business unit", vertical: "Vertical", division: "Division", department: "Department", locationId: "Site", level: "Level" };
+  const FACTS = Object.keys(LISTS);
   const names = (list) => Object.fromEntries(list.map((x) => [x.id, x.name]));
   const steps = new Map((S.steps ?? []).map((s) => [s.id, s]));
   const factList = (order) => E.FactList.parse({
     coversFrom: START, order,
     facts: {
-      businessUnit: { label: "Business unit", values: names(S.units) },
-      division: { label: "Division", values: names(S.divisions) },
-      locationId: { label: "Site", values: names(S.sites) },
-      level: { label: "Level", values: names(S.levels) },
+      ...Object.fromEntries(FACTS.map((f) => [f, { label: LABELS[f], values: names(LISTS[f]) }])),
       leaveType: { label: "Leave type", values: S.leaveTypes }, request: { label: "Request", values: S.requests }, amountInr: { label: "Amount in ₹", kind: "number" },
     },
   });
-  const factsOf = (at) => { const p = S.places.find((x) => x.id === at.place); return { businessUnit: p.unit, division: p.division, locationId: p.site, level: at.level }; };
+  const factsOf = (at) => { const p = S.places.find((x) => x.id === at.place); return { businessUnit: p.unit, vertical: p.vertical, division: p.division, department: p.department, locationId: p.site, level: at.level }; };
   const matches = (who, facts) => FACTS.every((f) => !who[f]?.length || who[f].includes(facts[f]));
   const sameWho = (a, b) => FACTS.every((f) => [...(a[f] ?? [])].sort().join() === [...(b[f] ?? [])].sort().join());
   const everyone = (who) => FACTS.every((f) => !who[f]?.length);
@@ -35,11 +35,10 @@
     return and(at.map((i) => S.levels[i].plural));
   };
   const unitName = (id) => S.units.find((u) => u.id === id).name;
+  const nameIn = (fact, id) => LISTS[fact].find((x) => x.id === id).name;
   function whoWords(who) {
     const places = [
-      ...(who.locationId?.length ? [`at ${and(who.locationId.map((x) => S.sites.find((s) => s.id === x).name), "or")}`] : []),
-      ...(who.division?.length ? [`in ${and(who.division.map((x) => S.divisions.find((s) => s.id === x).name), "or")}`] : []),
-      ...(who.businessUnit?.length ? [`in ${and(who.businessUnit.map(unitName), "or")}`] : []),
+      ...["locationId", "department", "division", "vertical", "businessUnit"].filter((f) => who[f]?.length).map((f) => `${f === "locationId" ? "at" : "in"} ${and(who[f].map((x) => nameIn(f, x)), "or")}`),
     ];
     return [who.level?.length ? levelWords(who.level) : "Everyone", ...places].join(" ");
   }
@@ -153,6 +152,6 @@
     return { "_facts.json": factList(order), "rules.json": rules };
   }
 
-  return { S, START, FACTS, topics, settings, steps, cells, factList, factsOf, matches, sameWho, everyone, whoWords, words, HOW, and, compile, answers, stack, clashes, sorted, size, rulesFile, unitName,
+  return { S, START, FACTS, LISTS, LABELS, nameIn, topics, settings, steps, cells, factList, factsOf, matches, sameWho, everyone, whoWords, words, HOW, and, compile, answers, stack, clashes, sorted, size, rulesFile, unitName,
     problems: (rules, order) => E.checkRules(rules, factList(order)) };
 });

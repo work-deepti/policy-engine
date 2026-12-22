@@ -20,7 +20,16 @@
   let D = fresh(), ui = { topic: S.topics[0].id, setting: S.topics[0].settings[0].id, after: true, pick: null, open: null, held: null };
   const past = [], future = [];
   const usable = (d) => d && Array.isArray(d.draft) && d.draft.every((c) => c.id && c.who && c.set) && d.people?.length === S.people.length && Array.isArray(d.order) && d.from > TODAY;
-  const recall = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (usable(d)) D = d; } catch { /* start fresh */ } };
+  /** Drafts saved before verticals and departments: what was called a division was a vertical. */
+  function modern(d) {
+    if (!d || !Array.isArray(d.draft) || !Array.isArray(d.order) || d.order.includes("vertical")) return d;
+    for (const c of d.draft) { const was = c.who?.division ?? []; c.who = { ...Object.fromEntries(M.FACTS.map((f) => [f, []])), ...c.who, vertical: was.map((v) => (v === "OPS" ? "MFG" : v)), division: [] }; }
+    d.draft.push(...copy(S.live.filter((c) => (c.who.division.length || c.who.department.length) && !d.draft.some((x) => x.id === c.id))));
+    d.order = d.order[0] === "level" ? ["level", ...S.order.filter((f) => f !== "level")] : [...S.order];
+    d.people = d.people?.map((p) => (p.place === "DE" ? { ...p, place: S.people.at(-1).place } : p));
+    return d;
+  }
+  const recall = () => { try { const d = modern(JSON.parse(localStorage.getItem(KEY))); if (usable(d)) D = d; } catch { /* start fresh */ } };
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* this visit only */ } };
   function change(fn, said) {
     const was = JSON.stringify(D);
@@ -41,7 +50,8 @@
   const tint = (id) => { const list = [...new Set([...S.live, ...D.draft].filter((c) => c.topic === ui.topic && !c.base).map((c) => c.id))]; const i = list.indexOf(id); return i < 0 ? null : TINTS[i % TINTS.length]; };
   const tintCss = (id) => { const t = tint(id); return t ? `--t:${t[0]};--tk:${t[1]}` : ""; };
   const nameOfPerson = (p) => `${level(p.level).name}, ${place(p.place).name}`;
-  const blank = () => ({ businessUnit: [], division: [], locationId: [], level: [] });
+  const blank = () => Object.fromEntries(M.FACTS.map((f) => [f, []]));
+  const factOf = (p) => M.factsOf({ place: p.id })[p.by];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // Everything worked out from the state, once per draw.
@@ -71,8 +81,10 @@
     const out = [], left = new Set(places);
     const units = S.units.filter((u) => S.places.filter((p) => p.unit === u.id).every((p) => left.has(p.id)) && S.places.filter((p) => p.unit === u.id).length > 1).map((u) => u.id);
     if (units.length) { out.push({ ...blank(), businessUnit: units, level: L }); for (const p of S.places) if (units.includes(p.unit)) left.delete(p.id); }
-    for (const by of ["locationId", "division"]) {
-      const v = S.places.filter((p) => left.has(p.id) && p.by === by).map((p) => (by === "division" ? p.division : p.site));
+    // A whole vertical already has its departments in it.
+    for (const p of S.places) if (p.by === "vertical" && left.has(p.id)) for (const q of S.places) if (q !== p && q.vertical === p.vertical) left.delete(q.id);
+    for (const by of ["locationId", "department", "vertical"]) {
+      const v = S.places.filter((p) => left.has(p.id) && p.by === by).map(factOf);
       if (v.length) out.push({ ...blank(), [by]: v, level: L });
     }
     return out;
@@ -85,12 +97,14 @@
     ui.open = null;
   }
   function scopesFor(p) {
-    const at = place(p.place), here = at.by === "division" ? { division: [at.division] } : { locationId: [at.site] }, lv = level(p.level);
-    const prep = at.by === "division" ? "in" : "at";
+    const at = place(p.place), here = { [at.by]: [factOf(at)] }, lv = level(p.level);
+    const prep = at.by === "locationId" ? "at" : "in", name = M.nameIn(at.by, factOf(at));
+    const wider = at.by === "department" ? ["division", "vertical"] : [];
     return [
-      [`Only ${lv.plural} ${prep} ${at.name}`, { ...blank(), ...here, level: [lv.id] }],
+      [`Only ${lv.plural} ${prep} ${name}`, { ...blank(), ...here, level: [lv.id] }],
       [`All ${lv.plural}`, { ...blank(), level: [lv.id] }],
-      [`Everyone ${prep} ${at.name}`, { ...blank(), ...here }],
+      [`Everyone ${prep} ${name}`, { ...blank(), ...here }],
+      ...wider.map((f) => [`Everyone in ${M.nameIn(f, at[f])}`, { ...blank(), [f]: [at[f]] }]),
       [`All of ${at.unit}`, { ...blank(), businessUnit: [at.unit] }],
       ["Everyone", blank()],
     ];
@@ -159,12 +173,12 @@
     el.innerHTML = `<div class="make paper"><h2>${P.whos.map((w) => esc(M.whoWords(w))).join("; and ")}</h2>
       ${person ? `<div class="scopes" role="group" aria-label="How wide">${scopesFor(person).map(([n], i) => `<button id="sc-${i}" data-act="scope" data-v="${i}" aria-pressed="${P.scope === i}">${esc(n)}</button>`).join("")}</div>` : ""}
       <div class="row"><b>${esc(s.name)}</b>${editor("pick")}</div>
-      ${P.whos.length > 1 ? `<p class="note">This makes ${P.whos.length} rules, because business units, plants and divisions are different facts.</p>` : ""}
+      ${P.whos.length > 1 ? `<p class="note">This makes ${P.whos.length} rules, because business units, plants, verticals and departments are different facts.</p>` : ""}
       <div class="row"><button class="link" data-act="cancel" id="cancel">Cancel</button><button class="main" data-act="save" id="save"${s.type === "steps" && !P.value.length ? " disabled" : ""}>${P.whos.some((w) => cards().some((c) => M.sameWho(c.who, w) && c.set[s.id])) ? "Update the rule" : "Add to the draft"}</button></div></div>`;
   }
   function drawTray() {
     const b = (kind, v, name, cls = "") => `<button class="block ${cls}${ui.held === `${kind}:${v}` ? " held" : ""}" id="b-${kind.replace(":", "-")}-${v}" data-drag="${kind}:${v}" data-act="hold" data-v="${kind}:${v}">${esc(name)}</button>`;
-    $("#tray").innerHTML = `<div class="kit"><span>Who</span>${S.units.map((u) => b("who:businessUnit", u.id, u.id)).join("")}${S.places.map((p) => b(`who:${p.by}`, p.by === "division" ? p.division : p.site, p.short)).join("")}</div>
+    $("#tray").innerHTML = `<div class="kit"><span>Who</span>${S.units.map((u) => b("who:businessUnit", u.id, u.id)).join("")}${S.places.map((p) => b(`who:${p.by}`, factOf(p), p.block ?? p.short)).join("")}${(S.blocks ?? []).map(([f, id]) => b(`who:${f}`, id, M.nameIn(f, id))).join("")}</div>
       <div class="kit"><span>Level</span>${S.levels.map((l) => b("who:level", l.id, l.id)).join("")}</div>
       <div class="kit"><span>What</span>${topic().settings.map((s) => b("set", s.id, s.name, "what")).join("")}</div>`;
   }
@@ -180,7 +194,7 @@
         const wins = W.map.some((m) => Object.values(m.then).some((a) => a.card === c.id));
         const mineOpen = ui.open === c.id || ui.open?.startsWith(`${c.id}:`);
         const mine = W.clashes.filter((k) => k.people.length && (k.a === c.id));
-        const chips = M.FACTS.flatMap((f) => (c.who[f] ?? []).map((v) => `<span class="chip">${esc(f === "level" ? level(v).name : f === "businessUnit" ? v : (f === "division" ? S.divisions : S.sites).find((x) => x.id === v).name)}<button class="x" data-act="unwho" data-key="${c.id}" data-v="${f}:${v}" aria-label="Remove ${esc(v)}">${X}</button></span>`)).join("");
+        const chips = M.FACTS.flatMap((f) => (c.who[f] ?? []).map((v) => `<span class="chip">${esc(f === "businessUnit" ? v : M.nameIn(f, v))}<button class="x" data-act="unwho" data-key="${c.id}" data-v="${f}:${v}" aria-label="Remove ${esc(v)}">${X}</button></span>`)).join("");
         const tiles = topic().settings.filter((s) => c.set[s.id]).map((s) => { const x = c.set[s.id], key = `${c.id}:${s.id}`, open = ui.open === key; return `<div class="tile${s.type === "steps" || M.words(s, x.value).length + M.HOW[x.how].length > 17 ? " long" : ""}"><span class="k">${esc(s.name)}</span><button class="v" data-act="open" data-v="${key}" id="e-${key}" aria-expanded="${open}">${M.HOW[x.how]}${esc(M.words(s, x.value))}</button>${c.base ? "<span></span>" : `<button class="x" data-act="unset" data-key="${key}" aria-label="Remove ${esc(s.name)}">${X}</button>`}${open ? `<div class="edit">${editor(key)}</div>` : ""}</div>`; }).join("");
         return `<article class="card paper zone${c.base ? can("set") && "" : can("who") || can("set")}" data-card="${c.id}" data-drop="card:${c.id}" style="${tintCss(c.id)}"><div class="cap"><i></i><h3><button data-act="unfold" data-v="${c.id}" id="h-${c.id}" aria-expanded="${!!mineOpen}">${esc(M.whoWords(c.who))}</button></h3>${state ? `<span class="tag">${state}</span>` : ""}${c.base ? "" : `<button class="x" data-act="drop" data-v="${c.id}" id="x-${c.id}" aria-label="Remove this rule">${X}</button>`}</div>
           ${chips && (mineOpen || !tiles) ? `<div class="chips">${chips}</div>` : ""}${tiles || '<p class="quiet">Drop a What block here to say what they get.</p>'}
@@ -326,7 +340,7 @@
     unwho: (v, key) => { const c = card(key), [f, x] = v.split(":"); if (M.FACTS.reduce((n, k) => n + (c.who[k]?.length ?? 0), 0) === 1) return say("A rule needs at least one group. Remove the rule instead."); change(() => { c.who[f] = c.who[f].filter((y) => y !== x); }); },
     drop: (v) => { ui.open = null; change(() => { D.draft = D.draft.filter((c) => c.id !== v); for (const c of D.draft) if (c.beats) c.beats = c.beats.filter((b) => b !== v); }, "Rule removed from the draft"); },
     beat: (v, key) => change(() => { const c = card(key), o = card(v); c.beats = [...new Set([...(c.beats ?? []), v])]; if (o.beats) o.beats = o.beats.filter((b) => b !== key); }, "Settled"),
-    order: (v) => change(() => { D.order = v === "level" ? ["businessUnit", "division", "locationId", "level"] : ["level", "businessUnit", "division", "locationId"]; }, v === "level" ? "A level rule now beats a place rule" : "A place rule now beats a level rule"),
+    order: (v) => change(() => { D.order = v === "level" ? copy(S.order) : ["level", ...S.order.filter((f) => f !== "level")]; }, v === "level" ? "A level rule now beats a place rule" : "A place rule now beats a level rule"),
     back: (v) => change(() => { Object.assign(D.people.find((p) => p.id === v), S.people.find((p) => p.id === v)); }),
     hold: (v) => { ui.held = ui.held === v ? null : v; draw(); if (ui.held) say(v.startsWith("who") ? "Now choose a rule, or the dashed box" : "Now choose a rule"); },
     undo: () => { step(past, future); $("#say").classList.remove("on"); },
@@ -365,7 +379,7 @@
   addEventListener("claude:export", (e) => e.detail.setRows("#map", W.map.map((c) => ({ Level: level(c.level).name, Place: place(c.place).name, ...Object.fromEntries(topic().settings.map((s) => [s.name, M.words(s, c.then[s.id].value)])) }))));
 
   recall();
-  const start = (d) => { if (usable(d?.D)) D = d.D; if (M.topics.has(d?.topic)) { ui.topic = d.topic; ui.setting = M.topics.get(d.topic).settings[0].id; } draw(); };
+  const start = (d) => { modern(d?.D); if (usable(d?.D)) D = d.D; if (M.topics.has(d?.topic)) { ui.topic = d.topic; ui.setting = M.topics.get(d.topic).settings[0].id; } draw(); };
   window.claude?.hot?.snapshot?.(() => ({ D, topic: ui.topic }));
   if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 }

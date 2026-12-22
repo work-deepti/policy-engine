@@ -2,9 +2,10 @@
 
 - **Last updated:** 2026-12-22 · Claude Code
 - **Git:** branch `claude/gallant-ptolemy-1vwc9e`, pushed. One App (`ex-oneapp`) still carries the engine from commit `131036d`; nothing from 22 Dec is there yet.
-- **Verification (22 Dec):** typecheck passes; `npm test`: engine 92/92 (the 630-case golden unchanged), builder 6/6, service 14/14. Rule set still `f88c2e4b24833072`. The builder was also driven in a browser: mouse, touch, 400 to 1440 px.
+- **Verification (22 Dec):** typecheck passes; `npm test`: engine 92/92 (the 630-case golden unchanged), builder 7/7, service 14/14. Rule set still `f88c2e4b24833072`. The builder was also driven in a browser: mouse, touch, 400 to 1440 px.
 
 ## Just completed
+- **Real shape of the company (P7):** business unit, vertical, division, department, then site and level. The builder has all of them; drafts saved before still open. A private artifact, "Policy Engine, simply", explains the engine in plain words.
 - **Policy builder (P6):** `apps/builder`, also a private artifact, "Policy builder". Orbit design. Runs the real engine; copies a rules file, saves nothing to the service.
 - **Most specific wins (P5):** `order` in `_facts.json`. New questions `travel.limits`, `workday.pattern`: One App reads questions from the catalogue, so its contract doesn't change.
 - **Trust:** checks no longer say yes when a rule is missing or a fact is unusable; ties, gaps, unknown facts and edited released versions stop the rules loading; versions can cite a source.

@@ -24,7 +24,7 @@ const load = (draft: any) => {
   const f = plain(M.rulesFile(S.live, draft, DAY, S.order, people()));
   return trustedEngine({ rules: f["rules.json"].map((r: unknown) => Rule.parse(r)), facts: FactList.parse(f["_facts.json"]), checks: [], released: null });
 };
-const who = (x = {}) => ({ businessUnit: [], division: [], locationId: [], level: [], ...x });
+const who = (x = {}) => ({ businessUnit: [], vertical: [], division: [], department: [], locationId: [], level: [], ...x });
 const card = (id: string, w: object, set: object) => ({ id, topic: "travel", who: who(w), set, reason: "" });
 
 describe("the builder", () => {
@@ -52,11 +52,11 @@ describe("the builder", () => {
   test("a removed rule ends, and its people fall back to the next one", () => {
     const draft = plain(S.draft).filter((c: any) => c.id !== "TR-3");
     const rules = M.compile(S.live, draft, DAY);
-    assert.equal(M.answers("travel", rules, draft, S.people[1], DAY, S.order).hotel.value, 4000);
+    assert.equal(M.answers("travel", rules, draft, S.people[1], DAY, S.order).hotel.value, 5500);
     load(draft);
   });
   test("a limit holds whatever set the value", () => {
-    const draft = [...plain(S.draft), card("TR-9", { division: ["DE"] }, { hotel: { how: "atMost", value: 4800 } })];
+    const draft = [...plain(S.draft), card("TR-9", { vertical: ["DE"] }, { hotel: { how: "atMost", value: 4800 } })];
     const a = M.answers("travel", M.compile(S.live, draft, DAY), draft, S.people[1], DAY, S.order).hotel;
     assert.deepEqual(plain(a), { value: 4800, card: "TR-9", held: true });
     load(draft);
@@ -70,9 +70,20 @@ describe("the builder", () => {
     assert.equal(clash().length, 0);
     load(draft);
   });
+  test("a department beats its division, which beats its vertical", () => {
+    const at = { place: "APPS4", level: "AM" }, rules = (d: any) => M.compile(S.live, d, DAY);
+    const get = (d: any) => { const a = M.answers("day", rules(d), d, at, DAY, S.order).home; return [a.value, a.card]; };
+    const mid = { id: "WD-9", topic: "day", who: who({ division: ["APPS"] }), set: { home: { how: "set", value: 1 } }, reason: "" };
+    const draft = [...plain(S.draft), mid] as any[];
+    assert.deepEqual(get(draft), [3, "WD-20"]);
+    assert.deepEqual(get(draft.filter((c) => c.id !== "WD-20")), [1, "WD-9"]);
+    assert.deepEqual(get(draft.filter((c) => c.id !== "WD-20" && c.id !== "WD-9")), [2, "WD-4"]);
+    load(draft);
+  });
   test("groups read as sentences", () => {
     assert.equal(M.whoWords(who({ level: ["GM", "DGM", "SM", "MGR"] })), "Managers and above");
     assert.equal(M.whoWords(who({ level: ["MGR"], locationId: ["NORTH"] })), "Managers at North plant");
-    assert.equal(M.whoWords(who({ division: ["DE"] })), "Everyone in Digital");
+    assert.equal(M.whoWords(who({ vertical: ["DE"] })), "Everyone in Digital");
+    assert.equal(M.whoWords(who({ level: ["DM"], department: ["APPS4"] })), "Deputy Managers in Apps 4");
   });
 });

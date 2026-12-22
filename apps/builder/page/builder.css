@@ -72,11 +72,11 @@ main{display:grid;grid-template-columns:264px minmax(0,1fr) 312px;gap:14px;paddi
 #when button{min-height:36px;border-radius:11px}
 #when button[aria-pressed=true],#when button[aria-pressed=true]:hover{background:var(--indigo);color:#fff;box-shadow:inset 0 0 0 1px #ffffff33}
 .scroll{overflow-x:auto;margin:0 -4px;padding:0 4px 4px}
-#map{display:grid;grid-template-columns:44px repeat(var(--n),minmax(68px,1fr));gap:4px;min-width:600px;user-select:none}
+#map{display:grid;grid-template-columns:44px repeat(var(--n),minmax(62px,1fr));gap:4px;min-width:640px;user-select:none}
 .unit,.place,.level{border-radius:10px;color:#C9CBF0;font-size:13px;line-height:1.2}
 .unit{padding:8px 9px;background:#ffffff14;color:#fff;font:700 14px/1.2 var(--display);text-align:left;overflow:hidden}
 .unit small{display:block;font:400 13px/1.3 var(--body);color:var(--stage);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.place{padding:6px 2px;min-height:44px;text-align:center}
+.place{font-size:12px;letter-spacing:-.02em;padding:6px 0;min-height:44px;text-align:center}
 .level{font-weight:600;position:sticky;left:-4px;z-index:3;background:#070a57}
 .unit:hover,.place:hover,.level:hover{background:#2b31a8;color:#fff}
 .cell{position:relative;height:47px;border-radius:10px;background:var(--t,#ffffff17);color:var(--tk,#DADCF7);font-size:13px;font-weight:600;line-height:1.1;text-align:center;transition:background-color .28s var(--ease),opacity .15s;cursor:cell}
