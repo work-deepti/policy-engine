@@ -13,7 +13,9 @@ Built for One App (demo tenant MSIL, synthetic data) and cut from its repo on
 npm install
 npm test            # every rule's tests, the 630-case leave golden, the service
 npm run typecheck
-npm start           # service on :4100 (POLICY_PORT, POLICY_RULES_DIR or TENANT, POLICY_KEY)
+npm run rules -- check   # what would stop the rules loading; also: release, report
+npm start           # service on :4100 (POLICY_PORT, POLICY_RULES_DIR or TENANT, POLICY_KEY;
+                    # POLICY_STORE and POLICY_ADMIN_KEY add the decision log and rule changes)
 ```
 
 ```bash
@@ -26,7 +28,7 @@ curl -s localhost:4100/v1/decide -H 'content-type: application/json' -d '{
 | Path | What |
 |---|---|
 | `packages/policy` | Rule schema, question catalogue, evaluator, loader |
-| `apps/policy` | The HTTP service: `POST /v1/decide`, `GET /v1/rules`, `GET /healthz` |
+| `apps/policy` | The HTTP service: decide, rules, shadow runs, decision log, changes and releases |
 | `packages/contract` | The policy contract shared with One App |
 | `config/policy/msil` | MSIL's rules and their tests |
 | `docs` | Handoff, context, decisions, plan, decks, research |

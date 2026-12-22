@@ -55,11 +55,18 @@ and copied to One App's log when they change what One App does.
     - **Who it covers.** For the version in force, conditions on people (site, persona, grade…) are counted as an audience is, with small groups hidden; a rule that depends only on the leave type covers everyone it's asked about.
     - **Where Studio uses it.** Placements aimed at its yes/no question (`policyUses` in `@one/blocks`, beside `audienceUses`), and Ask HR answers that quote it. A quote is credited to the rule that gives the value (the leave-type match, then the engine's own order), so "Casual leave: most days at a time" shows on LV-MAX-CL, not on the catch-all LV-MAX-ANY.
 
-## Proposed here, not yet decided
+## Decided here
 
-P1. **Direction after the options review** (proposed 14 Dec 2026, waiting for the owner). The research in `docs/policy/research_notes` and the story deck (`docs/policy/policy-engine-story.html`, act 02) compared four ways to build a policy engine: rules kept in the HR system, a bought rules engine with decision tables, policy as code, and our own decision service. Proposal: keep our own service as the spine and borrow the best part of each other option.
+P1. **Direction after the options review** (proposed 14 Dec 2026; taken as accepted 22 Dec, when the owner, having read the documents, asked to put the whole plan in place and build). The research in `docs/policy/research_notes` and the story deck (`docs/policy/policy-engine-story.html`, act 02) compared four ways to build a policy engine: rules kept in the HR system, a bought rules engine with decision tables, policy as code, and our own decision service. Proposal: keep our own service as the spine and borrow the best part of each other option.
     - **HR system:** it stays the record of balances, accruals, requests and approvals; the engine never stores a balance. Shadow runs compare the engine's answers with the HR system's outcomes before a domain is switched.
     - **Rules engines:** the Policy studio shows each question as a decision table (versions as rows, conditions as columns); overlapping rows are an error, as with DMN's UNIQUE hit policy. GoRules Zen's JSON decision model stays an option behind the same core if conditions outgrow simple comparisons.
     - **Policy as code:** the four roles (administration, decision, enforcement, information), signed rulesets, a decision log with an id and the ruleset hash and no names, and Cedar-style permit and forbid, deny by default, for phase 4 access decisions.
     - **Hardening our own:** overlapping versions, ties and gaps become load errors; approved versions are frozen; an override names the rule it overrides; durations such as "one year of service" are defined per question; conditions stay typed comparisons, never a scripting language.
     - **LLMs** may draft rules, propose tests and explain answers, always through the same tests and review; they never decide.
+
+P2. **Trust, then evidence, then the change workflow** (22 Dec). Built here in that order; details in `docs/policy/PLAN.md` 3.
+    - **Refuse at load what can be proved wrong.** Ties, gaps, unknown facts and edited released versions stop the rules loading. More conditions wins only when that rule really is narrower; otherwise a rule must name the one it overrides or have a higher priority.
+    - **A check with a missing rule or an unusable fact has no answer.** It used to say yes.
+    - **The engine owns the workflow; Studio owns the screens.** States, two-person approval, ownership and releases are enforced in the service, so no front end can skip them. The BFF says who is acting; a separate admin key guards those routes.
+    - **SQLite in the service**, through Node's own `node:sqlite`, so there is no new dependency. Without `POLICY_STORE` the engine runs on files as before.
+    - **The log leaves out the person entirely**, so it can't show who was told what. The app that stored the decision holds that link, through `decisionId`.

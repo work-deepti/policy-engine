@@ -10,6 +10,8 @@
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "rules": "tsx packages/policy/src/cli.ts",
+    "export-rules": "tsx apps/policy/src/export.ts",
     "start": "npm run start -w @one/policy-engine",
     "dev": "npm run dev -w @one/policy-engine"
   },

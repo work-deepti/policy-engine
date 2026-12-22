@@ -42,11 +42,11 @@ Yes/no questions are the ones Studio can aim a placement at.
 1. **Subject facts.** The caller sends the person's attributes. They use the same names as Studio audiences: `persona`, `locationId`, `locationKind`, `department`, `grade`, `shiftCode`, `language`, `tenure`. The caller also sends `asOf`, a date.
 2. **Context.** Context facts (`leaveType`) are added to the subject facts.
 3. **Covering rules.** A rule covers the question when its version in force on `asOf` has `when` conditions that all hold. A null fact is never "in" a list.
-4. **Picking one.** Highest `priority` wins, then the most conditions (the more specific rule), then the lowest ID. The result is the same every time.
+4. **Picking one.** A rule that `overrides` another beats it; then the highest `priority` wins, then the most conditions (the narrower rule). Rules that this wouldn't settle don't load.
 5. **The answer.** It carries the rule, its version, the version's dates and the version's reason in words; a check lists every rule it used. If no rule covers the question, the value is `null` and the reason says so. An unknown question gives `unknown-question`; missing context gives `bad-context`. Neither stops the other answers in the batch.
 
 ### 1.4 Safety
-- **Refuses bad rules.** The engine won't load if any rule is malformed, any version's answer has the wrong shape, two versions of one rule are in force on the same day, or any rule's own test fails. The service won't start, and the BFF won't start in embedded mode.
+- **Refuses bad rules.** The engine won't load if any rule is malformed, any version's answer has the wrong shape, two versions of one rule are in force on the same day, two rules tie, a question leaves someone without an answer, a released version was edited, or any test fails. The service won't start, and the BFF won't start in embedded mode.
 - **Fails closed.** Nothing is ever checked against a guess:
   - Without an answer, a leave preview or application stops with 503 `unavailable`, and leave balances can't be read.
   - Extra hours still list in the Inbox, but can't be approved.
@@ -78,33 +78,70 @@ The HR adapter keeps the system of record's own checks: the leave types it offer
 - The "Only for" and "Who gets this Home" lists offer the engine's yes/no questions (`GET /v1/studio/policy-questions`).
 - Lint warns about a question the engine doesn't ask. The cohort warning stays until Orbit X answers.
 
-## 2. Next
+## 2. How it all fits together
 
-### Phase 2: calendars and more domains
-- Weekly offs and holidays per site become calendar rules, so `weeklyOffs` leaves the HR adapter.
-- Leave types become rules: which types a person can hold, and encashment.
-- More domains: shift-swap eligibility, step-up thresholds (`stepUpAmountInr`), claim limits, PF withdrawal purposes.
-- MSIL's real leave type and reason lists from HR replace the stand-ins (decisions 48 and 54).
+| Part | Asks or gives | Through |
+|---|---|---|
+| HR system, time and attendance, payroll | Keep balances, requests and approvals; their outcomes check the engine | One App's adapters; `POST /v1/shadow` |
+| One App (web, phone, later kiosk and WhatsApp) | Asks before showing or accepting anything a policy decides; shows "Why?" | `PolicyPort` to `POST /v1/decide` |
+| Ask HR | Quotes rule values, never typed numbers | `{{question:field:context}}` tokens |
+| Studio | Aims content at yes/no questions; its Policy pages change rules | `GET /v1/rules`, `/v1/changes`, `/v1/releases` |
+| Orbit X | Asks the same yes/no questions for cohorts | `POST /v1/decide`, its own `caller` |
+| HR, IR | Own the rules: values, dates, sources, approval | Policy studio; until then, the rule files with a developer |
 
-### Phase 3: Policy studio
-Started early, read-only (14 Dec, decision 69): Studio's Policy › Rules lists every rule in words, with its versions, its checks, who it covers (counts only) and where Studio quotes or aims at it. Phase 3 adds editing to the same pages.
+Everything follows one loop: **a rule is drafted, checked, dry-run, approved by its owner and released; apps ask; answers are logged; shadow runs show where reality differs; the owner fixes the rule.**
 
-Rule owners edit rules themselves:
-- drafts with the same tests;
-- **simulation**: "who would this change affect, and how", using counts that hide small groups as Studio's do;
-- maker-checker review by the rule's owner;
-- dated releases and rollback.
+## 3. Phases
 
-Rules move from files to the engine's own store. Files stay as the import and export format.
+| Phase | Status |
+|---|---|
+| 1. Rules out of code | Done 14 Dec |
+| 2A. Trust: checks fail closed, no ties, no gaps, released versions frozen, sources | Done 22 Dec, here |
+| 2B. Evidence: decision log, shadow runs | Engine side done 22 Dec; One App wiring to do |
+| 3A. Changing rules: draft, check, dry run, approval, release, rollback | Engine side done 22 Dec; Studio pages to do |
+| 2C. More domains, real rules | Waits for HR's inputs and One App's current values |
+| 4. Access decisions | Later |
 
-### Phase 4: access decisions
-- Studio's area scopes and the HR apps' access checks are asked of the engine: "can this person approve this?".
-- Orbit X asks the same eligibility questions for its cohorts.
+### 2A. Trust (done)
+- **Checks fail closed.** No answer unless every rule they read answers. Each check states what its facts must be (`input`).
+- **Ties are load errors.** Two rules that can cover the same person on the same day must be settled: one is strictly narrower, has a higher `priority`, or names the other in `overrides`.
+- **Gaps are load errors.** `_facts.json` lists the facts callers send and `coversFrom`. A question with rules must answer for everyone from that day on. A misspelt fact or value is refused too.
+- **Released versions are frozen.** `_released.json` holds a fingerprint of each. Only an end date and a source can be added, once each.
+- **Sources.** A version can cite its law, standing order, settlement or policy, and answers carry it. None of the 17 rules cites one yet: `npm run rules -- report`.
+- **The rule set hash covers how checks work** (`revision`), not only the rule files.
 
-## 3. Running it
+### 2B. Evidence
+- **Decision log** (`POLICY_STORE`): decision ID, app, question, day, rule, version, hash and yes/no/value/none/error. No attributes, context, amounts or staff IDs. Kept 365 days.
+- **Shadow runs** compare the HR system's outcome with the engine's and count matches by rule. A domain is ready at a site when its mismatches are all explained.
+
+### 3A. Changing rules
+- **States:** draft, in review, approved, released; or withdrawn. Only a draft can be edited.
+- **Two people.** Nobody who edited a change can approve it, and the approver must act for the owner of every rule in it.
+- **Checked four times** the same way: on demand, when sent, when approved, when released. A change whose rule was released again meanwhile, or whose start date passed, goes back.
+- **Dry run:** counts of people whose answer changes, by day; 1 to 4 people are hidden; nothing is stored.
+- **Releases never change.** Rolling back makes a new one. A rolled-back version keeps its number.
+- **Store and files.** With `POLICY_STORE`, files bring in the first release and the store holds the rules after that. `npm run export-rules` writes them back. New questions, facts and check cases stay in code and files. One service instance per store.
+
+### 2C. More domains
+Same recipe each time: question in the contract's catalogue; today's values as rules, with a golden file from the old code; shadow; switch; delete the old code.
+
+| Order | Domain | Needs |
+|---|---|---|
+| 1 | Take in `leave.shutdown`, `pay.*`, `tax.*` | The peer session's commit in One App |
+| 2 | Step-up threshold (₹25,000) | From One App: whether it means "from" or "above", and for which approvals |
+| 3 | Weekly offs and holidays per site | The HR adapter's current values |
+| 4 | Leave types, encashment, rules by state | HR and IR: policies, settlements, each site's state |
+| 5 | Claim limits, shift swap, PF withdrawal purposes | HR's rules |
+
+### 4. Access decisions
+Studio's scopes and "can this person approve this?" move to the engine, deny by default, first computed beside today's checks. Orbit X's cohorts ask the engine's questions.
+
+## 4. Running it
 ```bash
 npm test -w @one/policy                 # every rule's tests, the leave golden, the evaluator
+npm run rules -- check                  # what would stop these rules loading; also release, report
 npm run start -w @one/policy-engine     # :4100; POLICY_RULES_DIR, POLICY_KEY, POLICY_PORT
+POLICY_STORE=var/policy.db POLICY_ADMIN_KEY=… npm start   # with the log and rule changes (mkdir var first)
 POLICY_URL=http://127.0.0.1:4100 npm run dev -w @one/bff
 ```
-To change a rule, change its file and its tests, then run `npm test -w @one/policy`. Add a new version with dates rather than editing an old one, so past answers stay explainable.
+To change a rule in the files, change its file and its tests, run `npm test -w @one/policy`, then `npm run rules -- release` once its owner has approved it. Add a new version with dates rather than editing an old one, so past answers stay explainable.

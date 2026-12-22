@@ -12,8 +12,9 @@ The Policy Engine for One App: typed questions, rules as dated data with owners,
 - **Questions, not rules.** Callers ask from the catalogue in `packages/policy/src/questions.ts`. A new kind of question is code, reviewed like code; values and conditions are data.
 - **Contract first.** Every request and response shape is in `packages/contract/src/policy.ts`, shared byte for byte with One App. Change it first, then the engine, then One App. New fields get defaults so older callers still parse.
 - **Every answer explains itself:** value, rule id, version, dates and a reason in words. Never return a value without its rule, and never invent a default in code: `null` with "no rule covers this".
-- **Dated versions.** Never edit a released version; add one with `from` and `until`. Versions of one rule must not overlap.
+- **Dated versions.** Never edit a released version; add one with `from` and `until`. Versions of one rule must not overlap, and two rules must not tie. Never edit `_released.json` by hand.
 - **Tests live in the rule.** Every rule carries cases; the engine refuses to load if any fails. The 630-case golden in `packages/policy/test/fixtures` is the old leave behaviour.
+- **Changed what a check says?** Raise its `revision`, or callers keep cached answers.
 - **Fail closed.** No guessing when a rule is missing or the engine is down.
 - **Attributes in, never names.** Rules read attributes (site, kind of work, grade, shift, tenure). Never personal data in rules, logs or tests.
 - **Conditions stay small:** typed comparisons, not a scripting language.
@@ -25,6 +26,7 @@ The Policy Engine for One App: typed questions, rules as dated data with owners,
 npm install
 npm test             # rules, golden, evaluator, service
 npm run typecheck
+npm run rules -- check    # ties, gaps, edited versions; `release` records new versions, `report` lists missing sources
 npm start            # :4100
 ```
 

@@ -26,6 +26,8 @@ export const DecideRequest = z.object({
   /** The day the answer is for (YYYY-MM-DD): rules in force on that day decide. */
   asOf: IsoDate,
   questions: z.array(PolicyQuestion).min(1).max(50),
+  /** Which app is asking ("one-app", "orbit-x"), for the decision log. Never a person. */
+  caller: z.string().regex(/^[a-z][a-z0-9-]{1,39}$/).optional(),
 });
 export type DecideRequest = z.infer<typeof DecideRequest>;
 
@@ -39,6 +41,16 @@ export const RuleRef = z.object({
 });
 export type RuleRef = z.infer<typeof RuleRef>;
 
+/** Where a value comes from: a law, a standing order, a wage settlement, a company policy, or a system it was read from. */
+export const PolicySource = z.object({
+  kind: z.enum(["law", "standing-order", "settlement", "policy", "system"]),
+  document: z.string().min(3).max(200),
+  clause: z.string().max(80).nullable().default(null),
+  /** For a state's own law or rules: "Haryana". */
+  state: z.string().max(40).nullable().default(null),
+});
+export type PolicySource = z.infer<typeof PolicySource>;
+
 export const PolicyAnswer = z.object({
   q: z.string(),
   value: z.unknown(),
@@ -50,14 +62,18 @@ export const PolicyAnswer = z.object({
   uses: z.array(RuleRef).default([]),
   /** "unknown-question" or "bad-context"; the other answers still stand. */
   error: z.string().nullable().default(null),
+  /** What the rule's value is taken from; null when the rule doesn't cite anything yet. */
+  source: PolicySource.nullable().default(null),
 });
 export type PolicyAnswer = z.infer<typeof PolicyAnswer>;
 
 export const DecideResponse = z.object({
   asOf: IsoDate,
   answers: z.array(PolicyAnswer),
-  /** Changes whenever any rule changes, so a caller can cache answers safely. */
+  /** Changes whenever any rule, or how a check works, changes, so a caller can cache answers safely. */
   rulesetHash: z.string(),
+  /** Keep this with what was decided (a leave application, an approval): it finds the answer in the decision log. Null when the engine runs in-process. */
+  decisionId: z.string().nullable().default(null),
 });
 export type DecideResponse = z.infer<typeof DecideResponse>;
 
@@ -89,6 +105,9 @@ export const PolicyRuleSummary = z.object({
     approvedBy: z.string(),
     /** What changed from the version before. */
     note: z.string().nullable().default(null),
+    source: PolicySource.nullable().default(null),
+    /** Rules this version beats wherever both cover someone. */
+    overrides: z.array(z.string()).default([]),
   })),
   tests: z.number().int().nonnegative(),
   /** The checks themselves: these facts on this day give this answer, from this rule (or `by`; "none" for no rule). */
@@ -102,11 +121,11 @@ export const PolicyRuleSummary = z.object({
 });
 export type PolicyRuleSummary = z.infer<typeof PolicyRuleSummary>;
 
-/** A question the engine answers, from its catalogue. */
 /** A part of a lookup's answer that words can quote, such as the "hours" of "leave.notice". */
 export const PolicyValueField = z.object({ name: z.string(), label: z.string() });
 export type PolicyValueField = z.infer<typeof PolicyValueField>;
 
+/** A question the engine answers, from its catalogue. */
 export const PolicyQuestionInfo = z.object({
   id: z.string(), title: z.string(), yesNo: z.boolean(), context: z.array(z.string()),
   /** For lookups: the numbers and words in the answer that a text can quote. */
@@ -121,11 +140,149 @@ export type PolicyCatalogue = z.infer<typeof PolicyCatalogue>;
 export const PolicyWhy = z.object({ rule: RuleRef, reason: z.string() });
 export type PolicyWhy = z.infer<typeof PolicyWhy>;
 
+// ---- Evidence: the decision log and shadow runs ----
+
+/** One logged answer. It says what was decided and by which rule, never about whom: no attributes, no staff ID, no context. */
+export const PolicyDecisionRecord = z.object({
+  decisionId: z.string(),
+  at: z.string(),
+  caller: z.string().nullable(),
+  q: z.string(),
+  asOf: IsoDate,
+  ruleId: z.string().nullable(),
+  version: z.number().int().nullable(),
+  /** For a check: every rule it read, as "LV-NOTICE-PL v1". */
+  uses: z.array(z.string()),
+  rulesetHash: z.string(),
+  /** "yes", "no", "value" (a lookup that isn't yes or no), "none" (no rule covers it) or "error". */
+  outcome: z.enum(["yes", "no", "value", "none", "error"]),
+});
+export type PolicyDecisionRecord = z.infer<typeof PolicyDecisionRecord>;
+export const PolicyDecisionList = z.object({ decisions: z.array(PolicyDecisionRecord) });
+export type PolicyDecisionList = z.infer<typeof PolicyDecisionList>;
+
+/** Compare the engine with what the system of record did, without serving the engine's answer. */
+export const PolicyShadowRequest = z.object({
+  subject: PolicySubject,
+  asOf: IsoDate,
+  question: PolicyQuestion,
+  /** What the system of record gave: the whole value, or for an object just the parts to compare ({ ok: true }). */
+  actual: z.unknown(),
+});
+export type PolicyShadowRequest = z.infer<typeof PolicyShadowRequest>;
+export const PolicyShadowResult = z.object({ match: z.boolean(), answer: PolicyAnswer });
+export type PolicyShadowResult = z.infer<typeof PolicyShadowResult>;
+/** Shadow results so far, a line per question, deciding rule and rule set. A mismatch is something for the rule's owner to explain. */
+export const PolicyShadowSummary = z.object({
+  lines: z.array(z.object({ q: z.string(), ruleId: z.string().nullable(), version: z.number().int().nullable(), rulesetHash: z.string(), matched: z.number().int(), mismatched: z.number().int(), lastAt: z.string() })),
+});
+export type PolicyShadowSummary = z.infer<typeof PolicyShadowSummary>;
+
+// ---- Changing rules: draft, check, dry run, approve, release (Policy studio) ----
+
+/** Who is acting. The caller (Studio's BFF) has signed them in; the engine checks what they may do. */
+export const PolicyActor = z.object({
+  /** A staff ID, never a name. */
+  id: z.string().min(1).max(40),
+  can: z.array(z.enum(["draft", "approve", "release"])),
+  /** Rule owners they act for ("Leave policy, HR"); "*" for all. An approver must act for every owner a change touches. */
+  owners: z.array(z.string()).default([]),
+});
+export type PolicyActor = z.infer<typeof PolicyActor>;
+
+/** Rules as a change proposes them: each the whole rule, new versions included. Checked when asked, so half-written drafts can be saved. */
+const DraftRule = z.record(z.string(), z.unknown());
+export const PolicyChangeState = z.enum(["draft", "in-review", "approved", "released", "withdrawn"]);
+export type PolicyChangeState = z.infer<typeof PolicyChangeState>;
+
+export const PolicyChange = z.object({
+  id: z.string(),
+  title: z.string(),
+  why: z.string(),
+  state: PolicyChangeState,
+  rules: z.array(DraftRule),
+  /** Everyone who edited it. None of them may approve it. */
+  makers: z.array(z.string()),
+  approvedBy: z.string().nullable(),
+  releaseId: z.number().int().nullable(),
+  updatedAt: z.string(),
+  history: z.array(z.object({ at: z.string(), by: z.string(), what: z.string(), note: z.string().nullable() })),
+});
+export type PolicyChange = z.infer<typeof PolicyChange>;
+export const PolicyChangeList = z.object({ changes: z.array(PolicyChange) });
+export type PolicyChangeList = z.infer<typeof PolicyChangeList>;
+
+export const PolicyChangeSave = z.object({
+  actor: PolicyActor,
+  title: z.string().trim().min(3).max(120),
+  /** Why the rules change, for whoever approves it. */
+  why: z.string().trim().min(3).max(1000),
+  rules: z.array(DraftRule).min(1).max(100),
+});
+export type PolicyChangeSave = z.infer<typeof PolicyChangeSave>;
+
+export const PolicyChangeAction = z.object({
+  actor: PolicyActor,
+  action: z.enum(["submit", "approve", "return", "withdraw", "release"]),
+  note: z.string().trim().max(1000).optional(),
+});
+export type PolicyChangeAction = z.infer<typeof PolicyChangeAction>;
+
+/** Problems stop a change; warnings are for the approver to weigh. */
+export const PolicyChangeCheck = z.object({ problems: z.array(z.string()), warnings: z.array(z.string()) });
+export type PolicyChangeCheck = z.infer<typeof PolicyChangeCheck>;
+
+/** Who would this change affect? The caller sends counts of people by attributes, never people. Nothing is stored. */
+export const PolicyDryRunRequest = z.object({
+  population: z.array(z.object({ attributes: PolicySubject.shape.attributes, people: z.number().int().positive() })).min(1).max(20_000),
+  /** The days to compare; by default, each day a changed version starts, or stops. */
+  dates: z.array(IsoDate).min(1).max(12).optional(),
+});
+export type PolicyDryRunRequest = z.infer<typeof PolicyDryRunRequest>;
+export const PolicyDryRun = z.object({
+  effects: z.array(z.object({
+    q: z.string(),
+    context: z.record(z.string(), PolicyFact),
+    asOf: IsoDate,
+    before: z.unknown(), after: z.unknown(),
+    ruleBefore: z.string().nullable(), ruleAfter: z.string().nullable(),
+    /** How many people; null when it is 1 to 4, shown as "fewer than 5". */
+    people: z.number().int().nullable(),
+  })),
+});
+export type PolicyDryRun = z.infer<typeof PolicyDryRun>;
+
+/** A rule set that was made live. Never edited; going back makes a new one. */
+export const PolicyRelease = z.object({
+  id: z.number().int(),
+  kind: z.enum(["import", "change", "rollback"]),
+  at: z.string(),
+  by: z.string(),
+  rulesetHash: z.string(),
+  /** The change it came from, or the release it went back to. */
+  changeId: z.string().nullable(),
+  rolledBackTo: z.number().int().nullable(),
+  /** Why, for a rollback. */
+  note: z.string().nullable().default(null),
+  live: z.boolean(),
+});
+export type PolicyRelease = z.infer<typeof PolicyRelease>;
+export const PolicyReleaseList = z.object({ releases: z.array(PolicyRelease) });
+export type PolicyReleaseList = z.infer<typeof PolicyReleaseList>;
+export const PolicyRollbackRequest = z.object({ actor: PolicyActor, to: z.number().int().positive(), note: z.string().trim().min(3).max(1000) });
+export type PolicyRollbackRequest = z.infer<typeof PolicyRollbackRequest>;
+
 /** The Policy Engine's own API (apps/policy). Only the BFF's policy adapter calls it. */
 export const policyRoutes = {
   decide: "/v1/decide",
   rules: "/v1/rules",
   health: "/healthz",
+  shadow: "/v1/shadow",
+  /** From here on, only with the admin key. */
+  decisions: "/v1/decisions",
+  changes: "/v1/changes",
+  releases: "/v1/releases",
+  rollback: "/v1/releases/rollback",
 } as const;
 /** Header that carries the shared key when the engine is set to need one. */
 export const POLICY_KEY_HEADER = "x-policy-key";

@@ -1,0 +1,121 @@
+{
+  "ELG-EXH-NO": {
+    "1": {
+      "hash": "3509cd2b9987fe8d",
+      "until": null,
+      "source": null
+    }
+  },
+  "ELG-EXH-PLANT": {
+    "1": {
+      "hash": "ed3432160176be36",
+      "until": null,
+      "source": null
+    }
+  },
+  "EXH-CAP-01": {
+    "1": {
+      "hash": "ac888978922ee82b",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-ENT-PL": {
+    "1": {
+      "hash": "e1964809a9dfb12a",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-ENT-CL": {
+    "1": {
+      "hash": "99c169afa2f3a574",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-ENT-SL": {
+    "1": {
+      "hash": "9decea4fe97614cb",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-MAX-ANY": {
+    "1": {
+      "hash": "d92f76b23a28ca00",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-MAX-CL": {
+    "1": {
+      "hash": "5ec0192740bed296",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-NOTICE-ANY": {
+    "1": {
+      "hash": "baade22ac825e54d",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-NOTICE-PL": {
+    "1": {
+      "hash": "5230edbf6825439b",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-YEAR-01": {
+    "1": {
+      "hash": "35997fde57ee10cc",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-CARRY-ANY": {
+    "1": {
+      "hash": "dcd757875b7c46f0",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-CARRY-PL": {
+    "1": {
+      "hash": "09d774d4f3149425",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-RSN-ANY": {
+    "1": {
+      "hash": "6a6bbde875d294a9",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-RSN-PL": {
+    "1": {
+      "hash": "99f453353f6023c5",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-RSN-CL": {
+    "1": {
+      "hash": "2469ac453d954abf",
+      "until": null,
+      "source": null
+    }
+  },
+  "LV-RSN-SL": {
+    "1": {
+      "hash": "578be09a177b2ae9",
+      "until": null,
+      "source": null
+    }
+  }
+}

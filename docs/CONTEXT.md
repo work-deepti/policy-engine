@@ -64,11 +64,11 @@ quote them.
 1. **Subject facts.** The caller sends the person's attributes, with the same names as Studio audiences: `persona`, `locationId`, `locationKind`, `department`, `grade`, `shiftCode`, `language`, `tenure`. Plus `asOf`, a date.
 2. **Context** facts (`leaveType`) are added.
 3. **Covering rules.** A rule covers the question when its version in force on `asOf` has `when` conditions that all hold. A null fact is never "in" a list.
-4. **One winner.** Highest `priority`, then the most conditions (the more specific rule), then the lowest id. Same result every time.
+4. **One winner.** A rule that `overrides` another, then the highest `priority`, then the narrower rule. Rules this wouldn't settle don't load.
 5. **The answer** carries the rule, its version and dates, and the reason. A check lists every rule it used. If nothing covers the question the value is `null` and the reason says so. `unknown-question` and `bad-context` fail that answer only, never the batch.
 
 ### 3.3 Safety
-- **Refuses bad rules.** It won't load if a rule is malformed, an answer has the wrong shape, two versions of one rule are in force on the same day, or any rule's own test fails. The service won't start; One App's BFF won't start in embedded mode.
+- **Refuses bad rules.** It won't load if a rule is malformed, an answer has the wrong shape, two versions of one rule are in force on the same day, two rules tie, someone is left without an answer, a released version was edited, or any rule's own test fails. The service won't start; One App's BFF won't start in embedded mode.
 - **Fails closed.** Nothing is checked against a guess. In One App: without an answer, a leave preview or application returns 503 `unavailable` and balances can't be read; extra hours still list in the Inbox but can't be approved; a Studio placement aimed at a policy question stays hidden; an Ask HR answer quoting a rule says it can't answer.
 - **Holds no personal data.** Callers send attributes; `employeeId` is optional and only for the caller's audit. Rules never read it.
 
@@ -180,7 +180,7 @@ Facts worth remembering: SAP HCM mainstream maintenance ends 31 Dec 2027
 changing overtime caps, so rules must vary by state; DMN has no valid-from or
 valid-to; Cedar decides in microseconds but only allows or denies.
 
-The report finds three gaps in phase 1, all on the roadmap:
+The report found three gaps in phase 1. On 22 Dec ties were closed, sources got a place on every version (still to be filled in), and shadow runs were added to compare with real outcomes (`docs/policy/PLAN.md` 3):
 - **Ties are settled silently.** The engine picks the highest priority, then the
   most conditions, then the lowest rule id (`packages/policy/src/engine.ts`); the
   loader rejects overlaps only between versions of one rule. Because `when` is
@@ -194,6 +194,8 @@ no defined meaning, version immutability is a convention, and there is no
 coverage report.
 
 ## 8. Roadmap
+
+Current status is in `docs/policy/PLAN.md` 3; this table is the scope as first set on 14 Dec.
 
 | Phase | Status | Scope |
 |---|---|---|

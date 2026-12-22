@@ -7,5 +7,9 @@ every version with the dates it was in force, and carries its own tests.
 
 The engine refuses to load if any rule is malformed or any test fails, so a
 change here is checked by `npm test -w @one/policy` before it reaches anyone.
+Files that start with `_` are about the rules: `_facts.json` (the facts callers
+send, and the day from which everyone must have an answer), `_checks.json`
+(cases for checks) and `_released.json` (fingerprints of released versions;
+written by `npm run rules -- release`, never by hand).
 In phase 1 these files are edited by a developer with the rule's owner; the
 Policy studio (phase 3) gives owners drafts, simulation and maker-checker.

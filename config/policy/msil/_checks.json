@@ -1,0 +1,14 @@
+[
+  { "name": "Four days of privilege leave with 3 hours' notice", "q": "leave.check", "asOf": "2026-12-07",
+    "context": { "leaveType": "PL", "leaveLabel": "Privilege leave", "from": "2026-12-08", "days": 4, "hoursUntilStart": 3, "today": "2026-12-07" },
+    "expect": { "ok": false, "blockers": [{ "message": "Privilege leave of 3+ days needs 48 hours' notice, so shift handover can be confirmed.", "ruleId": "LV-NOTICE-PL" }] } },
+  { "name": "Sick leave from this morning", "q": "leave.check", "asOf": "2026-12-07",
+    "context": { "leaveType": "SL", "leaveLabel": "Sick leave", "from": "2026-12-07", "days": 1, "hoursUntilStart": -2, "today": "2026-12-07" },
+    "expect": { "ok": true, "blockers": [] } },
+  { "name": "Exactly at the quarter's cap", "q": "extraHours.check", "asOf": "2026-12-07",
+    "context": { "usedHours": 46, "hours": 4 },
+    "expect": { "within": true, "nearCap": true, "capHours": 50, "leftHours": 4, "leftAfter": 0, "overDay": false } },
+  { "name": "Past the quarter's cap", "q": "extraHours.check", "asOf": "2026-12-07",
+    "context": { "usedHours": 46, "hours": 6 },
+    "expect": { "within": false, "nearCap": false, "capHours": 50, "leftHours": 4, "leftAfter": 0, "overDay": false } }
+]

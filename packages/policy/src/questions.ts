@@ -4,6 +4,11 @@
 // what a rule means is worked out here, once, for every app that asks.
 import { z } from "zod";
 
+const isoDay = z.iso.date();
+const amount = z.number().nonnegative();
+/** A check can't be worked out without every rule it reads. */
+const uncovered = (what: string[]) => ({ value: null, reason: `No rule covers ${what.join(" or ")} for this person on this day, so this can't be checked.` });
+
 const reason = z.object({ code: z.string().min(1).max(12), label: z.string().min(2).max(60), needsDetails: z.boolean() });
 
 /** A lookup: one rule answers it. `fields` names the parts of its answer a text may quote ("hours" → "hours' notice"). */
@@ -12,7 +17,10 @@ export type Answered = { value: unknown; ruleId: string | null };
 export type Ask = (q: string, context?: Record<string, unknown>) => Answered;
 export type Check = {
   kind: "check"; title: string; context: readonly string[]; uses: readonly string[];
-  /** Returns the value and, when one rule settled it, that rule's ID. */
+  /** Raise this whenever `run` changes what it says: it is part of the rule set's hash, so callers drop cached answers. */
+  revision: number;
+  /** What each context fact must be. Anything else is "bad-context", never a guess. */
+  input: z.ZodType;
   run: (ctx: Record<string, unknown>, ask: Ask) => { value: unknown; reason: string };
 };
 export type Question = Lookup | Check;
@@ -39,24 +47,26 @@ export const QUESTIONS: Record<string, Question> = {
   "leave.check": {
     kind: "check", title: "Whether a leave request meets the leave rules", uses: ["leave.year", "leave.maxDays", "leave.notice"],
     context: ["leaveType", "leaveLabel", "from", "days", "hoursUntilStart", "today"],
+    revision: 2,
+    input: z.object({ leaveType: z.string().min(1), leaveLabel: z.string(), from: isoDay, days: amount, hoursUntilStart: z.number(), today: isoDay }),
     run(ctx, ask) {
       const type = str(ctx.leaveType), label = str(ctx.leaveLabel) || type, from = str(ctx.from), today = str(ctx.today);
       const days = num(ctx.days), until = num(ctx.hoursUntilStart);
       const blockers: { message: string; ruleId: string | null }[] = [];
-      const year = ask("leave.year");
-      const y = year.value as { startsOn: string; backdateWithinYear: boolean } | null;
-      if (y && /^\d{4}-\d{2}-\d{2}$/.test(today) && from && from < today) {
+      const year = ask("leave.year"), max = ask("leave.maxDays", { leaveType: type }), notice = ask("leave.notice", { leaveType: type });
+      const missing = [year.value ? "" : "the leave year", max.value ? "" : "the most days at a time", notice.value ? "" : "the notice needed"].filter(Boolean);
+      if (missing.length) return uncovered(missing);
+      const y = year.value as { startsOn: string; backdateWithinYear: boolean };
+      if (from < today) {
         const thisYear = `${today.slice(0, 4)}-${y.startsOn}`;
         const start = thisYear <= today ? thisYear : `${Number(today.slice(0, 4)) - 1}-${y.startsOn}`;
         if (!y.backdateWithinYear) blockers.push({ message: `${label} can't start in the past.`, ruleId: year.ruleId });
         else if (from < start) blockers.push({ message: `Leave can be applied for any day from ${day(start)}. Earlier leave years are closed.`, ruleId: year.ruleId });
       }
-      const max = ask("leave.maxDays", { leaveType: type });
-      const maxDays = (max.value as { days: number | null } | null)?.days ?? null;
+      const maxDays = (max.value as { days: number | null }).days;
       if (maxDays !== null && days > maxDays) blockers.push({ message: `${label} is up to ${maxDays} days at a time.`, ruleId: max.ruleId });
-      const notice = ask("leave.notice", { leaveType: type });
-      const n = notice.value as { fromDays: number | null; hours: number | null } | null;
-      if (n?.hours && (n.fromDays === null || days >= n.fromDays) && until < n.hours)
+      const n = notice.value as { fromDays: number | null; hours: number | null };
+      if (n.hours && (n.fromDays === null || days >= n.fromDays) && until < n.hours)
         blockers.push({ message: `${label}${n.fromDays ? ` of ${n.fromDays}+ days` : ""} needs ${n.hours} hours' notice, so shift handover can be confirmed.`, ruleId: notice.ruleId });
       return {
         value: { ok: blockers.length === 0, blockers },
@@ -71,6 +81,8 @@ export const QUESTIONS: Record<string, Question> = {
   "extraHours.check": {
     kind: "check", title: "Whether extra hours fit the quarter's cap", uses: ["extraHours.limits"],
     context: ["usedHours", "hours"],
+    revision: 2,
+    input: z.object({ usedHours: amount, hours: amount }),
     run(ctx, ask) {
       const limits = ask("extraHours.limits");
       const l = limits.value as { quarterCap: number; nearCapFrom: number; maxPerDay: number } | null;
