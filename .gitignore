@@ -17,3 +17,5 @@ apps/builder/upload/files.js
 apps/builder/upload/company.js
 apps/builder/access/engine.js
 apps/builder/access/people.js
+apps/builder/console/engine.js
+apps/builder/console/company.js

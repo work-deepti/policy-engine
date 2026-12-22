@@ -101,3 +101,9 @@ P10. **Access is asked like policy** (22 Dec, owner: this began with the busines
     - **Unknown stays closed.** If a link isn't known, what depends on it is closed, and the answer says what is missing.
     - **Closed with a reason.** The answer says what a rule wanted and didn't get ("only when the person is in their business unit").
     - **Not yet:** filtering a list of people, purpose ("for payroll"), time-bound assignments checked by the engine (the caller sends today's), and enforcing at the gateway. No tenant has access rules yet.
+
+P11. **Maintain, change, impact: one console** (22 Dec, owner: show how policies are kept, how one is changed, and what the change does, with no app touched).
+    - **Rule book:** every policy on one page each, with its lines, dates, owners and releases. It is the engine's own `pages`, not a copy.
+    - **Change:** a new value or an exception for a business unit, site or level, with a start date and a reason. It goes through the same code as an uploaded policy (`toChange`), so it gets a new dated version, a test, and the engine's refusal in words when two rules would clash.
+    - **Impact, before release:** how many people get a different answer, by business unit and level, and what One App, Ask HR, WhatsApp, the kiosk and a form's check would say before and after, for one person. All of it is the engine asked twice, with and without the change.
+    - **A model for Studio.** The page keeps its releases in the browser and plays both approvers. The service already has the real workflow (`/v1/changes`); Studio's pages should follow this shape.

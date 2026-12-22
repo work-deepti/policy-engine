@@ -267,7 +267,8 @@ export function toChange(reading: Reading, opts: ReadOptions): ReadResult {
       approvedBy: opts.owner,
       source: { kind: "policy", document: cut(opts.document.length > 2 ? opts.document : "Uploaded policy", 200), clause: r.clause ? cut(tidy(r.clause), 80) : null, state: null },
     };
-    const title = cut(`${q.title}: ${whoWords(when, factsWith(all, { topics: [], words })).toLowerCase()}`, 80);
+    const people = whoWords(when, factsWith(all, { topics: [], words }));
+    const title = cut(`${q.title}: ${people.charAt(0).toLowerCase()}${people.slice(1)}`, 80);
     const card = (ruleId: string, n: number, state: ReadCard["state"], before: string | null): ReadCard => ({
       ruleId, version: n, topic: r.topic, topicTitle: q.title, from: index, who: whoWords(when.filter((c) => !q.context.includes(c.fact)), factsWith(all, { topics: [], words })),
       about: when.flatMap((c) => (q.context.includes(c.fact) && c.op === "in" ? [c.values.map((v) => all.facts[c.fact]!.values![String(v)] ?? String(v)).join(", ")] : [])).join(" · ") || null, does: doesWords(q, version), reason: version.reason, quote: r.quote, place, state, before, look,

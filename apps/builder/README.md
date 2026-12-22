@@ -26,3 +26,10 @@ To try it: build, copy the example, then `npx serve apps/builder/page` or any st
 
 - `access/access.js` turns the rules on the page into engine rules for `access.rights` and asks the real engine (`src/access.ts`, bundled to `access/engine.js`).
 - `access/people.js` is the company it opens with, and isn't public: copy `people.example.js`.
+
+## Policy engine console
+
+`console/` is the whole story on one page: the rule book of every policy, a change to one of them, and the impact before it is released.
+
+- `console/console.js` is the page. It uses the upload page's bundle (`console/engine.js` is a copy), so a change goes through the same `toChange` as an uploaded policy.
+- `console/company.js` is the upload page's company plus made-up headcounts, and isn't public: copy `company.example.js`.
