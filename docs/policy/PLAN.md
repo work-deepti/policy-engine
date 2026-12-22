@@ -104,6 +104,7 @@ The HR adapter keeps the system of record's own checks: the leave types it offer
 Everything follows one loop: **a rule is drafted, checked, dry-run, approved by its owner and released; apps ask; answers are logged; shadow runs show where reality differs; the owner fixes the rule.**
 
 ## 3. Phases
+The end state these phases lead to is in `SYSTEM-DESIGN.md`: policy services on MuleSoft over the engine, with access control and analytics (decision P12).
 
 | Phase | Status |
 |---|---|

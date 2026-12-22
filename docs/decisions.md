@@ -112,3 +112,11 @@ P11. **Maintain, change, impact: one console** (22 Dec, owner: show how policies
     - **Include and exclude.** An exception says who it covers as conditions that must all hold: include these business units, sites or levels, exclude those. They are the engine's own `in` and `notIn`, shown as chips wherever a rule is listed.
     - **Versions are visible.** Each rule shows its version and history, the rule book can be seen as of any date, and each release shows its rule set's fingerprint.
     - **Real names in the console** (owner, 22 Dec). The console's company file is in the repo and on the Pages site, after being told the site stays open to anyone with the link even once the repo is private. No people are named; real policies are still not loaded.
+
+P12. **The end state: policy services on MuleSoft, engine on premise** (owner, 22 Dec; first draft in `docs/policy/SYSTEM-DESIGN.md`).
+    - **Applications send an employee ID.** The platform looks the person's facts up from the HR master; the engine still sees attributes only, and logs no person.
+    - **Three kinds of caller:** employee and manager apps (live), back office and payroll (bulk), shop-floor systems (live, with answers that can be reused for a set time).
+    - **Central and local ownership.** Central HR owns global policies and the limits; business unit or plant HR writes local ones inside them. Each has a maker and a checker.
+    - **Strict or tolerant, per policy.** Strict ones block when the service can't be reached; tolerant ones use the last known answer for a short time.
+    - **Rules, checks and simple maths.** Pay calculations stay in payroll.
+    - **MuleSoft is the front door** (application registry, limits, call analytics) and holds no policy logic. Analytics joins its calls with the engine's decisions.
