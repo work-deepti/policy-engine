@@ -67,10 +67,10 @@ main{display:grid;grid-template-columns:264px minmax(0,1fr) 312px;gap:14px;paddi
 #settings,#when{display:flex;flex-wrap:wrap;gap:4px}
 #settings button,#when button{padding:0 14px;min-height:40px;border-radius:12px;color:#C9CBF0;font-weight:600;font-size:14px}
 #settings button:hover,#when button:hover{background:#ffffff1f;color:#fff}
-#settings [aria-pressed=true]{background:#fff;color:var(--night)}
+#settings button[aria-pressed=true],#settings button[aria-pressed=true]:hover{background:#fff;color:var(--night)}
 #when{background:#ffffff14;border-radius:14px;padding:3px}
 #when button{min-height:36px;border-radius:11px}
-#when [aria-pressed=true]{background:var(--indigo);color:#fff;box-shadow:inset 0 0 0 1px #ffffff33}
+#when button[aria-pressed=true],#when button[aria-pressed=true]:hover{background:var(--indigo);color:#fff;box-shadow:inset 0 0 0 1px #ffffff33}
 .scroll{overflow-x:auto;margin:0 -4px;padding:0 4px 4px}
 #map{display:grid;grid-template-columns:44px repeat(var(--n),minmax(68px,1fr));gap:4px;min-width:600px;user-select:none}
 .unit,.place,.level{border-radius:10px;color:#C9CBF0;font-size:13px;line-height:1.2}
@@ -100,7 +100,7 @@ main{display:grid;grid-template-columns:264px minmax(0,1fr) 312px;gap:14px;paddi
 .scopes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .scopes button,.seg button{border:1px solid var(--line2);background:#fff;border-radius:12px;padding:0 13px;min-height:42px;font-size:14px;font-weight:500}
 .scopes button:hover,.seg button:hover{background:var(--tint);border-color:var(--indigo)}
-.scopes [aria-pressed=true],.seg [aria-pressed=true],.order [aria-pressed=true]{background:var(--night);color:#fff;border-color:var(--night)}
+.scopes button[aria-pressed=true],.scopes button[aria-pressed=true]:hover,.seg button[aria-pressed=true],.seg button[aria-pressed=true]:hover,.order button[aria-pressed=true],.order button[aria-pressed=true]:hover{background:var(--night);color:#fff;border-color:var(--night)}
 .seg{display:flex;flex-wrap:wrap;gap:5px}
 .num{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#fff}
 .num:focus-within{border-color:var(--indigo);box-shadow:0 0 0 1px var(--indigo)}
