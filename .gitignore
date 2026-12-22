@@ -15,3 +15,5 @@ apps/builder/page/scenario.js
 apps/builder/upload/engine.js
 apps/builder/upload/files.js
 apps/builder/upload/company.js
+apps/builder/access/engine.js
+apps/builder/access/people.js

@@ -92,3 +92,12 @@ P9. **Upload a policy; apps pick it up without a code change** (22 Dec, owner's 
     - **Claude reads, code checks.** Claude only turns text into a list of lines with quotes. Plain code then finds each quote in the document, checks the number is in it, matches people to known facts, updates a live rule where one exists, writes the tests, and lets the engine refuse ties and gaps. Anything it can't confirm is marked for a person. Scans have no text to compare with, so every line is.
     - **Silence isn't an answer.** People a document doesn't cover get "not stated", and live rules it doesn't mention stay unless someone ends them.
     - **"Whatever their level"** makes a line name the rules it beats (`overrides`), so the company's usual order doesn't undo it.
+
+P10. **Access is asked like policy** (22 Dec, owner: this began with the business unit merger, and is now planned for every app on the one platform).
+    - **One question for every app:** may this person see or do this with that person's data? `POST /v1/access` answers for each kind of data on a screen, with the reason and the rule. Nothing is open unless a rule opens it.
+    - **Access rules are ordinary rules** for `access.rights`: dated, tested, approved by two people, released and rolled back like any other. A rule adds what is open (`add`); a rule that takes away (`remove`, new) holds whatever added it, as with pay and medical records.
+    - **Few roles, scope from attributes.** A rule names a role and how the two people are linked: it is their own data, the person reports to them, or the person is in their business unit, site or division (their own, or the ones they are assigned to cover). The engine works the links out from both people's attributes; the caller reads the reporting lines.
+    - **Reporting gives approval only.** A manager in another business unit can approve a team member's request and sees nothing else, because the rule for the rest asks for the same business unit.
+    - **Unknown stays closed.** If a link isn't known, what depends on it is closed, and the answer says what is missing.
+    - **Closed with a reason.** The answer says what a rule wanted and didn't get ("only when the person is in their business unit").
+    - **Not yet:** filtering a list of people, purpose ("for payroll"), time-bound assignments checked by the engine (the caller sends today's), and enforcing at the gateway. No tenant has access rules yet.

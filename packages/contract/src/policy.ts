@@ -94,6 +94,8 @@ export type PolicyCondition = z.infer<typeof PolicyCondition>;
 export const PolicyChanges = z.object({
   set: z.record(z.string(), z.unknown()).optional(),
   add: z.array(z.unknown()).min(1).optional(),
+  /** Taken out of a list whatever added them: a line that always holds. */
+  remove: z.array(z.unknown()).min(1).optional(),
   atMost: z.record(z.string(), z.number()).optional(),
   atLeast: z.record(z.string(), z.number()).optional(),
 });
@@ -232,6 +234,49 @@ export const PolicyOverview = z.object({
   asksMore: z.array(z.string()),
 });
 export type PolicyOverview = z.infer<typeof PolicyOverview>;
+/**
+ * Access (docs/decisions.md, P10): may this person see or do this with that
+ * person's data? Nothing is open unless a rule opens it. Never a name: the
+ * caller sends both people's attributes, and how the reporting lines link them.
+ */
+export const PolicyAccessAction = z.enum(["view", "edit", "approve", "start"]);
+export type PolicyAccessAction = z.infer<typeof PolicyAccessAction>;
+export const PolicyAccessRequest = z.object({
+  /** Who is asking: their roles, their own attributes, and what they are assigned to cover on the day ({ division: ["PROD"] }). */
+  actor: z.object({
+    roles: z.array(z.string().min(1).max(40)).min(1).max(12),
+    attributes: PolicySubject.shape.attributes.default({}),
+    covers: z.record(z.string(), z.array(z.string().max(80)).max(200)).default({}),
+  }),
+  /** Whose data it is. */
+  target: z.object({ attributes: PolicySubject.shape.attributes }),
+  /** It is the asker's own data. */
+  self: z.boolean().default(false),
+  /** The person reports to the asker, by the reporting lines on the day. */
+  reports: z.boolean().default(false),
+  /** The kinds of data on the screen ("leave", "pay"), from the tenant's words. */
+  data: z.array(z.string().min(1).max(40)).min(1).max(40),
+  asOf: IsoDate,
+  caller: DecideRequest.shape.caller,
+});
+export type PolicyAccessRequest = z.infer<typeof PolicyAccessRequest>;
+export const PolicyAccessRight = z.object({
+  data: z.string(),
+  /** Empty: closed. */
+  can: z.array(PolicyAccessAction),
+  /** The rules that opened it, or what keeps it closed, in words. */
+  reason: z.string(),
+  rules: z.array(RuleRef),
+  /** What a rule that always holds took away. */
+  refused: z.array(z.object({ action: PolicyAccessAction, rule: RuleRef, reason: z.string() })).default([]),
+  /** Facts that aren't known and would change the answer; until they are, what depends on them stays closed. */
+  needs: z.array(z.string()).default([]),
+});
+export type PolicyAccessRight = z.infer<typeof PolicyAccessRight>;
+/** In the decision log each kind of data is one line, with `q` "access.rights:<data>". */
+export const PolicyAccess = z.object({ asOf: IsoDate, rulesetHash: z.string(), decisionId: z.string().nullable().default(null), rights: z.array(PolicyAccessRight) });
+export type PolicyAccess = z.infer<typeof PolicyAccess>;
+
 export const PolicyPageList = z.object({ asOf: IsoDate, rulesetHash: z.string(), pages: z.array(PolicyPage) });
 export type PolicyPageList = z.infer<typeof PolicyPageList>;
 
@@ -386,6 +431,7 @@ export const policyRoutes = {
   rules: "/v1/rules",
   pages: "/v1/pages",
   overview: "/v1/overview",
+  access: "/v1/access",
   health: "/healthz",
   shadow: "/v1/shadow",
   /** From here on, only with the admin key. */

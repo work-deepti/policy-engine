@@ -7,8 +7,8 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import Fastify from "fastify";
 import {
-  DecideRequest, IsoDate, PolicyChangeAction, PolicyChangeSave, PolicyDryRunRequest, PolicyOverviewRequest, PolicyRollbackRequest, PolicyShadowRequest,
-  POLICY_KEY_HEADER, policyRoutes, type DecideResponse, type PolicyAnswer, type PolicyOverview, type PolicyDecisionRecord,
+  DecideRequest, IsoDate, PolicyAccessRequest, PolicyChangeAction, PolicyChangeSave, PolicyDryRunRequest, PolicyOverviewRequest, PolicyRollbackRequest, PolicyShadowRequest,
+  POLICY_KEY_HEADER, policyRoutes, type DecideResponse, type PolicyAccess, type PolicyAnswer, type PolicyOverview, type PolicyDecisionRecord,
 } from "@one/contract";
 import { canon, type Engine } from "@one/policy";
 import type { z } from "zod";
@@ -101,6 +101,10 @@ export function buildPolicyApp(fixed: Engine, opts: PolicyAppOptions = {}) {
   });
   app.post(policyRoutes.overview, async (req): Promise<PolicyOverview> => {
     const body = read(PolicyOverviewRequest, req.body), { answers, ...res } = engine().overview(body);
+    return { ...res, decisionId: logged(body.caller, { ...res, answers }, (e) => req.log.error(e, "decision not logged")) };
+  });
+  app.post(policyRoutes.access, async (req): Promise<PolicyAccess> => {
+    const body = read(PolicyAccessRequest, req.body), { answers, ...res } = engine().access(body);
     return { ...res, decisionId: logged(body.caller, { ...res, answers }, (e) => req.log.error(e, "decision not logged")) };
   });
 

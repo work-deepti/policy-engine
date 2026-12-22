@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { DecideResponse, PolicyCatalogue } from "@one/contract";
+import { DecideResponse, PolicyAccess, PolicyCatalogue } from "@one/contract";
 import { loadEngine } from "@one/policy";
 import { buildPolicyApp } from "../src/app.ts";
 
@@ -23,6 +23,12 @@ describe("Policy Engine service", () => {
     const cat = PolicyCatalogue.parse((await app.inject({ url: "/v1/rules" })).json());
     assert.ok(cat.questions.some((q) => q.id === "eligibility.extraHours" && q.yesNo));
     assert.ok(cat.rules.some((r) => r.id === "EXH-CAP-01"));
+  });
+
+  test("answers an access question; with no access rules, everything is closed", async () => {
+    const res = await buildPolicyApp(engine).inject({ method: "POST", url: "/v1/access", payload: { actor: { roles: ["manager"] }, target: { attributes: { locationKind: "office" } }, reports: true, data: ["leave"], asOf: "2026-12-07" } });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(PolicyAccess.parse(res.json()).rights.map((r) => [r.data, r.can]), [["leave", []]]);
   });
 
   test("refuses a malformed request", async () => {

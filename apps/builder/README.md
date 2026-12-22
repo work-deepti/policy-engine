@@ -19,3 +19,10 @@ To try it: build, copy the example, then `npx serve apps/builder/page` or any st
 - `src/upload.ts` is the reader's checks and the engine, with msil's rules as the ones already live. Bundled to `upload/engine.js`.
 - `upload/upload.js` is the page. Reading a new file uses Claude through `window.claude`, which exists only when the page is opened as an artifact; "Try the sample policy" works anywhere.
 - `upload/company.js` is the company it opens with, and isn't public: copy `company.example.js`.
+
+## Access preview
+
+`access/` shows one employee's page in One App as five different people, with the reason for everything open or hidden, and access rules you can change.
+
+- `access/access.js` turns the rules on the page into engine rules for `access.rights` and asks the real engine (`src/access.ts`, bundled to `access/engine.js`).
+- `access/people.js` is the company it opens with, and isn't public: copy `people.example.js`.

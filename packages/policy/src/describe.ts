@@ -45,8 +45,8 @@ function does(q: Lookup, v: RuleVersion): string {
   const part = (k: string) => cap(q.fields[k] ?? human(k));
   const each = (o: Record<string, unknown> | undefined, how = "") => Object.entries(o ?? {}).map(([k, x]) => `${part(k)}: ${how}${valueWords(q, k, x)}`);
   if (!v.changes) return v.gives && typeof v.gives === "object" && !Array.isArray(v.gives) ? each(v.gives as Record<string, unknown>).join(" · ") : words(v.gives);
-  const { set, add, atMost, atLeast } = v.changes;
-  return [...each(set), ...(add ? [`Also ${words(add)}`] : []), ...each(atMost, "never more than "), ...each(atLeast, "never less than ")].join(" · ");
+  const { set, add, remove, atMost, atLeast } = v.changes;
+  return [...each(set), ...(add ? [`Also ${words(add)}`] : []), ...(remove ? [`Never ${words(remove)}`] : []), ...each(atMost, "never more than "), ...each(atLeast, "never less than ")].join(" · ");
 }
 
 const ORDER = { usual: 0, exception: 1, limit: 2 } as const;

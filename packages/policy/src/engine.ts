@@ -3,8 +3,9 @@
 // exceptions that cover this person on the day, and the limits, so the same
 // question always gets the same answer. A check runs its lookups the
 // same way, and has no answer if any of them has none.
-import type { DecideRequest, DecideResponse, PolicyAdditions, PolicyAnswer, PolicyCatalogue, PolicyFact, PolicyOverview, PolicyOverviewRequest, PolicyPageList, RuleRef } from "@one/contract";
+import type { DecideRequest, DecideResponse, PolicyAccess, PolicyAccessRequest, PolicyAdditions, PolicyAnswer, PolicyCatalogue, PolicyFact, PolicyOverview, PolicyOverviewRequest, PolicyPageList, RuleRef } from "@one/contract";
 import { z } from "zod";
+import { ACCESS, accessFacts, rightsOf } from "./access.ts";
 import { findTies, findUnknownWords, workOutAll, type FactList } from "./analysis.ts";
 import { describePages, labelOf, valueWords } from "./describe.ts";
 import { look, partsOf, type Looked } from "./page.ts";
@@ -35,7 +36,9 @@ function badChanges(q: Lookup, { changes = {} }: RuleVersion): string[] {
   const out: string[] = [], parts = partsOf(q);
   const item = q.value instanceof z.ZodArray ? (q.value.element as z.ZodType) : null;
   if (changes.add && !item) out.push('"add" is for answers that are a list');
+  if (changes.remove && !item) out.push('"remove" is for answers that are a list');
   if (item) for (const x of changes.add ?? []) if (!item.safeParse(x).success) out.push(`${JSON.stringify(x)} can't be added to this list`);
+  if (item) for (const x of changes.remove ?? []) if (!item.safeParse(x).success) out.push(`${JSON.stringify(x)} is never in this list, so it can't be removed`);
   for (const [how, given] of [["set", changes.set], ["atMost", changes.atMost], ["atLeast", changes.atLeast]] as const) for (const [part, x] of Object.entries(given ?? {})) {
     const schema = parts && Object.hasOwn(parts, part) ? parts[part]! : null;
     if (!schema) out.push(`"${part}" isn't part of this answer${parts ? ` (${Object.keys(parts).join(", ")})` : "; give the whole answer instead"}`);
@@ -48,6 +51,7 @@ function badChanges(q: Lookup, { changes = {} }: RuleVersion): string[] {
 export function checkRules(rules: readonly Rule[], facts: FactList | null = null, questions: Questions = QUESTIONS): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
+  facts = accessFacts(facts);
   for (const r of rules) {
     if (seen.has(r.id)) out.push(`${r.id}: the ID is used twice.`);
     seen.add(r.id);
@@ -81,7 +85,7 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
   const added = addsNothing(opts.additions) ? null : opts.additions!;
   const unusable = added ? badAdditions(added, opts.facts ?? null) : [];
   if (unusable.length) throw new RuleSetError(unusable);
-  const questions = questionsWith(added), list = factsWith(opts.facts ?? null, added);
+  const questions = questionsWith(added), list = accessFacts(factsWith(opts.facts ?? null, added));
   const problems = checkRules(rules, list, questions);
   if (problems.length) throw new RuleSetError(problems);
   const byQuestion = new Map<string, Rule[]>();
@@ -135,6 +139,7 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
     overview({ subject, asOf }: PolicyOverviewRequest): PolicyOverview & { answers: PolicyAnswer[] } {
       const out: PolicyOverview & { answers: PolicyAnswer[] } = { asOf, rulesetHash, decisionId: null, policies: [], asksMore: [], answers: [] };
       for (const q of byQuestion.keys()) {
+        if (q === ACCESS) continue; // asked through `access`, about two people
         const question = questions[q] as Lookup, choices = question.context.map((k) => list?.facts[k]?.values ?? null);
         if (choices.some((c) => !c) || choices.reduce((n, c) => n * Object.keys(c!).length, 1) > 200) { out.asksMore.push(q); continue; }
         let asked: { context: Record<string, PolicyFact>; about: string[] }[] = [{ context: {}, about: [] }];
@@ -151,6 +156,12 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
         if (lines.length) out.policies.push({ q, title: question.title, lines });
       }
       return out;
+    },
+    /** What someone may do with each kind of someone's data. `answers` is for the decision log. */
+    access(req: PolicyAccessRequest): PolicyAccess & { answers: PolicyAnswer[] } {
+      const rights = rightsOf(req, (facts) => find(ACCESS, facts, req.asOf, "unknown"), byQuestion.get(ACCESS) ?? [], list);
+      const answers = rights.map((r): PolicyAnswer => ({ q: `${ACCESS}:${r.data}`, value: r.can.length ? r.can : null, rule: r.rules.at(-1) ?? null, reason: r.reason, uses: r.rules, error: null, source: null, needs: r.needs }));
+      return { asOf: req.asOf, rulesetHash, decisionId: null, rights, answers };
     },
     /** Every rule's own tests, and the tenant's cases for checks; each failure in words. A fact a test leaves out is one no exception names; null is one that isn't known. */
     runTests(): string[] {

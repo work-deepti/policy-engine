@@ -2,7 +2,7 @@
 // answered by one rule: the one in force for this person on the day. A check
 // applies several lookups to facts the caller sends (dates, hours used), so
 // what a rule means is worked out here, once, for every app that asks.
-import type { PolicyTopic } from "@one/contract";
+import { PolicyAccessAction, type PolicyTopic } from "@one/contract";
 import { z } from "zod";
 
 const isoDay = z.iso.date();
@@ -112,6 +112,9 @@ export const QUESTIONS: Record<string, Question> = {
   "calendar.holidays": lookup("Holidays", [], z.array(z.object({ date: isoDay, name: z.string().min(2).max(60) })).refine(unique((h: { date: string }) => h.date), "A day is in the list twice.")),
   // `amountInr` is 0 for a request that isn't about money.
   "approvals.steps": lookup("Who approves a request, in order", ["request", "amountInr"], z.array(z.object({ role: z.string().regex(/^[a-z][a-z-]{1,39}$/), label: z.string().min(2).max(60) })).min(1).refine(unique((s: { role: string }) => s.role), "A step is in the list twice.")),
+
+  // --- Access: asked through the engine's `access`, which works out how the two people are linked (access.ts) ---
+  "access.rights": lookup("What someone may do with a kind of someone's data", ["data"], z.array(PolicyAccessAction)),
 
   // --- Eligibility (yes or no): Studio can aim a placement at these ---
   "eligibility.extraHours": lookup("Can claim extra hours", [], z.boolean(), {}, true),

@@ -5,11 +5,12 @@
   "type": "module",
   "description": "The visual policy builder: a page that writes rules and answers with the real engine.",
   "scripts": {
-    "build": "npm run build:builder && npm run build:upload",
+    "build": "npm run build:builder && npm run build:upload && npm run build:access",
     "typecheck": "tsc --noEmit -p .",
     "test": "tsx --test test/*.test.ts",
     "build:builder": "esbuild src/engine.ts --bundle --format=iife --global-name=PolicyEngine --alias:node:crypto=./src/no-crypto.ts --outfile=page/engine.js --minify --log-level=warning",
-    "build:upload": "esbuild src/upload.ts --bundle --format=iife --global-name=PolicyUpload --alias:node:crypto=./src/page-crypto.ts --outfile=upload/engine.js --minify --log-level=warning && esbuild src/files.ts --bundle --format=iife --global-name=PolicyFiles --outfile=upload/files.js --minify --log-level=warning --define:import.meta.url='\"\"'"
+    "build:upload": "esbuild src/upload.ts --bundle --format=iife --global-name=PolicyUpload --alias:node:crypto=./src/page-crypto.ts --outfile=upload/engine.js --minify --log-level=warning && esbuild src/files.ts --bundle --format=iife --global-name=PolicyFiles --outfile=upload/files.js --minify --log-level=warning --define:import.meta.url='\"\"'",
+    "build:access": "esbuild src/access.ts --bundle --format=iife --global-name=PolicyAccess --alias:node:crypto=./src/page-crypto.ts --outfile=access/engine.js --minify --log-level=warning"
   },
   "dependencies": {
     "@one/contract": "0.0.0",

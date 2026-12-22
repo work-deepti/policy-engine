@@ -18,6 +18,7 @@ The Policy Engine for One App: typed questions, rules as dated data with owners,
 - **Tests live in the rule.** Every rule carries cases; the engine refuses to load if any fails. The 630-case golden in `packages/policy/test/fixtures` is the old leave behaviour.
 - **Changed what a check says?** Raise its `revision`, or callers keep cached answers.
 - **Claude reads, code checks, people decide.** A rule read from a document keeps its quote; `reading.ts` checks the quote and the numbers against the text, and nothing goes live without two people.
+- **Access is closed unless a rule opens it.** Access rules are rules for `access.rights` (P10): they add what is open, and one that removes always holds. How two people are linked is worked out in `access.ts`, never sent as a guess.
 - **Fail closed.** No guessing when a rule is missing or the engine is down.
 - **Attributes in, never names.** Rules read attributes (site, kind of work, grade, shift, tenure). Never personal data in rules, logs or tests.
 - **Conditions stay small:** typed comparisons, not a scripting language.

@@ -9,3 +9,4 @@ export * from "./released.ts";
 export * from "./dryrun.ts";
 export * from "./topics.ts";
 export * from "./reading.ts";
+export * from "./access.ts";

@@ -154,7 +154,8 @@ Same recipe each time: a topic, or a question in the catalogue when something mu
 | 5 | Claim limits, shift swap, PF withdrawal purposes | HR's rules |
 
 ### 4. Access decisions
-Studio's scopes and "can this person approve this?" move to the engine, deny by default, first computed beside today's checks. Orbit X's cohorts ask the engine's questions.
+- **Built (P10):** `/v1/access`, the question `access.rights`, `remove` for rules that always hold, and links worked out in `packages/policy/src/access.ts`. A preview of one One App screen seen by five people is in `apps/builder/access`.
+- **Next:** the company's roles and kinds of data in msil's `_facts.json` with its first access rules; "who can this person see?" for lists; the gateway asking on every call; Studio's scopes moved over, first computed beside today's checks. Orbit X's cohorts ask the engine's questions.
 
 ## 4. Running it
 ```bash

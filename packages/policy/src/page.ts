@@ -2,7 +2,7 @@
 // usual answer, exceptions that say only what they change, and limits that
 // always hold. For one person on one day:
 // 1. each value comes from the line that wins among those that set it;
-// 2. lists get every line's additions;
+// 2. lists get every line's additions, less what any line removes;
 // 3. a "most" or "least" holds whatever set the value.
 // A fact that isn't known is tried as everything the rules tell apart: if the
 // answer would change, the engine can't say, and names the fact.
@@ -27,6 +27,8 @@ export type Worked = {
   reason: string;
   /** Values a limit changed. */
   held: Held[];
+  /** What was taken out of a list, and by which line. */
+  removed: { value: unknown; by: Picked }[];
   /** The line behind each part of the answer: the limit that held it, else the line that set it. */
   by: Record<string, Picked>;
 };
@@ -55,10 +57,18 @@ export function workOut(q: Lookup, rules: readonly Rule[], facts: Facts, asOf: s
   let whole: unknown = parts ? value : value[WHOLE];
   const adds = lines.filter((l) => l.version.changes?.add).sort((a, b) => b.rule.priority - a.rule.priority || (a.rule.id < b.rule.id ? -1 : 1));
   if (adds.length) whole = [...(whole as unknown[]), ...adds.flatMap((l) => l.version.changes!.add!)];
+  const removed: Worked["removed"] = [];
+  for (const by of lines.filter((l) => l.version.changes?.remove).sort((a, b) => (a.rule.id < b.rule.id ? -1 : 1))) {
+    const gone = new Set(by.version.changes!.remove!.map(canon)), list = whole as unknown[];
+    const kept = list.filter((x) => !gone.has(canon(x)));
+    if (kept.length === list.length) continue;
+    removed.push(...[...new Set(list.map(canon))].filter((x) => gone.has(x)).map((x) => ({ value: JSON.parse(x) as unknown, by })));
+    whole = kept; limits.push(by);
+  }
   const used = [...new Set([...from, ...adds, ...limits])];
   // The exceptions explain themselves; the usual answer only needs to when nothing changed it.
   const said = used.filter((l) => l.version.changes);
-  return { value: whole, lead: said.at(-1) ?? from[0]!, used, held, by, reason: said.length ? said.map((l) => l.version.reason).join(" ") : from[0]!.version.reason };
+  return { value: whole, lead: said.at(-1) ?? from[0]!, used, held, removed, by, reason: said.length ? said.map((l) => l.version.reason).join(" ") : from[0]!.version.reason };
 }
 
 /** Values for a fact, one for each group these conditions tell apart. */

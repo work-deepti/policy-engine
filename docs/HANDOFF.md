@@ -1,10 +1,11 @@
 # Policy Engine: handoff
 
 - **Last updated:** 2026-12-22 · Claude Code
-- **Git:** branch `claude/gallant-ptolemy-1vwc9e`, pushed. One App (`ex-oneapp`) still carries the engine from commit `131036d`; nothing from 22 Dec is there yet. **For One App:** the contract gained `additions` on changes, `/v1/overview`, and `type`, `unit`, `choices` on value fields, all with defaults.
-- **Verification (22 Dec):** typecheck passes; `npm test`: engine 112/112 (the 630-case golden unchanged), builder 7/7, service 16/16. Rule set still `f88c2e4b24833072`. The builder was also driven in a browser: mouse, touch, 400 to 1440 px. The upload page was driven with PDF, Word, Excel, a scanned PDF and a photo, at 390 to 1360 px, with Claude's reply played back from a file; a live reading from inside the page hasn't been tried.
+- **Git:** branch `claude/gallant-ptolemy-1vwc9e`, pushed. One App (`ex-oneapp`) still carries the engine from commit `131036d`; nothing from 22 Dec is there yet. **For One App:** the contract gained `additions` on changes, `/v1/overview`, `/v1/access` with its shapes, `remove` in changes, and `type`, `unit`, `choices` on value fields, all with defaults.
+- **Verification (22 Dec):** typecheck passes; `npm test`: engine 121/121 (the 630-case golden unchanged), builder 7/7, service 17/17. Rule set still `f88c2e4b24833072`. The builder was also driven in a browser: mouse, touch, 400 to 1440 px. The upload page was driven with PDF, Word, Excel, a scanned PDF and a photo, at 390 to 1360 px, with Claude's reply played back from a file; a live reading from inside the page hasn't been tried.
 
 ## Just completed
+- **Access (P10):** `/v1/access` says what someone may see or do with each kind of someone's data, and why. Access rules are ordinary rules; `remove` is new. `apps/builder/access` and the private artifact "Access preview" show one One App screen as five people, with rules you can change. Driven in a browser at 390 to 1360 px.
 - **Policy upload (P9):** `apps/builder/upload`, also a private artifact, "Policy upload". Claude turns a document into rules; code checks every quote and number; a person confirms. New kinds of policy are data (`additions`), and `/v1/overview` lets an app show policies it has never heard of. Service side tested end to end in `apps/policy/test/upload.test.ts`.
 - **Real shape of the company (P7):** business unit, vertical, division, department, then site and level. The builder has all of them; drafts saved before still open. A private artifact, "Policy Engine, simply", explains the engine in plain words.
 - **Policy builder (P6):** `apps/builder`, also a private artifact, "Policy builder". Orbit design. Runs the real engine; copies a rules file, saves nothing to the service.
@@ -19,6 +20,7 @@
 - **Ready, with no rules yet:** `calendar.holidays`, `approvals.steps`, and the facts `state`, `businessUnit`, `function`, `level`, `employment`, `serviceYears`.
 
 ## Next up
+0. **Access for real:** the company's roles, kinds of data and first access rules (owner to confirm the preview's rules), then lists and the gateway (`PLAN.md` 4).
 0. **A real policy** through the upload page, then the page on `/v1/changes` (needs levels and structure in msil's `_facts.json`, sent by callers: until then the service refuses rules that name them).
 0. **Owner's answers from the builder:** does a level rule beat a place rule (then set `order` for msil), and the real levels, business units and values. Then: approver names from reporting lines, approval-only access for cross-reporting managers, and the builder saving to `/v1/changes`. The practice page is parked.
 1. **One App wiring:** `docs/policy/ONE-APP-WIRING.md`, in order. Needs access to `ex-oneapp`, still refused on 22 Dec. Take in the peer session's `leave.shutdown`, `pay.*`, `tax.*` first.
@@ -29,7 +31,8 @@
 ## Gotchas
 - **Don't use work from home** in samples or explanations: the company doesn't have it (P8).
 - **Before the builder sends to `/v1/changes`:** its rules file pins every rule's tests to the change's start date, so the live rules' own tests fail as soon as one value moves. Date live rules' tests on a day before the change (tried on the service, 22 Dec: with that, a change went draft to release and back).
-- **Reading tests use invented text.** Real policies stay out of this public repo; so does `upload/company.js` (`company.example.js` is the stand-in).
+- **Reading tests use invented text.** Real policies stay out of this public repo; so do `upload/company.js` and `access/people.js` (each has an `.example.js`).
+- **An older engine refuses a rule with `remove`.** Sync the engine to One App before the first access rule goes live there.
 - **The builder's company (`page/scenario.js`) isn't in this public repo.** It is in the private artifact; `scenario.example.js` is a neutral stand-in.
 - **One App's old contract copy refuses ranges.** Sync the contract before the first rule with a `range` or `changes` goes live (`ONE-APP-WIRING.md`, step 0).
 - **A new version in the files** needs `npm run rules -- release` after its owner approves, or a test fails.
