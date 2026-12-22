@@ -14,6 +14,9 @@ npm run build -w @one/policy-console     # a static site in apps/console/dist
 npm test -w @one/policy-console
 ```
 
+## On GitHub Pages
+`.github/workflows/console-pages.yml` tests and builds the console on every push that touches it, and puts the built site on the `gh-pages` branch. GitHub Pages serves that branch (Settings, Pages, Deploy from a branch, `gh-pages`, root) at `https://work-deepti.github.io/policy-engine/`. The site is public, and is always built with the stand-in company.
+
 ## How it is put together
 - `src/world.ts` builds what the console starts with: the company's shape, the facts, groups of people to count, and the first releases.
 - `src/logic.ts` has no screen in it: a draft becomes an engine change through the same `toChange` an uploaded policy uses, and the impact is the engine asked twice.
