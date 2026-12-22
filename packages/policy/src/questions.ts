@@ -2,6 +2,7 @@
 // answered by one rule: the one in force for this person on the day. A check
 // applies several lookups to facts the caller sends (dates, hours used), so
 // what a rule means is worked out here, once, for every app that asks.
+import type { PolicyTopic } from "@one/contract";
 import { z } from "zod";
 
 const isoDay = z.iso.date();
@@ -13,7 +14,7 @@ const unique = <T>(key: (x: T) => string) => (list: T[]) => new Set(list.map(key
 const reason = z.object({ code: z.string().min(1).max(12), label: z.string().min(2).max(60), needsDetails: z.boolean() });
 
 /** A lookup: one rule answers it. `fields` names the parts of its answer a text may quote ("hours" → "hours' notice"). */
-export type Lookup = { kind: "lookup"; title: string; yesNo: boolean; context: readonly string[]; value: z.ZodType; fields: Readonly<Record<string, string>> };
+export type Lookup = { kind: "lookup"; title: string; yesNo: boolean; context: readonly string[]; value: z.ZodType; fields: Readonly<Record<string, string>>; /** Set for a topic added as data. */ topic?: PolicyTopic };
 export type Answered = { value: unknown; ruleId: string | null };
 export type Ask = (q: string, context?: Record<string, unknown>) => Answered;
 export type Check = {
@@ -25,6 +26,8 @@ export type Check = {
   run: (ctx: Record<string, unknown>, ask: Ask) => { value: unknown; reason: string };
 };
 export type Question = Lookup | Check;
+/** The questions a rule set can answer: the ones below, and the topics it adds (topics.ts). */
+export type Questions = Readonly<Record<string, Question>>;
 
 const lookup = (title: string, context: string[], value: z.ZodType, fields: Record<string, string> = {}, yesNo = false): Lookup => ({ kind: "lookup", title, yesNo, context, value, fields });
 
@@ -114,4 +117,4 @@ export const QUESTIONS: Record<string, Question> = {
   "eligibility.extraHours": lookup("Can claim extra hours", [], z.boolean(), {}, true),
 };
 
-export const isQuestion = (q: string): q is keyof typeof QUESTIONS => Object.hasOwn(QUESTIONS, q);
+export const questionOf = (questions: Questions, q: string): Question | null => (Object.hasOwn(questions, q) ? questions[q]! : null);

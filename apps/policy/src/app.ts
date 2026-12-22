@@ -7,8 +7,8 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import Fastify from "fastify";
 import {
-  DecideRequest, IsoDate, PolicyChangeAction, PolicyChangeSave, PolicyDryRunRequest, PolicyRollbackRequest, PolicyShadowRequest,
-  POLICY_KEY_HEADER, policyRoutes, type DecideResponse, type PolicyAnswer, type PolicyDecisionRecord,
+  DecideRequest, IsoDate, PolicyChangeAction, PolicyChangeSave, PolicyDryRunRequest, PolicyOverviewRequest, PolicyRollbackRequest, PolicyShadowRequest,
+  POLICY_KEY_HEADER, policyRoutes, type DecideResponse, type PolicyAnswer, type PolicyOverview, type PolicyDecisionRecord,
 } from "@one/contract";
 import { canon, type Engine } from "@one/policy";
 import type { z } from "zod";
@@ -79,22 +79,29 @@ export function buildPolicyApp(fixed: Engine, opts: PolicyAppOptions = {}) {
 
   app.get<{ Querystring: { asOf?: string } }>(policyRoutes.pages, async (req) => engine().pages(read(IsoDate, req.query.asOf ?? istDay(new Date()))));
 
-  app.post(policyRoutes.decide, async (req): Promise<DecideResponse> => {
-    const body = read(DecideRequest, req.body);
-    const res = engine().decide(body);
-    if (!store) return res;
+  /** The log entry's ID; null when there is no log, or it couldn't be written. */
+  const logged = (caller: string | undefined, res: Pick<DecideResponse, "asOf" | "rulesetHash" | "answers">, onError: (e: unknown) => void): string | null => {
+    if (!store || !res.answers.length) return null;
     const decisionId = randomUUID(), at = new Date().toISOString();
     try {
       store.log(res.answers.map((a) => ({
-        decisionId, at, caller: body.caller ?? null, q: a.q, asOf: res.asOf, ruleId: a.rule?.id ?? null, version: a.rule?.version ?? null,
+        decisionId, at, caller: caller ?? null, q: a.q, asOf: res.asOf, ruleId: a.rule?.id ?? null, version: a.rule?.version ?? null,
         uses: a.uses.map((u) => `${u.id} v${u.version}`), rulesetHash: res.rulesetHash, outcome: outcomeOf(a), needs: a.needs,
       })));
     } catch (e) {
       // The answer is right whether or not it was logged; no ID says it wasn't.
-      req.log.error(e, "decision not logged");
-      return res;
+      onError(e);
+      return null;
     }
-    return { ...res, decisionId };
+    return decisionId;
+  };
+  app.post(policyRoutes.decide, async (req): Promise<DecideResponse> => {
+    const body = read(DecideRequest, req.body), res = engine().decide(body);
+    return { ...res, decisionId: logged(body.caller, res, (e) => req.log.error(e, "decision not logged")) };
+  });
+  app.post(policyRoutes.overview, async (req): Promise<PolicyOverview> => {
+    const body = read(PolicyOverviewRequest, req.body), { answers, ...res } = engine().overview(body);
+    return { ...res, decisionId: logged(body.caller, { ...res, answers }, (e) => req.log.error(e, "decision not logged")) };
   });
 
   if (store) {
@@ -120,16 +127,16 @@ export function buildPolicyApp(fixed: Engine, opts: PolicyAppOptions = {}) {
       ({ decisions: store.decisions(req.query.id ?? null, Math.min(500, Math.max(1, Math.trunc(Number(req.query.limit)) || 100))) }));
 
     admin.get(policyRoutes.changes, async () => ({ changes: studio.changes() }));
-    admin.post(policyRoutes.changes, async (req, reply) => { const c = studio.save(null, read(PolicyChangeSave, req.body)); return reply.code(201).send(c); });
+    admin.post(policyRoutes.changes, { bodyLimit: 2 * 1024 * 1024 }, async (req, reply) => { const c = studio.save(null, read(PolicyChangeSave, req.body)); return reply.code(201).send(c); });
     admin.get<Id>(`${policyRoutes.changes}/:id`, async (req) => studio.change(req.params.id));
-    admin.put<Id>(`${policyRoutes.changes}/:id`, async (req) => studio.save(req.params.id, read(PolicyChangeSave, req.body)));
+    admin.put<Id>(`${policyRoutes.changes}/:id`, { bodyLimit: 2 * 1024 * 1024 }, async (req) => studio.save(req.params.id, read(PolicyChangeSave, req.body)));
     admin.get<Id>(`${policyRoutes.changes}/:id/check`, async (req) => studio.check(req.params.id));
     admin.post<Id>(`${policyRoutes.changes}/:id/dry-run`, { bodyLimit: 8 * 1024 * 1024 }, async (req) => studio.dryRun(req.params.id, read(PolicyDryRunRequest, req.body)));
     admin.post<Id>(`${policyRoutes.changes}/:id/try`, async (req) => studio.tryOut(req.params.id, read(DecideRequest, req.body)));
     admin.post<Id>(`${policyRoutes.changes}/:id/act`, async (req) => studio.act(req.params.id, read(PolicyChangeAction, req.body)));
 
     admin.get(policyRoutes.releases, async () => ({ releases: studio.releases() }));
-    admin.get<Id>(`${policyRoutes.releases}/:id/rules`, async (req) => ({ rules: studio.rulesOf(Number(req.params.id)) }));
+    admin.get<Id>(`${policyRoutes.releases}/:id/rules`, async (req) => ({ rules: studio.rulesOf(Number(req.params.id)), additions: studio.additionsOf(Number(req.params.id)) }));
     admin.post(policyRoutes.rollback, async (req) => studio.rollback(read(PolicyRollbackRequest, req.body)));
   });
 

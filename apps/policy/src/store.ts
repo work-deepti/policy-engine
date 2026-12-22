@@ -3,13 +3,16 @@
 // here is about an employee; staff IDs appear only on changes, for the people
 // who drafted and approved them.
 import { DatabaseSync } from "node:sqlite";
-import type { PolicyChange, PolicyDecisionRecord, PolicyRelease, PolicyShadowSummary } from "@one/contract";
+import type { PolicyAdditions, PolicyChange, PolicyDecisionRecord, PolicyRelease, PolicyShadowSummary } from "@one/contract";
 import type { Rule } from "@one/policy";
 
 /** A change with what only the engine needs: the live rules it was drafted from, and the warnings its approver saw. */
 export type StoredChange = PolicyChange & { base: Rule[]; seen: string[] };
-export type NewRelease = Omit<PolicyRelease, "id" | "live"> & { rules: Rule[] };
+export type NewRelease = Omit<PolicyRelease, "id" | "live"> & { rules: Rule[]; additions: PolicyAdditions };
 export type Store = ReturnType<typeof openStore>;
+
+/** Changes saved before topics were data have no additions. */
+const upToDate = (doc: string): StoredChange => ({ additions: { topics: [], words: {} }, ...(JSON.parse(doc) as Omit<StoredChange, "additions"> & Partial<StoredChange>) });
 
 export function openStore(path: string, { keepDays = 365 } = {}) {
   const db = new DatabaseSync(path);
@@ -23,7 +26,10 @@ export function openStore(path: string, { keepDays = 365 } = {}) {
     CREATE INDEX IF NOT EXISTS decisions_at ON decisions (at);
     CREATE TABLE IF NOT EXISTS shadow (q TEXT NOT NULL, rule_id TEXT NOT NULL, version INTEGER NOT NULL, hash TEXT NOT NULL, matched INTEGER NOT NULL, mismatched INTEGER NOT NULL, last_at TEXT NOT NULL, PRIMARY KEY (q, rule_id, version, hash));
   `);
-  const addRelease = db.prepare("INSERT INTO releases (info, rules) VALUES (?, ?)");
+  // Stores from before topics were data get the column; their releases added none.
+  if (!(db.prepare("PRAGMA table_info(releases)").all() as { name: string }[]).some((c) => c.name === "additions"))
+    db.exec(`ALTER TABLE releases ADD COLUMN additions TEXT NOT NULL DEFAULT '{"topics":[],"words":{}}'`);
+  const addRelease = db.prepare("INSERT INTO releases (info, rules, additions) VALUES (?, ?, ?)");
   const putChange = db.prepare("INSERT INTO changes (id, updated_at, doc) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at, doc = excluded.doc");
   const addDecision = db.prepare("INSERT INTO decisions (decision_id, n, at, doc) VALUES (?, ?, ?, ?)");
   const purge = db.prepare("DELETE FROM decisions WHERE at < ?");
@@ -45,13 +51,17 @@ export function openStore(path: string, { keepDays = 365 } = {}) {
       const row = db.prepare("SELECT rules FROM releases WHERE id = ?").get(id) as { rules: string } | undefined;
       return row ? (JSON.parse(row.rules) as Rule[]) : null;
     },
-    release({ rules, ...info }: NewRelease): number {
-      return Number(addRelease.run(JSON.stringify(info), JSON.stringify(rules)).lastInsertRowid);
+    additionsOf(id: number): PolicyAdditions | null {
+      const row = db.prepare("SELECT additions FROM releases WHERE id = ?").get(id) as { additions: string } | undefined;
+      return row ? (JSON.parse(row.additions) as PolicyAdditions) : null;
     },
-    changes: (): StoredChange[] => (db.prepare("SELECT doc FROM changes ORDER BY updated_at DESC, id").all() as { doc: string }[]).map((r) => JSON.parse(r.doc) as StoredChange),
+    release({ rules, additions, ...info }: NewRelease): number {
+      return Number(addRelease.run(JSON.stringify(info), JSON.stringify(rules), JSON.stringify(additions)).lastInsertRowid);
+    },
+    changes: (): StoredChange[] => (db.prepare("SELECT doc FROM changes ORDER BY updated_at DESC, id").all() as { doc: string }[]).map((r) => upToDate(r.doc)),
     change(id: string): StoredChange | null {
       const row = db.prepare("SELECT doc FROM changes WHERE id = ?").get(id) as { doc: string } | undefined;
-      return row ? (JSON.parse(row.doc) as StoredChange) : null;
+      return row ? upToDate(row.doc) : null;
     },
     saveChange: (c: StoredChange) => { putChange.run(c.id, c.updatedAt, JSON.stringify(c)); },
     log(records: PolicyDecisionRecord[]) {

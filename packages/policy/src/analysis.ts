@@ -8,7 +8,7 @@
 // - words: a fact or value no caller sends, such as "plnat".
 import { z } from "zod";
 import { partsOf, sets, valuesOf, workOut } from "./page.ts";
-import { QUESTIONS, isQuestion } from "./questions.ts";
+import { QUESTIONS, questionOf, type Questions } from "./questions.ts";
 import { moreSpecific, nameOf, nobody, overlap, shiftDay, type Condition, type Facts, type Rule, type RuleVersion } from "./rule.ts";
 
 const value = z.union([z.string(), z.number(), z.boolean()]);
@@ -33,15 +33,15 @@ export type FactList = z.infer<typeof FactList>;
 const sameDays = (a: RuleVersion, b: RuleVersion) => (a.until === null || b.from <= a.until) && (b.until === null || a.from <= b.until);
 
 /** The parts of the answer both versions set. Limits and additions join whatever is set, so they never tie. */
-const bothSet = (q: string, v: RuleVersion, w: RuleVersion) => {
-  const question = isQuestion(q) ? QUESTIONS[q]! : null;
+const bothSet = (questions: Questions, q: string, v: RuleVersion, w: RuleVersion) => {
+  const question = questionOf(questions, q);
   const parts = question?.kind === "lookup" ? partsOf(question) : null;
   return (parts ? Object.keys(parts) : ["*"]).filter((p) => sets(v, p) && sets(w, p));
 };
 
 export type Tie = { a: Rule; b: Rule; from: string; words: string };
 /** Pairs of rules that can set the same thing for the same person, with nothing to say which wins. */
-export function tiesBetween(rules: readonly Rule[], order: readonly string[] = []): Tie[] {
+export function tiesBetween(rules: readonly Rule[], order: readonly string[] = [], questions: Questions = QUESTIONS): Tie[] {
   const out: Tie[] = [];
   // The same order as `winner` in rule.ts.
   const beats = (r: Rule, v: RuleVersion, s: Rule, w: RuleVersion) =>
@@ -49,7 +49,7 @@ export function tiesBetween(rules: readonly Rule[], order: readonly string[] = [
   rules.forEach((r, i) => rules.slice(i + 1).forEach((s) => {
     if (r.question !== s.question || r.id === s.id) return;
     for (const v of r.versions) for (const w of s.versions) {
-      if (!sameDays(v, w) || !bothSet(r.question, v, w).length || !overlap(v.when, w.when)) continue;
+      if (!sameDays(v, w) || !bothSet(questions, r.question, v, w).length || !overlap(v.when, w.when)) continue;
       const rOver = v.overrides?.includes(s.id) ?? false, sOver = w.overrides?.includes(r.id) ?? false;
       const pair = `${r.id} v${v.version} and ${s.id} v${w.version}`, from = v.from > w.from ? v.from : w.from;
       if (rOver && sOver) out.push({ a: r, b: s, from, words: `${pair} override each other.` });
@@ -60,14 +60,14 @@ export function tiesBetween(rules: readonly Rule[], order: readonly string[] = [
   return out;
 }
 
-export function findTies(rules: readonly Rule[], order: readonly string[] = []): string[] {
+export function findTies(rules: readonly Rule[], order: readonly string[] = [], questions: Questions = QUESTIONS): string[] {
   const out: string[] = [];
   const ids = new Map(rules.map((r) => [r.id, r]));
   for (const r of rules) for (const v of r.versions) {
     if (nobody(v.when)) out.push(`${r.id} v${v.version}: its conditions can never all hold.`);
     for (const o of v.overrides ?? []) if (o === r.id || ids.get(o)?.question !== r.question) out.push(`${r.id} v${v.version}: it overrides ${o}, which isn't another rule for the same question.`);
   }
-  out.push(...tiesBetween(rules, order).map((t) => t.words));
+  out.push(...tiesBetween(rules, order, questions).map((t) => t.words));
   // Three or more rules that override each other in a ring would leave no winner.
   const over = new Map(rules.map((r) => [r.id, new Set(r.versions.flatMap((v) => v.overrides ?? []))]));
   const reaches = (from: string, to: string, seen = new Set<string>()): boolean =>
@@ -110,10 +110,10 @@ export type HeldBack = { line: string; by: string; words: string };
  * contradict each other, and answers put together from several lines that
  * don't make sense as a whole.
  */
-export function workOutAll(rules: readonly Rule[], list: FactList | null): { problems: string[]; held: HeldBack[] } {
+export function workOutAll(rules: readonly Rule[], list: FactList | null, questions: Questions = QUESTIONS): { problems: string[]; held: HeldBack[] } {
   const problems: string[] = [], held = new Map<string, HeldBack>();
   for (const q of new Set(rules.map((r) => r.question))) {
-    const question = isQuestion(q) ? QUESTIONS[q]! : null;
+    const question = questionOf(questions, q);
     if (question?.kind !== "lookup") continue;
     const mine = rules.filter((r) => r.question === q);
     const conditions = mine.flatMap((r) => r.versions.flatMap((v) => v.when));
@@ -126,8 +126,10 @@ export function workOutAll(rules: readonly Rule[], list: FactList | null): { pro
     let combos: Facts[] = [{}];
     for (const a of axes) combos = combos.flatMap((c) => a.values.map((v) => ({ ...c, [a.fact]: v })));
     const who = (c: Facts) => Object.entries(c).map(([k, v]) => `${list?.facts[k]?.label ?? k}: ${v === null ? "none" : String(v)}`).join(", ") || "anyone";
+    // A topic added as data starts with its first rule; before that there was no such policy here.
+    const covers = question.topic ? mine.flatMap((r) => r.versions.map((v) => v.from)).sort()[0]! : list?.coversFrom ?? "";
     // Answers can only change on a day a version starts or the day after one ends.
-    const days = new Set([...(list ? [list.coversFrom] : []), ...mine.flatMap((r) => r.versions.flatMap((v) => (v.until ? [v.from, shiftDay(v.until, 1)] : [v.from])))]);
+    const days = new Set([...(list ? [covers] : []), ...mine.flatMap((r) => r.versions.flatMap((v) => (v.until ? [v.from, shiftDay(v.until, 1)] : [v.from])))]);
     const found = new Map<string, string>();
     let gap = false;
     for (const day of [...days].sort()) {
@@ -146,7 +148,7 @@ export function workOutAll(rules: readonly Rule[], list: FactList | null): { pro
         const lines = got.used.map(nameOf).join(" and ");
         if (!parsed.success) found.set(lines, `${q}: ${lines} together don't make a usable answer from ${day} for ${who(c)}. ${parsed.error.issues[0]?.message}`);
       }
-      if (list && !gap && day >= list.coversFrom && missing.length) {
+      if (list && !gap && day >= covers && missing.length) {
         gap = true;
         found.set("gap", `${q}: no rule answers from ${day} for ${who(missing[0]!)}${missing.length > 1 ? ` (and ${missing.length - 1} more)` : ""}.`);
       }

@@ -4,19 +4,19 @@
 import type { PolicyDryRun, PolicyDryRunRequest, PolicyFact } from "@one/contract";
 import type { FactList } from "./analysis.ts";
 import { look, valuesOf } from "./page.ts";
-import { QUESTIONS, isQuestion } from "./questions.ts";
+import { QUESTIONS, questionOf, type Questions } from "./questions.ts";
 import { canon, shiftDay, type Rule } from "./rule.ts";
 
 const SMALL = 5;
 type Side = { value: unknown; rule: string | null };
 type Effect = PolicyDryRun["effects"][number];
 
-export function dryRun(before: readonly Rule[], after: readonly Rule[], facts: FactList | null, req: PolicyDryRunRequest): PolicyDryRun {
+export function dryRun(before: readonly Rule[], after: readonly Rule[], facts: FactList | null, req: PolicyDryRunRequest, questions: Questions = QUESTIONS): PolicyDryRun {
   const old = new Map(before.map((r) => [r.id, r]));
   const changed = after.filter((r) => canon(old.get(r.id)) !== canon(r));
   const effects: Effect[] = [];
   for (const q of new Set(changed.map((r) => r.question))) {
-    const question = isQuestion(q) ? QUESTIONS[q]! : null;
+    const question = questionOf(questions, q);
     if (question?.kind !== "lookup") continue;
     const was = before.filter((r) => r.question === q), now = after.filter((r) => r.question === q);
     // The days on which a version that is new, or ends differently, takes effect.

@@ -7,3 +7,5 @@ export * from "./page.ts";
 export * from "./describe.ts";
 export * from "./released.ts";
 export * from "./dryrun.ts";
+export * from "./topics.ts";
+export * from "./reading.ts";

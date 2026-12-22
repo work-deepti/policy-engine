@@ -136,8 +136,48 @@ export const PolicyRuleSummary = z.object({
 });
 export type PolicyRuleSummary = z.infer<typeof PolicyRuleSummary>;
 
-/** A part of a lookup's answer that words can quote, such as the "hours" of "leave.notice". */
-export const PolicyValueField = z.object({ name: z.string(), label: z.string() });
+// ---- Kinds of policy added as data (decision P9) ----
+
+const Code = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_+-]{0,39}$/, "A code is letters, digits, - or _, without spaces.");
+const Choices = z.record(Code, z.string().min(1).max(80));
+const Name = z.string().regex(/^[a-z][a-zA-Z0-9]{1,39}$/, "A name is one word in camelCase: hotelPerNight.");
+export const PolicyFieldType = z.enum(["number", "money", "yesNo", "choice", "text", "time", "steps"]);
+export type PolicyFieldType = z.infer<typeof PolicyFieldType>;
+/** One value in a topic's answer. Null in a rule means the policy doesn't say. */
+export const PolicyTopicField = z.object({
+  name: Name,
+  label: z.string().min(2).max(80),
+  type: PolicyFieldType,
+  /** For numbers and money: "a night", "days a year". */
+  unit: z.string().max(40).nullable().default(null),
+  /** For "choice": what can be chosen, by code. */
+  choices: Choices.nullable().default(null),
+}).refine((f) => f.type !== "choice" || Object.keys(f.choices ?? {}).length > 0, "A choice needs its choices.");
+export type PolicyTopicField = z.infer<typeof PolicyTopicField>;
+/** Something the answer depends on that is about the request, not the person: the class of city, the kind of leave. */
+export const PolicyTopicAsk = z.object({ name: Name, label: z.string().min(2).max(80), choices: Choices.refine((c) => Object.keys(c).length > 0, "It needs at least one choice.") });
+export type PolicyTopicAsk = z.infer<typeof PolicyTopicAsk>;
+/** A kind of policy the engine's code doesn't know: what it is called, what its answer holds and what it depends on. Rules answer it like any lookup. */
+export const PolicyTopic = z.object({
+  id: z.string().regex(/^[a-z][a-zA-Z0-9]{1,39}\.[a-z][a-zA-Z0-9]{1,39}$/, "A topic's ID is area.name: travel.hotel."),
+  title: z.string().min(3).max(80),
+  asks: z.array(PolicyTopicAsk).max(3).default([]),
+  fields: z.array(PolicyTopicField).min(1).max(20),
+});
+export type PolicyTopic = z.infer<typeof PolicyTopic>;
+/** What a rule set adds to the engine's own list of questions and words. It is approved, released and rolled back with the rules. */
+export const PolicyAdditions = z.object({
+  topics: z.array(PolicyTopic).max(500).default([]),
+  /** New values for facts whose list is closed: { level: { SE: "Senior Engineer" } }. */
+  words: z.record(z.string(), Choices).default({}),
+});
+export type PolicyAdditions = z.infer<typeof PolicyAdditions>;
+
+/** A part of a lookup's answer that words can quote, such as the "hours" of "leave.notice". The type is there for topics added as data, so an app can show a value it has never seen. */
+export const PolicyValueField = z.object({
+  name: z.string(), label: z.string(),
+  type: PolicyFieldType.nullable().default(null), unit: z.string().nullable().default(null), choices: z.record(z.string(), z.string()).nullable().default(null),
+});
 export type PolicyValueField = z.infer<typeof PolicyValueField>;
 
 /** A question the engine answers, from its catalogue. */
@@ -170,6 +210,28 @@ export type PolicyPageLine = z.infer<typeof PolicyPageLine>;
 /** A question's rules read as one page: the usual answer, then the exceptions, then the limits. */
 export const PolicyPage = z.object({ question: z.string(), title: z.string(), lines: z.array(PolicyPageLine) });
 export type PolicyPage = z.infer<typeof PolicyPage>;
+
+/** Everything the rules say for one person, in words, ready to show. An app that shows this shows a new policy the day it is released, without a change to the app. */
+export const PolicyOverviewRequest = z.object({ subject: PolicySubject, asOf: IsoDate, caller: DecideRequest.shape.caller });
+export type PolicyOverviewRequest = z.infer<typeof PolicyOverviewRequest>;
+export const PolicyOverviewLine = z.object({
+  /** What it is for, when the answer depends on the request: "Privilege leave". Null when it doesn't. */
+  about: z.string().nullable(),
+  parts: z.array(z.object({ name: z.string(), label: z.string(), value: z.unknown(), words: z.string() })),
+  reason: z.string().nullable(),
+  rule: RuleRef.nullable(),
+  source: PolicySource.nullable(),
+  /** Facts that aren't known and matter; there are then no parts. */
+  needs: z.array(z.string()),
+});
+export type PolicyOverviewLine = z.infer<typeof PolicyOverviewLine>;
+export const PolicyOverview = z.object({
+  asOf: IsoDate, rulesetHash: z.string(), decisionId: z.string().nullable().default(null),
+  policies: z.array(z.object({ q: z.string(), title: z.string(), lines: z.array(PolicyOverviewLine) })),
+  /** Questions with rules that can't be listed, because they need an amount or a date first. */
+  asksMore: z.array(z.string()),
+});
+export type PolicyOverview = z.infer<typeof PolicyOverview>;
 export const PolicyPageList = z.object({ asOf: IsoDate, rulesetHash: z.string(), pages: z.array(PolicyPage) });
 export type PolicyPageList = z.infer<typeof PolicyPageList>;
 
@@ -240,6 +302,8 @@ export const PolicyChange = z.object({
   why: z.string(),
   state: PolicyChangeState,
   rules: z.array(DraftRule),
+  /** Topics and words these rules need that the engine doesn't have yet. */
+  additions: PolicyAdditions.default({ topics: [], words: {} }),
   /** Everyone who edited it. None of them may approve it. */
   makers: z.array(z.string()),
   approvedBy: z.string().nullable(),
@@ -256,7 +320,8 @@ export const PolicyChangeSave = z.object({
   title: z.string().trim().min(3).max(120),
   /** Why the rules change, for whoever approves it. */
   why: z.string().trim().min(3).max(1000),
-  rules: z.array(DraftRule).min(1).max(100),
+  rules: z.array(DraftRule).min(1).max(300),
+  additions: PolicyAdditions.default({ topics: [], words: {} }),
 });
 export type PolicyChangeSave = z.infer<typeof PolicyChangeSave>;
 
@@ -320,6 +385,7 @@ export const policyRoutes = {
   decide: "/v1/decide",
   rules: "/v1/rules",
   pages: "/v1/pages",
+  overview: "/v1/overview",
   health: "/healthz",
   shadow: "/v1/shadow",
   /** From here on, only with the admin key. */

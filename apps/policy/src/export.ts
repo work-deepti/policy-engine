@@ -4,7 +4,7 @@
 // A rule stays in the file it is in; a new one goes to its question's file.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { loadEngine, recordReleased, type Rule } from "@one/policy";
+import { addsNothing, loadEngine, recordReleased, type Rule } from "@one/policy";
 import { openStore } from "./store.ts";
 
 const env = process.env;
@@ -28,6 +28,8 @@ for (const q of new Set([...rules.values()].map((r) => r.question))) {
   const already = existsSync(join(dir, name)) ? (JSON.parse(readFileSync(join(dir, name), "utf8")) as Rule[]) : [];
   write(name, [...already, ...[...rules.values()].filter((r) => r.question === q)]);
 }
+const additions = store.additionsOf(live.id)!;
+if (!addsNothing(additions) || existsSync(join(dir, "_additions.json"))) write("_additions.json", additions);
 write("_released.json", recordReleased(all));
 store.close();
 console.log(`Release ${live.id} written to ${dir}: ${all.length} rules, rule set ${loadEngine(dir).rulesetHash}.`);

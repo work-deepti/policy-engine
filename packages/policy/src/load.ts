@@ -3,10 +3,12 @@
 // ties or is left uncovered, no released version was edited and every test
 // passes; otherwise nothing loads and every problem is named, so a bad rule
 // never reaches anyone. Files that start with _ are about the rules:
-// _facts.json (words and values), _checks.json (cases for checks),
+// _facts.json (words and values), _additions.json (topics and words added
+// as data), _checks.json (cases for checks),
 // _released.json (fingerprints of released versions, written by the CLI).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { PolicyAdditions } from "@one/contract";
 import { z } from "zod";
 import { FactList } from "./analysis.ts";
 import { CheckCase, createEngine, RuleSetError, type Engine } from "./engine.ts";
@@ -29,7 +31,7 @@ function read<T>(dir: string, file: string, schema: z.ZodType<T>, problems: stri
 }
 
 /** Everything a tenant's folder holds. `released` null: nothing recorded yet. */
-export type RuleFolder = { rules: Rule[]; facts: FactList | null; checks: CheckCase[]; released: Released | null };
+export type RuleFolder = { rules: Rule[]; facts: FactList | null; checks: CheckCase[]; released: Released | null; additions?: PolicyAdditions };
 
 export function readFolder(dir: string): RuleFolder {
   const problems: string[] = [];
@@ -39,6 +41,7 @@ export function readFolder(dir: string): RuleFolder {
     facts: extra("_facts.json", FactList),
     checks: extra("_checks.json", z.array(CheckCase)) ?? [],
     released: extra("_released.json", Released),
+    additions: extra<PolicyAdditions>("_additions.json", PolicyAdditions) ?? { topics: [], words: {} },
   };
   if (problems.length) throw new RuleSetError(problems);
   return out;
@@ -46,12 +49,12 @@ export function readFolder(dir: string): RuleFolder {
 export const readRules = (dir: string): Rule[] => readFolder(dir).rules;
 
 /** An engine that has passed everything: shape, ties, gaps, words, released versions and tests. Throws RuleSetError with every problem. */
-export function trustedEngine({ rules, facts, checks, released }: RuleFolder): Engine {
+export function trustedEngine({ rules, facts, checks, released, additions }: RuleFolder): Engine {
   const edited = released ? changedReleased(rules, released) : [];
   if (edited.length) throw new RuleSetError(edited);
   const untested = rules.filter((r) => !r.tests.length).map((r) => `${r.id}: it needs at least one test.`);
   if (untested.length) throw new RuleSetError(untested);
-  const engine = createEngine(rules, { facts, checks });
+  const engine = createEngine(rules, { facts, checks, additions });
   const failures = engine.runTests();
   if (failures.length) throw new RuleSetError(failures);
   return engine;

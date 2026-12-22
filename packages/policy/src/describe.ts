@@ -2,7 +2,7 @@
 // exceptions, then the limits, in words.
 import type { PolicyPage, PolicyPageLine } from "@one/contract";
 import type { FactList } from "./analysis.ts";
-import { QUESTIONS, type Lookup } from "./questions.ts";
+import { QUESTIONS, type Lookup, type Questions } from "./questions.ts";
 import type { Condition, Rule, RuleVersion } from "./rule.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -21,6 +21,17 @@ function words(v: unknown): string {
   return date ? `${Number(date[3])} ${MONTHS[Number(date[2]) - 1]}${date[1] ? ` ${date[1]}` : ""}` : String(v);
 }
 
+/** One value of an answer, in words: "₹4,860 a night" for a topic that says so. */
+export function valueWords(q: Lookup, part: string, v: unknown): string {
+  const f = q.topic?.fields.find((x) => x.name === part);
+  if (!f) return words(v);
+  if (v === null || v === undefined) return "not stated";
+  if (f.type === "choice") return f.choices?.[String(v)] ?? String(v);
+  if (f.type === "steps") return (v as string[]).join(", then ");
+  if (f.type === "time") { const [h = 0, m = 0] = String(v).split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; }
+  return `${f.type === "money" ? "₹" : ""}${words(v)}${f.unit ? ` ${f.unit}` : ""}`;
+}
+
 function condition(c: Condition, list: FactList | null): string {
   const fact = list?.facts[c.fact], label = low(fact?.label ?? human(c.fact));
   if (c.op === "range") {
@@ -32,15 +43,22 @@ function condition(c: Condition, list: FactList | null): string {
 
 function does(q: Lookup, v: RuleVersion): string {
   const part = (k: string) => cap(q.fields[k] ?? human(k));
-  const each = (o: Record<string, unknown> | undefined, how = "") => Object.entries(o ?? {}).map(([k, x]) => `${part(k)}: ${how}${words(x)}`);
+  const each = (o: Record<string, unknown> | undefined, how = "") => Object.entries(o ?? {}).map(([k, x]) => `${part(k)}: ${how}${valueWords(q, k, x)}`);
   if (!v.changes) return v.gives && typeof v.gives === "object" && !Array.isArray(v.gives) ? each(v.gives as Record<string, unknown>).join(" · ") : words(v.gives);
   const { set, add, atMost, atLeast } = v.changes;
   return [...each(set), ...(add ? [`Also ${words(add)}`] : []), ...each(atMost, "never more than "), ...each(atLeast, "never less than ")].join(" · ");
 }
 
 const ORDER = { usual: 0, exception: 1, limit: 2 } as const;
-export function describePages(rules: readonly Rule[], list: FactList | null, asOf: string): PolicyPage[] {
-  return Object.entries(QUESTIONS).flatMap(([id, q]) => {
+/** Who a version is for: "Everyone", or its conditions in words. */
+export const whoWords = (when: readonly Condition[], list: FactList | null) => (when.length ? cap(when.map((c) => condition(c, list)).join(", and ")) : "Everyone");
+/** What a version says: "Hotel a night: ₹4,860". */
+export const doesWords = does;
+/** A field's label as a heading. */
+export const labelOf = (q: Lookup, part: string) => cap(q.fields[part] ?? human(part));
+
+export function describePages(rules: readonly Rule[], list: FactList | null, asOf: string, questions: Questions = QUESTIONS): PolicyPage[] {
+  return Object.entries(questions).flatMap(([id, q]) => {
     const mine = rules.filter((r) => r.question === id);
     if (q.kind !== "lookup" || !mine.length) return [];
     const lines = mine.flatMap((r) => r.versions.map((v): PolicyPageLine & { depth: number } => {
@@ -50,7 +68,7 @@ export function describePages(rules: readonly Rule[], list: FactList | null, asO
       return {
         ruleId: r.id, version: v.version, title: r.title, owner: r.owner, depth: v.when.length,
         kind: v.changes && !set && !add ? "limit" : person || v.changes ? "exception" : "usual",
-        who: v.when.length ? cap(v.when.map((c) => condition(c, list)).join(", and ")) : "Everyone",
+        who: whoWords(v.when, list),
         does: does(q, v), reason: v.reason, from: v.from, until: v.until,
         state: asOf < v.from ? "next" : v.until !== null && v.until < asOf ? "past" : "now",
         overrides: v.overrides ?? [], source: v.source ?? null,

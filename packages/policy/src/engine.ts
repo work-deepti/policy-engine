@@ -3,13 +3,14 @@
 // exceptions that cover this person on the day, and the limits, so the same
 // question always gets the same answer. A check runs its lookups the
 // same way, and has no answer if any of them has none.
-import type { DecideRequest, DecideResponse, PolicyAnswer, PolicyCatalogue, PolicyPageList, RuleRef } from "@one/contract";
+import type { DecideRequest, DecideResponse, PolicyAdditions, PolicyAnswer, PolicyCatalogue, PolicyFact, PolicyOverview, PolicyOverviewRequest, PolicyPageList, RuleRef } from "@one/contract";
 import { z } from "zod";
 import { findTies, findUnknownWords, workOutAll, type FactList } from "./analysis.ts";
-import { describePages } from "./describe.ts";
+import { describePages, labelOf, valueWords } from "./describe.ts";
 import { look, partsOf, type Looked } from "./page.ts";
-import { QUESTIONS, isQuestion, type Answered, type Lookup } from "./questions.ts";
+import { QUESTIONS, questionOf, type Answered, type Lookup, type Questions } from "./questions.ts";
 import { canon, digest, nameOf, type Facts, type Picked, type Rule, type RuleVersion } from "./rule.ts";
+import { addsNothing, badAdditions, factsWith, questionsWith } from "./topics.ts";
 
 const refOf = ({ rule, version: v }: Picked): RuleRef => ({ id: rule.id, version: v.version, title: rule.title, from: v.from, until: v.until });
 
@@ -26,7 +27,8 @@ export const CheckCase = z.object({
   expect: z.unknown(),
 });
 export type CheckCase = z.infer<typeof CheckCase>;
-export type EngineOptions = { facts?: FactList | null; checks?: readonly CheckCase[] };
+/** `additions`: topics and words this rule set brings along. */
+export type EngineOptions = { facts?: FactList | null; checks?: readonly CheckCase[]; additions?: PolicyAdditions | null };
 
 /** What is wrong with an exception's changes, taken one by one; whether they fit together is workOutAll's. */
 function badChanges(q: Lookup, { changes = {} }: RuleVersion): string[] {
@@ -43,13 +45,13 @@ function badChanges(q: Lookup, { changes = {} }: RuleVersion): string[] {
 }
 
 /** The problems in a rule set: unknown questions, answers of the wrong shape, versions that overlap, ties; with the tenant's words, also gaps and unknown words; and whether every answer they can make is usable. */
-export function checkRules(rules: readonly Rule[], facts: FactList | null = null): string[] {
+export function checkRules(rules: readonly Rule[], facts: FactList | null = null, questions: Questions = QUESTIONS): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   for (const r of rules) {
     if (seen.has(r.id)) out.push(`${r.id}: the ID is used twice.`);
     seen.add(r.id);
-    const q = isQuestion(r.question) ? QUESTIONS[r.question]! : null;
+    const q = questionOf(questions, r.question);
     if (!q) { out.push(`${r.id}: "${r.question}" isn't a question the engine answers.`); continue; }
     if (q.kind !== "lookup") { out.push(`${r.id}: "${r.question}" is worked out from other rules; a rule can't answer it.`); continue; }
     const versions = [...r.versions].sort((a, b) => a.from.localeCompare(b.from));
@@ -64,9 +66,9 @@ export function checkRules(rules: readonly Rule[], facts: FactList | null = null
     if (new Set(r.versions.map((v) => v.version)).size !== r.versions.length) out.push(`${r.id}: a version number is used twice.`);
   }
   if (out.length) return out; // ties and gaps only mean something once each rule is sound
-  out.push(...findTies(rules, facts?.order));
+  out.push(...findTies(rules, facts?.order, questions));
   if (facts) out.push(...findUnknownWords(rules, facts));
-  if (!out.length) out.push(...workOutAll(rules, facts).problems);
+  if (!out.length) out.push(...workOutAll(rules, facts, questions).problems);
   return out;
 }
 
@@ -76,24 +78,27 @@ const EVALUATOR = 2;
 export type Engine = ReturnType<typeof createEngine>;
 
 export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
-  const problems = checkRules(rules, opts.facts ?? null);
+  const added = addsNothing(opts.additions) ? null : opts.additions!;
+  const unusable = added ? badAdditions(added, opts.facts ?? null) : [];
+  if (unusable.length) throw new RuleSetError(unusable);
+  const questions = questionsWith(added), list = factsWith(opts.facts ?? null, added);
+  const problems = checkRules(rules, list, questions);
   if (problems.length) throw new RuleSetError(problems);
   const byQuestion = new Map<string, Rule[]>();
   for (const r of rules) byQuestion.set(r.question, [...(byQuestion.get(r.question) ?? []), r]);
   const revisions = Object.fromEntries(Object.entries(QUESTIONS).flatMap(([id, q]) => (q.kind === "check" ? [[id, q.revision]] : [])));
   const order = opts.facts?.order ?? [];
-  const rulesetHash = digest({ evaluator: EVALUATOR, ...(order.length ? { order } : {}), rules: [...rules].sort((a, b) => (a.id < b.id ? -1 : 1)), revisions });
-  const list = opts.facts ?? null;
+  const rulesetHash = digest({ evaluator: EVALUATOR, ...(order.length ? { order } : {}), ...(added ? { added } : {}), rules: [...rules].sort((a, b) => (a.id < b.id ? -1 : 1)), revisions });
   type Omitted = "unknown" | "other";
-  const find = (q: string, facts: Facts, asOf: string, omitted: Omitted): Looked => look(QUESTIONS[q] as Lookup, byQuestion.get(q) ?? [], facts, asOf, list, omitted);
+  const find = (q: string, facts: Facts, asOf: string, omitted: Omitted): Looked => look(questions[q] as Lookup, byQuestion.get(q) ?? [], facts, asOf, list, omitted);
   const cantSay = (needs: string[]) => {
     const names = needs.map((n) => { const l = list?.facts[n]?.label ?? n; return l.charAt(0).toLowerCase() + l.slice(1); });
     return `Can't say: ${names.join(" and ")} ${names.length > 1 ? "aren't" : "isn't"} known for this person.`;
   };
 
   function answer(q: string, subject: Facts, context: Facts, asOf: string, omitted: Omitted = "unknown"): PolicyAnswer {
-    if (!isQuestion(q)) return { q, value: null, rule: null, reason: null, uses: [], error: "unknown-question", source: null, needs: [] };
-    const question = QUESTIONS[q]!;
+    const question = questionOf(questions, q);
+    if (!question) return { q, value: null, rule: null, reason: null, uses: [], error: "unknown-question", source: null, needs: [] };
     const facts = { ...subject, ...context };
     const missing = question.context.filter((k) => context[k] === undefined || context[k] === null);
     const bad = (reason: string): PolicyAnswer => ({ q, value: null, rule: null, reason, uses: [], error: "bad-context", source: null, needs: [] });
@@ -125,7 +130,28 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
       return { asOf: req.asOf, rulesetHash, decisionId: null, answers: req.questions.map((x) => answer(x.q, subject, x.context ?? {}, req.asOf)) };
     },
     /** Every question's rules as a page in words, as of a day. */
-    pages: (asOf: string): PolicyPageList => ({ asOf, rulesetHash, pages: describePages(rules, list, asOf) }),
+    pages: (asOf: string): PolicyPageList => ({ asOf, rulesetHash, pages: describePages(rules, list, asOf, questions) }),
+    /** Everything the rules say for one person, in words. A question that needs an amount or a date can't be listed; `asksMore` names it. */
+    overview({ subject, asOf }: PolicyOverviewRequest): PolicyOverview & { answers: PolicyAnswer[] } {
+      const out: PolicyOverview & { answers: PolicyAnswer[] } = { asOf, rulesetHash, decisionId: null, policies: [], asksMore: [], answers: [] };
+      for (const q of byQuestion.keys()) {
+        const question = questions[q] as Lookup, choices = question.context.map((k) => list?.facts[k]?.values ?? null);
+        if (choices.some((c) => !c) || choices.reduce((n, c) => n * Object.keys(c!).length, 1) > 200) { out.asksMore.push(q); continue; }
+        let asked: { context: Record<string, PolicyFact>; about: string[] }[] = [{ context: {}, about: [] }];
+        question.context.forEach((k, i) => { asked = asked.flatMap((a) => Object.entries(choices[i]!).map(([v, label]) => ({ context: { ...a.context, [k]: v }, about: [...a.about, label] }))); });
+        const lines = asked.flatMap(({ context, about }) => {
+          const a = answer(q, { ...subject.attributes }, context, asOf);
+          out.answers.push(a);
+          const whole = a.value !== null && typeof a.value === "object" && !Array.isArray(a.value) ? (a.value as Record<string, unknown>) : null;
+          // What the policy doesn't say isn't shown as if it said something.
+          const parts = a.value === null ? [] : whole ? Object.entries(whole).filter(([, v]) => v !== null).map(([name, v]) => ({ name, label: labelOf(question, name), value: v, words: valueWords(question, name, v) }))
+            : [{ name: "value", label: question.title, value: a.value, words: valueWords(question, "value", a.value) }];
+          return parts.length || a.needs.length ? [{ about: about.join(", ") || null, parts, reason: a.reason, rule: a.rule, source: a.source, needs: a.needs }] : [];
+        });
+        if (lines.length) out.policies.push({ q, title: question.title, lines });
+      }
+      return out;
+    },
     /** Every rule's own tests, and the tenant's cases for checks; each failure in words. A fact a test leaves out is one no exception names; null is one that isn't known. */
     runTests(): string[] {
       const failures: string[] = [];
@@ -145,9 +171,9 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
     catalogue(): PolicyCatalogue {
       return {
         rulesetHash,
-        questions: Object.entries(QUESTIONS).map(([id, q]) => ({
+        questions: Object.entries(questions).map(([id, q]) => ({
           id, title: q.title, yesNo: q.kind === "lookup" && q.yesNo, context: [...q.context],
-          fields: q.kind === "lookup" ? Object.entries(q.fields).map(([name, label]) => ({ name, label })) : [],
+          fields: q.kind === "lookup" ? Object.entries(q.fields).map(([name, label]) => { const f = q.topic?.fields.find((x) => x.name === name); return { name, label, type: f?.type ?? null, unit: f?.unit ?? null, choices: f?.choices ?? null }; }) : [],
         })),
         rules: [...rules].sort((a, b) => a.id.localeCompare(b.id)).map((r) => ({
           id: r.id, question: r.question, title: r.title, owner: r.owner, priority: r.priority, tests: r.tests.length,

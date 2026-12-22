@@ -1,0 +1,24 @@
+{
+  "title": "Domestic travel and stay policy",
+  "effectiveFrom": "2027-04-01",
+  "topics": [
+    { "id": "travel.hotel", "title": "Hotel on domestic travel", "asks": [{ "name": "cityClass", "label": "Class of city", "choices": { "metro": "Metro cities", "other": "Other cities" } }], "fields": [{ "name": "perNight", "label": "Hotel", "type": "money", "unit": "a night", "choices": null }] },
+    { "id": "travel.daily", "title": "Daily allowance on tour", "asks": [], "fields": [{ "name": "perDay", "label": "Daily allowance", "type": "money", "unit": "a day" }] },
+    { "id": "relocation.leave", "title": "Settling-in leave", "asks": [], "fields": [{ "name": "days", "label": "Paid leave", "type": "number", "unit": "days" }] }
+  ],
+  "rules": [
+    { "topic": "travel.hotel", "who": [{ "fact": "level", "in": ["GM", "Senior Manager"] }], "about": { "cityClass": "metro" }, "values": { "perNight": 9000 }, "reason": "General and Senior Managers can spend up to ₹9,000 a night in metro cities.", "quote": "General Manager and Senior Manager | ₹9,000 | ₹7,000", "clause": "2.1" },
+    { "topic": "travel.hotel", "who": [{ "fact": "level", "in": ["GM", "SM"] }], "about": { "cityClass": "other" }, "values": { "perNight": 7000 }, "reason": "General and Senior Managers can spend up to ₹7,000 a night in other cities.", "quote": "General Manager and Senior Manager | ₹9,000 | ₹7,000", "clause": "2.1" },
+    { "topic": "travel.hotel", "who": [{ "fact": "level", "in": ["MGR"] }], "about": { "cityClass": "metro" }, "values": { "perNight": 6500 }, "reason": "Managers can spend up to ₹6,500 a night in metro cities.", "quote": "Manager   ₹6,500   ₹5,000", "clause": "2.1" },
+    { "topic": "travel.hotel", "who": [{ "fact": "level", "in": ["MGR"] }], "about": { "cityClass": "other" }, "values": { "perNight": 5000 }, "reason": "Managers can spend up to ₹5,000 a night in other cities.", "quote": "Manager | ₹6,500 | ₹5,000", "clause": "2.1" },
+    { "topic": "travel.hotel", "who": [], "about": { "cityClass": "metro" }, "values": { "perNight": 4500 }, "reason": "Everyone else can spend up to ₹4,500 a night in metro cities.", "quote": "All other employees | ₹4,500 | ₹3,500", "clause": "2.1" },
+    { "topic": "travel.hotel", "who": [], "about": { "cityClass": "other" }, "values": { "perNight": 3500 }, "reason": "Everyone else can spend up to ₹3,500 a night in other cities.", "quote": "All other employees | ₹4,500 | ₹3,500", "clause": "2.1" },
+    { "topic": "travel.hotel", "who": [{ "fact": "locationId", "in": ["North plant"] }], "about": { "cityClass": "other" }, "values": { "perNight": 4000 }, "reason": "North plant staff can spend up to ₹4,000 a night in other cities.", "quote": "Employees at the North plant travelling to other cities may spend up to ₹4,000 a night.", "clause": "2.2" },
+    { "topic": "travel.daily", "who": [], "values": { "perDay": 1200 }, "reason": "Everyone on tour gets ₹1,200 a day.", "quote": "Every employee on tour gets a daily allowance of Rs. 1,200.", "clause": "3.1" },
+    { "topic": "travel.daily", "who": [{ "fact": "level", "in": ["GM", "SM", "MGR"] }], "values": { "perDay": 1800 }, "reason": "Managers and above get ₹1,800 a day on tour.", "quote": "Managers and above get a daily allowance of Rs. 1,800.", "clause": "3.2" },
+    { "topic": "travel.daily", "who": [], "kind": "atMost", "values": { "perDay": 2000 }, "reason": "The daily allowance is never more than ₹2,000.", "quote": "In no case shall the daily allowance exceed Rs. 2,000.", "clause": "3.3" },
+    { "topic": "relocation.leave", "who": [{ "fact": "level", "in": ["Senior Engineer"] }], "values": { "days": 6 }, "reason": "Senior Engineers get six days of settling-in leave after a transfer.", "quote": "A Senior Engineer who is transferred gets six days of paid settling-in leave.", "clause": "4.2" },
+    { "topic": "leave.entitlement", "who": [], "about": { "leaveType": "PL" }, "values": { "annualDays": 15 }, "reason": "Privilege leave is 15 days a year for everyone.", "quote": "privilege leave is 15 days a year for every employee", "clause": "5.1" }
+  ],
+  "left": [{ "quote": "Exceptions may be approved by the Head of HR at their discretion.", "why": "It leaves the decision to a person." }]
+}

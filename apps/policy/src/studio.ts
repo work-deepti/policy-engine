@@ -4,8 +4,8 @@
 // `from` date; releasing only makes the engine know about it. Going back is a
 // new release of older rules.
 import { randomUUID } from "node:crypto";
-import type { DecideRequest, PolicyActor, PolicyChange, PolicyChangeAction, PolicyChangeCheck, PolicyChangeSave, PolicyDryRun, PolicyDryRunRequest, PolicyRollbackRequest, PolicyTry } from "@one/contract";
-import { canon, changedReleased, dryRun, recordReleased, reusedVersions, Rule, RuleSetError, trustedEngine, unreleased, workOutAll, type Engine, type RuleFolder, type Released } from "@one/policy";
+import type { DecideRequest, PolicyActor, PolicyAdditions, PolicyChange, PolicyChangeAction, PolicyChangeCheck, PolicyChangeSave, PolicyDryRun, PolicyDryRunRequest, PolicyRollbackRequest, PolicyTry } from "@one/contract";
+import { canon, changedReleased, changedTopics, dryRun, factsWith, mergeAdditions, NO_ADDITIONS, questionsWith, recordReleased, reusedVersions, Rule, RuleSetError, trustedEngine, unreleased, workOutAll, type Engine, type RuleFolder, type Released } from "@one/policy";
 import type { Store, StoredChange } from "./store.ts";
 
 export class Refused extends Error {
@@ -17,14 +17,14 @@ export const istDay = (at: Date) => new Date(at.getTime() + 330 * 60_000).toISOS
 
 /** `folder` brings the first rules, and the words and check cases that stay in files. */
 export function createStudio(store: Store, folder: RuleFolder, now: () => Date = () => new Date()) {
-  const engineOf = (rules: Rule[]): Engine => trustedEngine({ rules, facts: folder.facts, checks: folder.checks, released: null });
+  const engineOf = (rules: Rule[], additions: PolicyAdditions): Engine => trustedEngine({ rules, additions, facts: folder.facts, checks: folder.checks, released: null });
   const stamp = () => now().toISOString();
 
   if (!store.releases().length) {
     const engine = trustedEngine(folder);
-    store.release({ kind: "import", at: stamp(), by: "rule files", rulesetHash: engine.rulesetHash, changeId: null, rolledBackTo: null, note: null, rules: folder.rules });
+    store.release({ kind: "import", at: stamp(), by: "rule files", rulesetHash: engine.rulesetHash, changeId: null, rolledBackTo: null, note: null, rules: folder.rules, additions: folder.additions ?? NO_ADDITIONS });
   }
-  let live = (() => { const rules = store.rulesOf(store.releases()[0]!.id)!; return { rules, engine: engineOf(rules) }; })();
+  let live = (() => { const { id } = store.releases()[0]!, rules = store.rulesOf(id)!, additions = store.additionsOf(id)!; return { rules, additions, engine: engineOf(rules, additions) }; })();
   /** Every version ever released, those rolled back included. */
   const ever = (): Released => store.releases().reduceRight<Released>((seen, r) => recordReleased(store.rulesOf(r.id)!, seen), folder.released ?? {});
 
@@ -32,16 +32,17 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
   const idsOf = (rules: readonly Record<string, unknown>[]) => rules.map((r) => String(r.id ?? ""));
 
   /** The rule set as it would be with this change in it, and what is wrong with it. */
-  function proposed(c: Pick<StoredChange, "rules" | "base">): PolicyChangeCheck & { rules: Rule[] | null } {
-    const problems: string[] = [], warnings: string[] = [], mine: Rule[] = [];
+  function proposed(c: Pick<StoredChange, "rules" | "base" | "additions">): PolicyChangeCheck & { rules: Rule[] | null; additions: PolicyAdditions } {
+    const problems: string[] = [], warnings: string[] = [], mine: Rule[] = [], additions = mergeAdditions(live.additions, c.additions);
+    problems.push(...changedTopics(live.additions, additions));
     for (const raw of c.rules) {
       const parsed = Rule.safeParse(raw);
       if (parsed.success) mine.push(parsed.data);
       else for (const i of parsed.error.issues.slice(0, 5)) problems.push(`${String(raw.id ?? "A rule without an ID")} ${i.path.join(".")}: ${i.message}`);
     }
-    if (problems.length) return { problems, warnings, rules: null };
+    if (problems.length) return { problems, warnings, rules: null, additions };
     const ids = idsOf(c.rules);
-    if (new Set(ids).size !== ids.length) return { problems: ["The same rule is in this change twice."], warnings, rules: null };
+    if (new Set(ids).size !== ids.length) return { problems: ["The same rule is in this change twice."], warnings, rules: null, additions };
     const current = new Map(live.rules.map((r) => [r.id, r]));
     if (canon(touched(ids)) !== canon(c.base)) problems.push("A rule in this change was released again since it was drafted. Send it back, start from the live rule and save.");
     const rules = [...live.rules.filter((r) => !ids.includes(r.id)), ...mine];
@@ -50,12 +51,12 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
       if (canon(r) === canon(current.get(r.id))) problems.push(`${r.id}: nothing in it changes.`);
       if (!r.tests.length) problems.push(`${r.id}: it needs at least one test.`);
     }
-    if (!problems.length) try { engineOf(rules); } catch (e) { if (!(e instanceof RuleSetError)) throw e; problems.push(...e.problems); }
+    if (!problems.length) try { engineOf(rules, additions); } catch (e) { if (!(e instanceof RuleSetError)) throw e; problems.push(...e.problems); }
 
     // A limit that cuts a line short is allowed, but whoever writes or approves either should know.
     if (!problems.length) {
       const fresh = new Set(unreleased(mine, recordReleased(live.rules)).map(({ rule, version }) => `${rule.id} v${version.version}`));
-      warnings.push(...workOutAll(rules, folder.facts).held.filter((h) => fresh.has(h.line) || fresh.has(h.by)).map((h) => h.words));
+      warnings.push(...workOutAll(rules, factsWith(folder.facts, additions), questionsWith(additions)).held.filter((h) => fresh.has(h.line) || fresh.has(h.by)).map((h) => h.words));
     }
     const today = istDay(now());
     for (const { rule, version: v } of unreleased(mine, recordReleased(live.rules))) {
@@ -67,7 +68,7 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
       const was = current.get(r.id)?.versions.find((x) => x.version === v.version);
       if (was && was.until === null && v.until && v.until < today) warnings.push(`${r.id} v${v.version} now ends on ${v.until}, before today, so answers for past days change.`);
     }
-    return { problems, warnings, rules };
+    return { problems, warnings, rules, additions };
   }
 
   const need = (actor: PolicyActor, what: PolicyActor["can"][number]) => {
@@ -90,12 +91,12 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
   const clean = (c: StoredChange) => {
     const p = proposed(c);
     if (p.problems.length || !p.rules) throw new Refused(409, "problems", "This change has problems to fix first.", p.problems);
-    return { rules: p.rules, warnings: p.warnings };
+    return { rules: p.rules, warnings: p.warnings, additions: p.additions };
   };
-  const goLive = (rules: Rule[], info: { kind: "change" | "rollback"; by: string; changeId: string | null; rolledBackTo: number | null; note: string | null }, also: (id: number) => void = () => {}) => {
-    const engine = engineOf(rules);
-    store.together(() => also(store.release({ ...info, at: stamp(), rulesetHash: engine.rulesetHash, rules })));
-    live = { rules, engine };
+  const goLive = (rules: Rule[], additions: PolicyAdditions, info: { kind: "change" | "rollback"; by: string; changeId: string | null; rolledBackTo: number | null; note: string | null }, also: (id: number) => void = () => {}) => {
+    const engine = engineOf(rules, additions);
+    store.together(() => also(store.release({ ...info, at: stamp(), rulesetHash: engine.rulesetHash, rules, additions })));
+    live = { rules, additions, engine };
   };
 
   return {
@@ -103,18 +104,19 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
     changes: () => store.changes().map(shown),
     change: (id: string) => shown(find(id)),
     releases: () => store.releases(),
+    additionsOf: (id: number) => store.additionsOf(id),
     rulesOf(id: number): Rule[] {
       const rules = store.rulesOf(id);
       if (!rules) throw new Refused(404, "not_found", "There is no such release.");
       return rules;
     },
 
-    save(id: string | null, { actor, title, why, rules }: PolicyChangeSave): PolicyChange {
+    save(id: string | null, { actor, title, why, rules, additions }: PolicyChangeSave): PolicyChange {
       need(actor, "draft");
       const c: StoredChange = id ? find(id)
-        : { id: randomUUID(), title, why, state: "draft", rules, makers: [], approvedBy: null, releaseId: null, updatedAt: stamp(), history: [], base: [], seen: [] };
+        : { id: randomUUID(), title, why, state: "draft", rules, additions, makers: [], approvedBy: null, releaseId: null, updatedAt: stamp(), history: [], base: [], seen: [] };
       inState(c, "draft");
-      Object.assign(c, { title, why, rules, base: touched(idsOf(rules)) });
+      Object.assign(c, { title, why, rules, additions, base: touched(idsOf(rules)) });
       if (!c.makers.includes(actor.id)) c.makers.push(actor.id);
       note(c, actor.id, id ? "edited" : "drafted");
       store.saveChange(c);
@@ -127,11 +129,13 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
     },
 
     dryRun(id: string, req: PolicyDryRunRequest): PolicyDryRun {
-      return dryRun(live.rules, clean(find(id)).rules, folder.facts, req);
+      const { rules, additions } = clean(find(id));
+      return dryRun(live.rules, rules, factsWith(folder.facts, additions), req, questionsWith(additions));
     },
 
     tryOut(id: string, req: DecideRequest): PolicyTry {
-      return { before: live.engine.decide(req), after: engineOf(clean(find(id)).rules).decide(req) };
+      const { rules, additions } = clean(find(id));
+      return { before: live.engine.decide(req), after: engineOf(rules, additions).decide(req) };
     },
 
     act(id: string, { actor, action, note: text }: PolicyChangeAction): PolicyChange {
@@ -160,11 +164,11 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
         }
         case "release": {
           need(actor, "release"); inState(c, "approved");
-          const { rules, warnings } = clean(c);
+          const { rules, warnings, additions } = clean(c);
           // Waiting can turn a future date into a past one; the approver has to have seen that.
           const unseen = warnings.filter((w) => !c.seen.includes(w));
           if (unseen.length) throw new Refused(409, "approve_again", "Something changed since this was approved. Send it back to be approved again.", unseen);
-          goLive(rules, { kind: "change", by: actor.id, changeId: c.id, rolledBackTo: null, note: text ?? null }, (releaseId) => {
+          goLive(rules, additions, { kind: "change", by: actor.id, changeId: c.id, rolledBackTo: null, note: text ?? null }, (releaseId) => {
             c.state = "released"; c.releaseId = releaseId; note(c, actor.id, "released", text); store.saveChange(c);
           });
           return shown(c);
@@ -181,7 +185,7 @@ export function createStudio(store: Store, folder: RuleFolder, now: () => Date =
       const rules = this.rulesOf(to);
       const differ = (a: readonly Rule[], b: readonly Rule[]) => a.filter((r) => canon(r) !== canon(b.find((x) => x.id === r.id)));
       actsFor(actor, [...differ(rules, live.rules), ...differ(live.rules, rules)]);
-      goLive(rules, { kind: "rollback", by: actor.id, changeId: null, rolledBackTo: to, note: text });
+      goLive(rules, store.additionsOf(to)!, { kind: "rollback", by: actor.id, changeId: null, rolledBackTo: to, note: text });
       return store.releases()[0]!;
     },
   };
