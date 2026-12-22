@@ -1,6 +1,6 @@
 # Builds the console (apps/console) and puts the built site on the gh-pages
-# branch, which GitHub Pages serves. The site is public, like this repo: it is
-# built with the neutral stand-in company, never a private one.
+# branch, which GitHub Pages serves. The site is open to anyone with the link,
+# whether or not this repo is public, and shows the company in company.msil.ts.
 name: Console on GitHub Pages
 on:
   push:

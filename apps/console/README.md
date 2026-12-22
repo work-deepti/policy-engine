@@ -15,7 +15,7 @@ npm test -w @one/policy-console
 ```
 
 ## On GitHub Pages
-`.github/workflows/console-pages.yml` tests and builds the console on every push that touches it, and puts the built site on the `gh-pages` branch. GitHub Pages serves that branch (Settings, Pages, Deploy from a branch, `gh-pages`, root) at `https://work-deepti.github.io/policy-engine/`. The site is public, and is always built with the stand-in company.
+`.github/workflows/console-pages.yml` tests and builds the console on every push that touches it, and puts the built site on the `gh-pages` branch. GitHub Pages serves that branch (Settings, Pages, Deploy from a branch, `gh-pages`, root) at `https://work-deepti.github.io/policy-engine/`. The site is public, and shows the real company names.
 
 ## How it is put together
 - `src/world.ts` builds what the console starts with: the company's shape, the facts, groups of people to count, and the first releases.
@@ -25,7 +25,7 @@ npm test -w @one/policy-console
 - The engine is imported from `packages/policy/src`. `vite.config.ts` swaps `node:crypto` for `src/crypto.ts` in the browser.
 
 ## The company
-`src/company.example.ts` is a neutral stand-in. To open the console with a real company, copy it to `src/company.local.ts`, which git ignores, and change the names and numbers. Real names and real policies stay out of this public repo.
+`src/company.msil.ts` is the company the console opens with: the real business units, verticals, sites and levels, in the repo by the owner's decision (22 Dec 2026). No people are named, and the headcounts are made up. `src/company.example.ts` is a neutral stand-in that the tests use; a `src/company.local.ts`, which git ignores, wins over both.
 
 ## What is not real yet
 No app is connected, so the app screens are previews of what each would say. The policy values are samples and the headcounts are made up. Releases are kept in the browser; the service already has the real workflow at `/v1/changes`.

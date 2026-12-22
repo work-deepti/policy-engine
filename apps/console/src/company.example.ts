@@ -1,5 +1,5 @@
-// A neutral stand-in. To open the console with a real company, copy this file
-// to company.local.ts (git ignores it) and change the names and numbers.
+// A neutral stand-in, used by the tests. To try the console with another
+// company, copy this file to company.local.ts (git ignores it) and change it.
 import type { Company } from "./world.ts";
 
 export const COMPANY: Company = {

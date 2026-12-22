@@ -1,7 +1,8 @@
-// The company the console opens with. A private one (company.local.ts, which
-// git ignores) wins over the neutral stand-in, so real names stay out of the repo.
-import { COMPANY as example } from "./company.example.ts";
+// The company the console opens with. A file of your own (company.local.ts,
+// which git ignores) wins over it; company.example.ts is a neutral stand-in
+// that the tests use.
+import { COMPANY as msil } from "./company.msil.ts";
 import type { Company } from "./world.ts";
 
 const local = import.meta.glob<{ COMPANY: Company }>("./company.local.ts", { eager: true });
-export const COMPANY: Company = Object.values(local)[0]?.COMPANY ?? example;
+export const COMPANY: Company = Object.values(local)[0]?.COMPANY ?? msil;
