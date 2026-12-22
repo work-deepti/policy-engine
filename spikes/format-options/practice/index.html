@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy practice</title>
+<meta name="claude:search" content="A practice exercise for people who own HR policies. They read an extra hours policy for a made-up company, answer three questions about it, then make four changes to it: edit a line, add an exception, settle a clash, tighten a law. The page saves how each step went, and its owner sees the results. Pale pink with teal and claret. Also a usability test or policy editor mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f7ebe6);--soft:light-dark(#5d504b,#c3aea6);--sheet:light-dark(#fff,#2a201c);--line:light-dark(#e3d3cd,#48382f);--teal:#0d7680;--tealt:light-dark(#0a6069,#6fd0d9);--clar:light-dark(#990f3d,#ff9db8);--new:light-dark(#d9f0ef,#113c40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.top{background:var(--teal);color:#fff}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:800;margin:0 0 6px}h3{font-size:16px;font-weight:600;margin:24px 0 2px}
+p{margin:0 0 12px;max-width:66ch}.top p{font-size:18px}.soft{color:var(--soft);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.sheet{background:var(--sheet);padding:clamp(16px,2.6vw,30px)}
+.ln{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:start}
+.ln>div:first-child{overflow-wrap:anywhere}.ln b{display:block}.ln .v{color:var(--tealt);font-weight:600}.ln.new{background:var(--new);margin-inline:-12px;padding-inline:12px}.note{font-size:14px;color:var(--soft);display:block}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:9px 16px;border:1.5px solid currentColor;border-radius:4px;background:transparent;font-weight:600;cursor:pointer}
+button.go{background:var(--teal);color:#fff;border-color:var(--teal)}.top button.go{background:#fff;color:#0a4f56;border-color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--clar);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{display:block;font-size:14px}input,select,textarea{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;font-size:16px;border:1.5px solid var(--soft);border-radius:4px;background:var(--sheet)}
+form.ed{border:2px solid var(--teal);padding:16px;margin:12px 0}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px;align-items:end}
+.warn{border:2px solid var(--clar);padding:14px 16px;margin:14px 0}.warn p:last-child{margin:0}.err{color:var(--clar);font-weight:600}
+.big{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:16px}.big span{font-size:16px;font-weight:400;letter-spacing:0;margin-left:8px}
+#try .f{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.ln+button{margin-top:12px}td.ok,td.no{white-space:nowrap}ul{padding-left:18px;margin:8px 0}.prog{display:flex;gap:5px;margin-bottom:16px}.prog i{height:6px;flex:1;background:#ffffff4d}.prog i.on{background:#fff}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}thead th{font-size:14px;font-weight:400;color:var(--soft)}tbody th{font-weight:600}
+.ok{color:var(--tealt);font-weight:600}.no{color:var(--clar);font-weight:600}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;padding:11px 0;min-height:44px}
+footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;color:var(--soft)}footer a{color:inherit}
+h1:focus,h2:focus{outline:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack th{display:flow-root;border:0;padding:3px 0}.stack td{padding-inline-start:9em}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;font-size:14px;color:var(--soft)}}
+</style></head><body>
+<main id="app"><header class="band top"><div class="in"><h1>Try running this policy yourself</h1><p>You look after extra hours at a made-up company.</p></div></header></main>
+<footer class="band" style="padding-top:0"><span id="saved" role="status"></span><a id="toResults" href="#results" hidden>See the results</a><a id="toStart" href="#start" hidden>Back to the practice</a></footer>
+<script src="logic.js"></script>
+<script>{
+const P=Practice,$=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],day=d=>`${+d.slice(8)} ${M[d.slice(5,7)-1]} ${d.slice(0,4)}`;
+const at=(w,p)=>`${p} at ${P.PLACES[w]||w}`;
+const whoOf=l=>{const t=l.type==="everyone"?"Everyone":P.TYPE[l.type],w=l.where==="every"?"":l.where==="A"?" in State A":` at ${P.PLACES[l.where]}`;return t+w};
+const person=p=>at(p.site,P.TYPES[p.type]),UNIT={cap:"hours a quarter",warn:"as the warning",day:"hours a day"},list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a.at(-1);
+const LAST=P.READS.length+P.TASKS.length+1; // the step that asks how it went; after it, the end
+
+const fresh=()=>({step:0,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),reads:{},tasks:{},ease:null,alone:null,note:"",started:null,finished:null});
+const draft=()=>({hist:[P.START],form:null,err:"",asking:false,ms:0,clashes:0,late:0,tries:0,undos:0,who:{site:"North",type:"permanent",d:P.TODAY}});
+let S=fresh(),D=draft(),resume=null,db=null,uid=null,canSave=null,isOwner=false,saveState="",ready=false,rows=null,rowsErr="";
+const lines=()=>D.hist.at(-1),taskAt=()=>P.TASKS[S.step-1-P.READS.length],readAt=()=>P.READS[S.step-1];
+
+// ---- Saving: one document a person, one entry in it for each try ----
+let queue=Promise.resolve(),made=false;
+function save(){
+  if(!db||!uid||canSave===false){mark(canSave===false?"Not saved: you can look, but not add answers.":"");return}
+  const body=JSON.parse(JSON.stringify(S));mark("Saving…");
+  queue=queue.then(async()=>{const ref=db.doc("attempts/"+uid);
+    try{if(!made){const s=await ref.get();if(!s.exists)await ref.set({tries:{}});made=true}
+      await ref.update({tries:{[body.id]:body}});mark("Your finished steps are saved.")}
+    catch(e){if(e&&e.code==="invalid_argument")canSave=false;mark("Not saved. At the end you can copy your answers instead.")}});
+}
+const mark=t=>{saveState=t;$("#saved").textContent=t};
+
+// ---- Drawing ----
+const vals=l=>{const v=l.vals,o=[];if(l.kind==="limit"){if(v.cap)o.push(`Never over ${v.cap} a quarter`);if(v.warn)o.push(`warn by ${v.warn}`);if(v.day)o.push(`${v.cap||v.warn?"never":"Never"} over ${v.day} a day`)}else{if(v.cap)o.push(`${v.cap} a quarter`);if(v.warn)o.push(`warn from ${v.warn}`);if(v.day)o.push(`${v.day} a day`)}return o.join(" · ")};
+const dates=l=>l.until?`${day(l.from)} to ${day(l.until)}`:`From ${day(l.from)}`;
+function heldNote(l){if(!l.isNew||l.kind==="limit")return"";const was=lines().find(x=>x.id===l.id&&x.v===l.v-1);for(const d of P.daysOf(lines()))for(const p of P.PEOPLE){const a=P.answer(lines(),p,d);for(const k in a.held)if(a.held[k].line===l&&was?.vals[k]!==l.vals[k])return`${a.by[k].name} holds ${a.held[k].was} down to ${a.vals[k]} for some people.`}return""}
+function sheet(ls,edit){
+  const nameOf=id=>ls.find(l=>l.id===id)?.name||id;
+  const sec=(kind,h,cap,addText)=>`<h3>${h}</h3><p class="soft">${cap}</p>`+ls.filter(l=>l.kind===kind).map(l=>{
+    const last=ls.filter(x=>x.id===l.id).at(-1)===l,note=edit?heldNote(l):"";
+    const who=l.name===whoOf(l)?"":whoOf(l);
+    return`<div class="ln ${l.isNew?"new":""}"><div><b>${esc(l.name)}</b><span class="v">${vals(l)}</span><span class="note">${who?esc(who)+". ":""}${dates(l)}${l.isNew?". New":""}</span>${l.beats.length?`<span class="note">Wins over: ${esc(list(l.beats.map(nameOf)))}</span>`:""}${note?`<span class="note">${esc(note)}</span>`:""}</div>${edit&&last?`<button type="button" data-do="change" data-id="${l.id}" aria-label="Change ${esc(l.name)}">Change</button>`:""}</div>${edit&&last&&D.form?.id===l.id?form(l):""}`}).join("")+(edit&&addText?(D.form&&!D.form.id&&D.form.kind===kind?form(null):`<button type="button" data-do="add" data-kind="${kind}">${addText}</button>`):"");
+  return`<section class="sheet" aria-label="Extra hours policy"><h2>Extra hours</h2><p class="soft" style="margin:0">Owner: you. Today is ${day(P.TODAY)}. State A covers North and Hill plants.</p>${sec("usual","The usual answer","For everyone, unless a line below says otherwise.")}${sec("exception","Exceptions","Each says only what's different for some people.","Add an exception")}${sec("limit","Limits","Nobody goes past these, whatever the lines above say.","Add a limit")}</section>`}
+function form(l){const f=D.form,kind=l?l.kind:f.kind,blank=kind==="usual"?"":"Leave blank if this line doesn't change it.";
+  const sel=(k,o)=>Object.entries(o).map(([v,t])=>`<option value="${v}"${f[k]===v?" selected":""}>${t}</option>`).join("");
+  return`<form class="ed" id="ed" novalidate><h2>${l?`Change “${esc(l.name)}”`:kind==="limit"?"New limit":"New exception"}</h2>
+  ${l?"":`<div class="f"><label>Where<select id="f-where">${sel("where",P.WHERE)}</select></label><label>Who<select id="f-type">${sel("type",P.TYPE)}</select></label></div>`}
+  <div class="f">${Object.entries(P.VALUES).map(([k,t])=>`<label>${kind==="limit"?{cap:"Never over, a quarter",warn:"Warn by",day:"Never over, a day"}[k]:t}<input id="f-${k}" inputmode="numeric" autocomplete="off" value="${esc(f[k])}"></label>`).join("")}</div>${blank?`<p class="soft">${blank}</p>`:""}
+  <div class="f"><label>Starts on<input type="date" id="f-from" value="${esc(f.from)}"></label><label>Ends on, if it does<input type="date" id="f-until" value="${esc(f.until)}"></label></div>
+  <p class="err" role="alert" id="ferr">${esc(D.err)}</p><div class="row"><button class="go">Put it on the page</button><button type="button" data-do="cancel">Cancel</button></div></form>`}
+function trouble(){const c=P.clash(lines());
+  if(c){const p=c.who.map(person),v=k=>k.vals[c.part];return{text:`<div class="warn" role="alert"><h2 style="margin-bottom:6px">Which line wins?</h2><p>From ${day(c.from)}, two lines give a different answer for ${esc(list(p).replace(/^./,x=>x.toLowerCase()))}: “${esc(c.a.name)}” says ${v(c.a)} and “${esc(c.b.name)}” says ${v(c.b)} (${P.VALUES[c.part].toLowerCase()}).</p><div class="row"><button type="button" data-do="win" data-w="${c.a.id}" data-l="${c.b.id}">“${esc(c.a.name)}” wins</button><button type="button" data-do="win" data-w="${c.b.id}" data-l="${c.a.id}">“${esc(c.b.name)}” wins</button></div></div>`,kind:"clash"}}
+  const w=P.warnsLate(lines());
+  return w?{text:`<div class="warn" role="alert"><p>From ${day(w.d)}, ${esc(person(w.p).toLowerCase())} would be warned at ${w.vals.warn} hours, after their limit of ${w.vals.cap}. Change the numbers, or undo.</p></div>`,kind:"late"}:null}
+function tryBox(){const w=D.who,t=trouble(),opt=(o,k)=>Object.entries(o).map(([v,x])=>`<option value="${v}"${w[k]===v?" selected":""}>${x}</option>`).join("");
+  let out='<p class="soft" style="margin-top:14px">Decide which line wins first.</p>';
+  if(!t||t.kind!=="clash"){const a=P.answer(lines(),w,w.d);
+    if(!a)out='<p class="soft" style="margin-top:14px">No line covers that day.</p>';
+    else{const by=new Map();for(const k in a.vals)by.set(a.by[k],[...(by.get(a.by[k])||[]),k]);
+    out=`<div class="big">${a.vals.cap}<span>hours a quarter</span></div><p style="margin:6px 0 0">Warned from ${a.vals.warn}, at most ${a.vals.day} hours a day.</p><ul>${[...by].map(([l,ks])=>`<li>${esc(l.name)}: ${ks.map(k=>a.held[k]?`${P.VALUES[k].toLowerCase()} held from ${a.held[k].was} to ${a.vals[k]}`:`${P.VALUES[k].toLowerCase()} ${a.vals[k]}`).join(", ")}</li>`).join("")}</ul>`}}
+  return`<h2>Try someone</h2><p class="soft">See what your page gives a person on a day.</p><div class="f"><label>Works at<select id="t-site">${opt(P.PLACES,"site")}</select></label><label>Is<select id="t-type">${opt(P.TYPES,"type")}</select></label><label>On<input type="date" id="t-d" value="${esc(w.d)}"></label></div><div aria-live="polite" id="tout">${out}</div>`}
+const prog=()=>`<div class="prog" role="img" aria-label="Step ${S.step} of ${LAST}">${Array.from({length:LAST},(_,i)=>`<i class="${i<S.step?"on":""}"></i>`).join("")}</div>`;
+const top=(h,b)=>`<header class="band top"><div class="in">${b?prog():""}<h1 tabindex="-1">${h}</h1>`;
+
+function intro(){return`${top("Try running this policy yourself")}<p>You look after extra hours at a made-up company. Read its policy page, answer three questions about it, then make four changes.</p><p>We're testing the page, not you. If something is confusing, that's what we want to find out, so please try it without help. Allow up to half an hour.</p>
+<div class="row">${resume?`<button class="go" data-do="resume">Carry on where you stopped</button><button data-do="start">Start again</button>`:`<button class="go" data-do="start"${ready?"":" disabled"}>${ready?"Start":"Getting ready…"}</button>`}</div>${canSave===false?`<p style="margin:16px 0 0">Your answers can't be saved, because you can only view this page. Ask whoever sent it to make you a Contributor, then reload.</p>`:""}</div></header>
+<div class="band"><div class="in two">${sheet(P.START,false)}<section><h2>What gets saved</h2><p>Your answers, the lines you write, how long each step takes and anything you type at the end. Whoever runs this practice can read them.</p><p>Your name isn't saved with them, but they are kept under your account, so please don't treat this as anonymous.</p><p>Nothing here changes a real policy.</p></section></div></div>`}
+function reading(){const q=readAt(),r=S.reads[q.id];return`${top("What does the page say?",1)}<p>${q.ask}</p><div class="opts" style="max-width:720px">${q.options.map((o,i)=>`<button type="button" data-do="pick" data-i="${i}" aria-pressed="${r?.pick===o}">${o}</button>`).join("")}</div><button class="go" data-do="next" ${r?"":"disabled"}>Next</button></div></header><div class="band"><div class="in">${sheet(P.START,false)}</div></div>`}
+function editing(){const t=taskAt(),x=trouble(),n=S.step-P.READS.length,changed=D.hist.length>1;return`${top(t.title,1)}<p>Change ${n} of ${P.TASKS.length}. ${t.ask}</p></div></header><div class="band"><div class="in two"><div>${x?x.text:""}${sheet(lines(),true)}
+<div class="row" style="margin-top:18px">${D.asking?`<span id="askd" tabindex="-1">How sure are you that it's right?</span>${["Sure","Fairly sure","Guessing"].map(s=>`<button type="button" data-do="sure" data-s="${s}">${s}</button>`).join("")}<button type="button" data-do="back">Keep editing</button>`:`<button class="go" data-do="done" ${changed&&!x&&!D.form?"":"disabled"}>I'm done</button><button type="button" data-do="undo" ${changed?"":"disabled"}>Undo</button><button type="button" data-do="stuck">I'm stuck, move on</button>`}</div>
+<p class="soft" style="margin-top:10px">Every change starts from the original page, so nothing carries over.</p></div><section id="try" class="sheet">${tryBox()}</section></div></div>`}
+const EASE=["Very hard","Hard","OK","Easy","Very easy"],ALONE=["Yes","With some help","No"];
+function asking(){const b=(k,o)=>`<div class="opts" style="margin-bottom:26px">${o.map(x=>`<button type="button" data-do="set" data-k="${k}" data-v="${x}" aria-pressed="${S[k]===x}">${x}</button>`).join("")}</div>`;return`${top("How did that go?",1)}<p>Then you'll see how you did.</p></div></header><div class="band"><div class="in" style="max-width:820px"><h2>How easy was it to make the changes?</h2>${b("ease",EASE)}<h2>Could you look after a real policy this way, without a developer?</h2>${b("alone",ALONE)}<label><b>What confused you, or what would you want to be different?</b><textarea id="note" rows="4" maxlength="2000">${esc(S.note)}</textarea></label><p class="soft" style="margin-top:6px">Please leave out names and real cases.</p><button class="go" data-do="finish" ${S.ease&&S.alone?"":"disabled"}>Finish</button></div></div>`}
+const wrongText=(ws,n)=>`<ul>${ws.slice(0,3).map(w=>`<li>${esc(person(w))}, from ${day(w.from)}: ${esc(w.got)} ${UNIT[w.part]}, should be ${esc(w.want)}</li>`).join("")}${n>3?`<li>and ${n-3} more</li>`:""}</ul>`;
+const verdict=r=>!r?["Not reached",""]:r.stuck?["Stuck","no"]:r.wrongs?["Not right","no"]:["Right","ok"];
+function ended(){const right=P.TASKS.filter(t=>verdict(S.tasks[t.id])[0]==="Right").length,rr=P.READS.filter(q=>S.reads[q.id]?.right).length;
+  return`${top("Thank you, that's everything")}<p>You got ${right} of ${P.TASKS.length} changes right and read ${rr} of ${P.READS.length} answers correctly. Anything that went wrong tells us what to fix in the page.</p></div></header><div class="band"><div class="in"><div class="sheet"><h2>The changes</h2>${P.TASKS.map(t=>{const r=S.tasks[t.id],[v,c]=verdict(r);return`<div style="border-top:1px solid var(--line);padding:14px 0"><b>${t.title}</b>: <span class="${c}">${v}</span>${r?.wrongs?wrongText(r.wrong,r.wrongs):""}<p style="margin:6px 0 0">${t.how}</p></div>`}).join("")}<h2 style="margin-top:20px">The questions</h2>${P.READS.map(q=>{const r=S.reads[q.id];return`<div style="border-top:1px solid var(--line);padding:14px 0">${q.ask} You said ${esc(r?.pick??"nothing")}.<p style="margin:6px 0 0"><b>${q.how}</b></p></div>`}).join("")}</div>
+<div class="row" style="margin-top:20px"><button type="button" data-do="again">Practise again</button><button type="button" data-do="copy">Copy my answers</button><span id="copied" role="status"></span></div></div></div>`}
+
+// ---- Results, for the page's owner and editors ----
+const mins=ms=>ms<60000?`${Math.round(ms/1000)} s`:`${Math.round(ms/60000)} min`,median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor((b.length-1)/2)]:0};
+function results(){
+  if(!isOwner)return`${top("Results")}<p>${ready?"Only the person who runs this practice, and its editors, can see the results.":"Getting ready…"}</p></div></header>`;
+  if(rowsErr)return`${top("The results can't be reached")}<p>${rowsErr}</p></div></header>`;
+  if(!rows)return`${top("Results")}<p>Loading…</p></div></header>`;
+  // Only a person's first try counts: the second time, they have seen the answers.
+  const people=rows.map(r=>{const t=Object.values(r.tries||{}).filter(x=>x&&x.started).sort((a,b)=>a.started-b.started);return{id:r.id,t:t[0],more:t.length-1}}).filter(p=>p.t).sort((a,b)=>a.t.started-b.t.started);
+  if(!people.length)return`${top("Nobody has tried it yet")}<p>Share this page with three to five people who look after a policy, as Contributors so their answers save. What they do shows up here.</p></div></header>`;
+  const st=P.TASKS.map(t=>{const rs=people.map(p=>p.t.tasks?.[t.id]).filter(Boolean),ok=rs.filter(r=>!r.stuck&&!r.wrongs).length;return{t,n:rs.length,ok,stuck:rs.filter(r=>r.stuck).length,sure:rs.filter(r=>r.wrongs&&r.sure==="Sure").length,clash:rs.filter(r=>r.clashes||r.late).length,ms:median(rs.map(r=>+r.ms||0))}});
+  const done=people.filter(p=>p.t.finished).length,bad=st.filter(s=>s.n-s.ok>1);
+  const head=done<3?`${done} of at least 3 people have finished`:bad.length?`People struggled with ${bad.length===1?"one change":`${bad.length} changes`}`:"People can make these changes";
+  return`${top(head)}<p>${done<3?"Wait for three before reading much into this.":bad.length?`More than one person got ${esc(list(bad.map(s=>`“${s.t.title}”`)))} wrong or gave up. Fix that before building the screens.`:"At most one person missed any change, so the format looks ready to build on."}</p></div></header>
+<div class="band"><div class="in"><div class="sheet"><h2>The four changes</h2><table class="stack"><thead><tr><th>Change</th><th>Right</th><th>Stuck</th><th>Sure, but wrong</th><th>Page stopped them</th><th>Middle time</th></tr></thead><tbody>${st.map(s=>`<tr><th scope="row">${s.t.title}</th><td class="${s.n-s.ok>1?"no":"ok"}">${s.ok} of ${s.n}</td><td>${s.stuck}</td><td class="${s.sure?"no":""}">${s.sure}</td><td>${s.clash}</td><td>${s.n?mins(s.ms):"–"}</td></tr>`).join("")}</tbody></table>
+<p class="soft" style="margin-top:10px">“Sure, but wrong” matters most: in real use, nobody would have caught it. “Page stopped them” counts people who were asked which line wins, or told a warning came too late.</p>
+<h2 style="margin-top:26px">Reading the page</h2><table class="stack"><thead><tr><th>Question</th><th>Right</th><th>Wrong answers</th></tr></thead><tbody>${P.READS.map(q=>{const rs=people.map(p=>p.t.reads?.[q.id]).filter(Boolean),w=rs.filter(r=>!r.right);return`<tr><th scope="row">${q.ask}</th><td class="${w.length>1?"no":"ok"}">${rs.length-w.length} of ${rs.length}</td><td>${esc(w.map(r=>r.pick).join(", ")||"None")}</td></tr>`}).join("")}</tbody></table>
+<h2 style="margin-top:26px">Person by person</h2>${people.map((p,i)=>{const t=p.t;return`<details><summary>Person ${i+1}: ${t.finished?`${P.TASKS.filter(x=>verdict(t.tasks?.[x.id])[0]==="Right").length} of ${P.TASKS.length} right`:"not finished"}</summary>${t.ease?`<p>Found it ${esc(String(t.ease).toLowerCase())}. Could do it without a developer: ${esc(String(t.alone).toLowerCase())}.</p>`:""}${t.note?`<p>“${esc(t.note)}”</p>`:""}${P.TASKS.map(x=>{const r=t.tasks?.[x.id],[v,c]=verdict(r);return r?`<p style="margin:10px 0 0"><b>${x.title}</b>: <span class="${c}">${v}</span>${r.sure?`, ${esc(String(r.sure).toLowerCase())}`:""}, ${mins(+r.ms||0)}, tried someone ${+r.tries||0} times</p>${r.wrongs?wrongText(r.wrong||[],+r.wrongs):""}${(r.lines||[]).length?`<ul>${r.lines.map(l=>`<li>Wrote: ${esc(l)}</li>`).join("")}</ul>`:""}`:""}).join("")}<p class="soft" style="margin-top:12px">Started ${new Date(+t.started).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}.${p.more>0?` Tried again ${p.more} more time${p.more>1?"s":""}; only the first counts.`:""}</p>${ownerOnly?`<button type="button" data-do="drop" data-id="${esc(p.id)}">${dropping===p.id?"Delete for good":"Delete this person's answers"}</button>`:""}</details>`}).join("")}</div></div></div>`}
+let ownerOnly=false,dropping=null,watching=false;
+function watch(){if(watching||!db||!isOwner)return;watching=true;
+  const slow=setTimeout(()=>{if(!rows){rowsErr="They are taking too long. Check your connection; this page keeps trying.";draw()}},10000);
+  db.collection("attempts").onSnapshot(s=>{if(s.metadata.fromCache&&!s.size)return;clearTimeout(slow);rowsErr="";const open=[...app.querySelectorAll("details")].map(d=>d.open);rows=s.docs.map(d=>({id:d.id,...d.data()}));if(location.hash==="#results"){draw();app.querySelectorAll("details").forEach((d,i)=>d.open=!!open[i])}},()=>{clearTimeout(slow);rowsErr="Reload the page to try again.";if(location.hash==="#results")draw()})}
+
+function draw(focus){
+  const res=location.hash==="#results",n=S.step;
+  app.innerHTML=res?results():n===0?intro():n<=P.READS.length?reading():n<LAST?editing():n===LAST?asking():ended();
+  $("#toResults").hidden=res||!isOwner;$("#toStart").hidden=!res;
+  document.querySelectorAll(".stack td").forEach(c=>c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex]?.textContent||"");
+  if(focus){const e=$(focus);e?.focus();if(focus==="h1")scrollTo(0,0);else e?.scrollIntoView({block:"nearest"})}
+}
+
+// ---- What people do ----
+const readForm=()=>{if(D.form&&$("#ed"))for(const k of["where","type","cap","warn","day","from","until"]){const e=$("#f-"+k);if(e)D.form[k]=e.value}};
+function put(next){D.hist.push(next);D.form=null;D.err="";D.asking=false;const t=trouble();if(t)D[t.kind==="clash"?"clashes":"late"]++;draw(t?".warn button":null)}
+function submit(){readForm();const f=D.form,old=f.id&&lines().filter(l=>l.id===f.id).at(-1),kind=old?old.kind:f.kind,v={},fail=t=>{D.err=t;$("#ferr").textContent=t};
+  for(const k in P.VALUES){const x=f[k].trim();if(!x)continue;if(!/^\d+(\.\d+)?$/.test(x)||+x<=0)return fail(`“${P.VALUES[k]}” needs a number above zero.`);v[k]=+x}
+  if(kind==="usual"&&Object.keys(v).length<3)return fail("The usual answer needs all three numbers.");
+  if(!Object.keys(v).length)return fail("Fill in at least one number.");
+  if(v.day>24)return fail("A day has 24 hours.");
+  if(!f.from)return fail("Pick the day it starts.");
+  if(f.from<=P.TODAY)return fail(`Pick a day after today, ${day(P.TODAY)}.`);
+  if(old&&f.from<=old.from)return fail(`This line is already set to start on ${day(old.from)}. Pick a later day.`);
+  if(f.until&&f.until<f.from)return fail("It ends before it starts.");
+  const next={from:f.from,until:f.until||null,vals:v};
+  if(old)return put(P.change(lines(),old.id,next));
+  const l={...next,kind,where:f.where,type:f.type,id:"n"+Date.now().toString(36)};l.name=whoOf(l);put(P.add(lines(),l))}
+function endTask(more){const t=taskAt(),ws=P.judge(lines(),t),x=trouble();
+  S.tasks[t.id]={ms:D.ms,clashes:D.clashes,late:D.late,tries:D.tries,undos:D.undos,lines:lines().filter(l=>l.isNew||l.beats.length>(P.START.find(s=>s.id===l.id)?.beats.length||0)).map(l=>`${l.kind==="limit"?"limit, ":""}${whoOf(l)}: ${vals(l)}, ${dates(l).replace(/^F/,"f")}${l.beats.length?`, wins over ${list(l.beats.map(b=>lines().find(y=>y.id===b)?.name||b))}`:""}`),wrong:x?[]:ws.slice(0,3),wrongs:x?0:ws.length,...more};
+  go()}
+function go(){S.step++;D=draft();save();draw("h1")}
+const DO={
+  start(){S=fresh();S.started=Date.now();S.step=1;D=draft();resume=null;save();draw("h1")},
+  resume(){S=resume;resume=null;D=draft();draw("h1")},
+  again(){DO.start()},
+  pick(b){const q=readAt(),pick=q.options[b.dataset.i];S.reads[q.id]={pick,right:pick===P.answer(P.START,q.p,q.d).vals[q.part],ms:D.ms};draw(`[data-i="${b.dataset.i}"]`)},
+  next(){go()},
+  change(b){const l=lines().filter(x=>x.id===b.dataset.id).at(-1);D.form={id:l.id,cap:l.vals.cap??"",warn:l.vals.warn??"",day:l.vals.day??"",from:"",until:l.until||""};for(const k in P.VALUES)D.form[k]=String(D.form[k]);D.err="";D.asking=false;draw("#f-cap")},
+  add(b){D.form={kind:b.dataset.kind,where:"every",type:"everyone",cap:"",warn:"",day:"",from:"",until:""};D.err="";D.asking=false;draw("#f-where")},
+  cancel(){D.form=null;D.err="";draw()},
+  undo(){D.hist.pop();D.undos++;D.form=null;D.asking=false;draw()},
+  win(b){put(P.settle(lines(),b.dataset.w,b.dataset.l))},
+  done(){D.asking=true;draw("#askd")},back(){D.asking=false;draw()},
+  sure(b){endTask({sure:b.dataset.s})},stuck(){endTask({stuck:true})},
+  set(b){S[b.dataset.k]=b.dataset.v;draw(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)},
+  finish(){S.finished=Date.now();go()},
+  copy(){navigator.clipboard.writeText(JSON.stringify(S,null,1)).then(()=>$("#copied").textContent="Copied.",()=>$("#copied").textContent="Your browser didn't allow copying.")},
+  drop(b){const id=b.dataset.id;if(dropping!==id){dropping=id;b.textContent="Delete for good";return}dropping=null;db.doc("attempts/"+id).delete().catch(()=>{b.textContent="Couldn't delete. Try again"})},
+};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(!b||b.disabled)return;readForm();DO[b.dataset.do](b)});
+app.addEventListener("submit",e=>{e.preventDefault();submit()});
+app.addEventListener("input",e=>{if(e.target.id==="note")S.note=e.target.value;else readForm()});
+app.addEventListener("change",e=>{const m=/^t-(site|type|d)$/.exec(e.target.id);if(!m||!e.target.value)return;D.who[m[1]]=e.target.value;D.tries++;const id=e.target.id;$("#try").innerHTML=tryBox();$("#"+id).focus()});
+addEventListener("hashchange",()=>{watch();draw("h1")});
+const clock=setInterval(()=>{if(document.visibilityState==="visible"&&S.step>0&&S.step<LAST&&location.hash!=="#results")D.ms+=1000},1000);
+
+const hot=window.claude?.hot;hot?.snapshot(()=>({S,D}));
+const boot=d=>{if(d?.S){S=d.S;D={...draft(),...d.D}}draw();connect()};
+async function connect(){
+  const wait=setTimeout(()=>{ready=true;if(S.step===0)draw()},8000);
+  try{
+    const [d,u]=await Promise.all([window.claude?.use("db"),window.claude?.use("user")]);
+    if(u){[uid,isOwner,ownerOnly,canSave]=await Promise.all([u.id(),u.canEdit().then(x=>!!x),u.isOwner().then(x=>!!x),u.can("data.write")])}
+    db=d||null;
+    if(db&&uid){const s=await db.doc("attempts/"+uid).get();if(s.exists){made=true;const t=Object.values(JSON.parse(JSON.stringify(s.data().tries||{}))).sort((a,b)=>b.started-a.started)[0];if(t&&!t.finished&&S.step===0)resume=t}}
+  }catch(e){}
+  clearTimeout(wait);ready=true;watch();
+  if(!db||!uid)mark("Answers aren't being saved in this view.");else if(S.step>0)save();
+  if(S.step===0||location.hash==="#results")draw();else $("#toResults").hidden=!isOwner;
+}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>

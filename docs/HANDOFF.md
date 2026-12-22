@@ -15,7 +15,7 @@
 - **Ready, with no rules yet:** `calendar.holidays`, `approvals.steps`, and the facts `state`, `businessUnit`, `function`, `level`, `employment`, `serviceYears`.
 
 ## Next up
-0. **Try pages with 3 to 5 rule owners** before building the screens (`docs/policy/FORMAT-OPTIONS.md`, step 1). Nobody in HR has used the format yet.
+0. **Try pages with 3 to 5 rule owners** before building the screens. The practice page is made (`spikes/format-options/practice`, also a private artifact, "Policy practice"): the owner shares it with people as Contributors and reads its results view. Nobody in HR has used the format yet.
 1. **One App wiring:** `docs/policy/ONE-APP-WIRING.md`, in order. Needs access to `ex-oneapp`, still refused on 22 Dec. Take in the peer session's `leave.shutdown`, `pay.*`, `tax.*` first.
 2. **Policy studio pages** in One App's Studio, on `/v1/changes`.
 3. **HR and IR inputs** (`docs/CONTEXT.md` §10): above all a source for each of the 17 rules, and each site's state.

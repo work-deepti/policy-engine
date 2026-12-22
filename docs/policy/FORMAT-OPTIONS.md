@@ -66,3 +66,5 @@ All five got the same help: dates, number ranges, and "can't say" for unknown fa
 | 5. New policies | Business unit, site calendars, days of leave, approvers by amount | Each has its cases, and a shadow run against the HR system |
 
 **22 Dec: the owner chose pages. Steps 2 and 3 are done.** The cases, changes and mistakes run on the real engine in `packages/policy/test/pages.test.ts`. The 17 rules needed no edits: they already read as 8 pages (`npm run rules -- pages`). Step 1 hasn't happened and should come before the screens in step 4, which need One App.
+
+**The practice page for step 1** is in `spikes/format-options/practice`. Three questions about an extra hours page, then four changes: the daily limit, trainees at North, Hill's lower cap, the law. A change is right if everyone ends up with the right answer on every day, however it was written. The format passes if at most one person misses any change; otherwise fix what they missed first. It doesn't test guarantees or adding to a list. `check.ts` there compares its answers with the real engine.
