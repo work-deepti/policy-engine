@@ -40,7 +40,7 @@ describe("the builder", () => {
         n++;
       }
     }
-    assert.equal(n, 2 * M.cells.length * 13);
+    assert.equal(n, 2 * M.cells.length * 12);
   });
   test("a changed rule becomes a new version; the old one ends the day before", () => {
     const draft = plain(S.draft);
@@ -72,12 +72,12 @@ describe("the builder", () => {
   });
   test("a department beats its division, which beats its vertical", () => {
     const at = { place: "APPS4", level: "AM" }, rules = (d: any) => M.compile(S.live, d, DAY);
-    const get = (d: any) => { const a = M.answers("day", rules(d), d, at, DAY, S.order).home; return [a.value, a.card]; };
-    const mid = { id: "WD-9", topic: "day", who: who({ division: ["APPS"] }), set: { home: { how: "set", value: 1 } }, reason: "" };
+    const get = (d: any) => { const a = M.answers("travel", rules(d), d, at, DAY, S.order).daily; return [a.value, a.card]; };
+    const mid = { id: "TR-9", topic: "travel", who: who({ division: ["APPS"] }), set: { daily: { how: "set", value: 1600 } }, reason: "" };
     const draft = [...plain(S.draft), mid] as any[];
-    assert.deepEqual(get(draft), [3, "WD-20"]);
-    assert.deepEqual(get(draft.filter((c) => c.id !== "WD-20")), [1, "WD-9"]);
-    assert.deepEqual(get(draft.filter((c) => c.id !== "WD-20" && c.id !== "WD-9")), [2, "WD-4"]);
+    assert.deepEqual(get(draft), [1700, "TR-21"]);
+    assert.deepEqual(get(draft.filter((c) => c.id !== "TR-21")), [1600, "TR-9"]);
+    assert.deepEqual(get(draft.filter((c) => c.id !== "TR-21" && c.id !== "TR-9")), [1500, "TR-5"]);
     load(draft);
   });
   test("groups read as sentences", () => {

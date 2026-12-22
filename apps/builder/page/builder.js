@@ -22,7 +22,15 @@
   const usable = (d) => d && Array.isArray(d.draft) && d.draft.every((c) => c.id && c.who && c.set) && d.people?.length === S.people.length && Array.isArray(d.order) && d.from > TODAY;
   /** Drafts saved before verticals and departments: what was called a division was a vertical. */
   function modern(d) {
-    if (!d || !Array.isArray(d.draft) || !Array.isArray(d.order) || d.order.includes("vertical")) return d;
+    if (!d || !Array.isArray(d.draft) || !Array.isArray(d.order)) return d;
+    // Settings that are gone (the first samples had one the company doesn't use), and the rules left empty by it.
+    if (d.draft.some((c) => Object.keys(c.set ?? {}).some((k) => !M.settings.has(k)))) {
+      for (const c of d.draft) for (const k of Object.keys(c.set ?? {})) if (!M.settings.has(k)) { delete c.set[k]; c.gone = true; }
+      d.draft = d.draft.filter((c) => !c.gone || c.base || (Object.keys(c.set).length && c.id !== "WD-4"));
+      for (const c of d.draft) delete c.gone;
+      d.draft.push(...copy(S.live.filter((c) => c.who.department.length && !d.draft.some((x) => x.id === c.id))));
+    }
+    if (d.order.includes("vertical")) return d;
     for (const c of d.draft) { const was = c.who?.division ?? []; c.who = { ...Object.fromEntries(M.FACTS.map((f) => [f, []])), ...c.who, vertical: was.map((v) => (v === "OPS" ? "MFG" : v)), division: [] }; }
     d.draft.push(...copy(S.live.filter((c) => (c.who.division.length || c.who.department.length) && !d.draft.some((x) => x.id === c.id))));
     d.order = d.order[0] === "level" ? ["level", ...S.order.filter((f) => f !== "level")] : [...S.order];

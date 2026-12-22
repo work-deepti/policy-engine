@@ -25,6 +25,7 @@
 4. **More domains** in the order in `docs/policy/PLAN.md` 2C.
 
 ## Gotchas
+- **Don't use work from home** in samples or explanations: the company doesn't have it (P8).
 - **Before the builder sends to `/v1/changes`:** its rules file pins every rule's tests to the change's start date, so the live rules' own tests fail as soon as one value moves. Date live rules' tests on a day before the change (tried on the service, 22 Dec: with that, a change went draft to release and back).
 - **The builder's company (`page/scenario.js`) isn't in this public repo.** It is in the private artifact; `scenario.example.js` is a neutral stand-in.
 - **One App's old contract copy refuses ranges.** Sync the contract before the first rule with a `range` or `changes` goes live (`ONE-APP-WIRING.md`, step 0).

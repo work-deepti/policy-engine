@@ -11,12 +11,11 @@ window.SCENARIO = (() => {
     { id: "TR-4", topic: "travel", who: who({ level: ["GM", "DGM"] }), set: { hotel: is(9000), cabin: is("business") }, reason: "Senior leaders fly business class on long trips." },
     { id: "TR-5", topic: "travel", who: who({ vertical: ["DE"] }), set: { daily: is(1500) }, reason: "Digital teams visit partners in larger cities." },
     { id: "TR-20", topic: "travel", who: who({ division: ["APPS"] }), set: { hotel: is(5500) }, reason: "Apps teams travel to partner offices more often." },
+    { id: "TR-21", topic: "travel", who: who({ department: ["APPS4"] }), set: { daily: is(1700) }, reason: "Apps 4 teams stay longer on each trip." },
 
-    { id: "WD-1", topic: "day", base: true, who: who(), set: { start: is("09:00"), off: is("weekend"), home: is(0) }, reason: "The usual working day for everyone here." },
+    { id: "WD-1", topic: "day", base: true, who: who(), set: { start: is("09:00"), off: is("weekend") }, reason: "The usual working day for everyone here." },
     { id: "WD-2", topic: "day", who: who({ businessUnit: ["BU-01", "BU-02"] }), set: { start: is("08:00"), off: is("alternate-saturdays") }, reason: "Plants start earlier and work alternate Saturdays." },
     { id: "WD-3", topic: "day", who: who({ locationId: ["WEST"] }), set: { off: is("sunday") }, reason: "West follows its own weekly off." },
-    { id: "WD-4", topic: "day", who: who({ vertical: ["DE"] }), set: { start: is("09:30"), home: is(2) }, reason: "Digital works flexibly, two days from home." },
-    { id: "WD-20", topic: "day", who: who({ department: ["APPS4"] }), set: { home: is(3) }, reason: "Apps 4 works three days from home." },
 
     { id: "LV-1", topic: "leave", base: true, who: who(), set: { pl: is(18), cl: is(7), carry: is(30), carryCl: is(0) }, reason: "The usual leave for everyone here." },
     { id: "LV-2", topic: "leave", who: who({ businessUnit: ["BU-01", "BU-02"] }), set: { pl: is(21) }, reason: "Plant teams get three more days of privilege leave." },
@@ -67,8 +66,7 @@ window.SCENARIO = (() => {
         { id: "self", name: "No approval up to", q: "travel.limits", part: "selfApproveUpTo", type: "money", step: 5000 } ] },
       { id: "day", name: "Working day", icon: "schedule", code: "WD", settings: [
         { id: "start", name: "Starts at", q: "workday.pattern", part: "start", type: "choice", choices: [["08:00", "8:00 am"], ["08:30", "8:30 am"], ["09:00", "9:00 am"], ["09:30", "9:30 am"]].map(([id, name]) => ({ id, name })) },
-        { id: "off", name: "Weekly off", q: "workday.pattern", part: "weeklyOff", type: "choice", choices: [{ id: "sunday", name: "Sunday" }, { id: "alternate-saturdays", name: "Sunday and alternate Saturdays", short: "Alt. Sat" }, { id: "weekend", name: "Saturday and Sunday", short: "Sat, Sun" }] },
-        { id: "home", name: "Work from home", q: "workday.pattern", part: "homeDays", type: "number", step: 1, max: 5, unit: ["day a week", "days a week"] } ] },
+        { id: "off", name: "Weekly off", q: "workday.pattern", part: "weeklyOff", type: "choice", choices: [{ id: "sunday", name: "Sunday" }, { id: "alternate-saturdays", name: "Sunday and alternate Saturdays", short: "Alt. Sat" }, { id: "weekend", name: "Saturday and Sunday", short: "Sat, Sun" }] } ] },
       { id: "leave", name: "Leave", icon: "event_available", code: "LV", settings: [
         { id: "pl", name: "Privilege leave", group: "Privilege leave a year", tag: "PL", q: "leave.entitlement", part: "annualDays", ctx: { leaveType: "PL" }, type: "number", step: 1, unit: ["day a year", "days a year"] },
         { id: "cl", name: "Casual leave", group: "Casual leave a year", tag: "CL", q: "leave.entitlement", part: "annualDays", ctx: { leaveType: "CL" }, type: "number", step: 1, unit: ["day a year", "days a year"] },
