@@ -10,8 +10,11 @@
 - **Changing rules:** draft, check, dry run, two-person approval, release, rollback, export (`apps/policy/src/studio.ts`, `store.ts`).
 - P1 taken as accepted; P2 records the choices.
 
+- **Format study (P3, proposed):** five ways to write rules, run through the same tests; policy pages recommended. `docs/policy/FORMAT-OPTIONS.md`.
+
 ## Next up
-1. **One App wiring:** `docs/policy/ONE-APP-WIRING.md`, in order. Needs access to `ex-oneapp`. Take in the peer session's `leave.shutdown`, `pay.*`, `tax.*` first.
+0. **Owner:** decide P3 before adding new kinds of rules. Then step 2 of its plan. Either way, make the engine say "can't say" when an unknown fact would change the answer: today it gives the wider rule's answer.
+1. **One App wiring:** `docs/policy/ONE-APP-WIRING.md`, in order. Needs access to `ex-oneapp`, still refused on 22 Dec. Take in the peer session's `leave.shutdown`, `pay.*`, `tax.*` first.
 2. **Policy studio pages** in One App's Studio, on `/v1/changes`.
 3. **HR and IR inputs** (`docs/CONTEXT.md` §10): above all a source for each of the 17 rules, and each site's state.
 4. **More domains** in the order in `docs/policy/PLAN.md` 2C.

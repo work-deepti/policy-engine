@@ -70,3 +70,7 @@ P2. **Trust, then evidence, then the change workflow** (22 Dec). Built here in t
     - **The engine owns the workflow; Studio owns the screens.** States, two-person approval, ownership and releases are enforced in the service, so no front end can skip them. The BFF says who is acting; a separate admin key guards those routes.
     - **SQLite in the service**, through Node's own `node:sqlite`, so there is no new dependency. Without `POLICY_STORE` the engine runs on files as before.
     - **The log leaves out the person entirely**, so it can't show who was told what. The app that stored the decision holds that link, through `decisionId`.
+
+## Proposed here, not yet decided
+
+P3. **Rules are written as policy pages** (proposed 22 Dec, waiting for the owner). One page per question: the usual answer, then exceptions that say only what they change, with limits and guarantees that always hold. Five formats were run through the same 38 cases, seven changes and four mistakes (`docs/policy/FORMAT-OPTIONS.md`, `spikes/format-options`). Today's cards were safe but repeat values. It extends the current rules; no released version changes.
