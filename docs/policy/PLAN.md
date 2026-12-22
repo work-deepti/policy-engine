@@ -138,7 +138,7 @@ Everything follows one loop: **a rule is drafted, checked, dry-run, approved by 
 - **Store and files.** With `POLICY_STORE`, files bring in the first release and the store holds the rules after that. `npm run export-rules` writes them back. New questions, facts and check cases stay in code and files. One service instance per store.
 
 ### 3C. The console
-`apps/builder/console` shows the rule book, a change and its impact on the real engine (decision P11). It is the model for Studio's policy pages: next, the same three steps on `/v1/pages`, `/v1/changes` and the dry run, with real headcounts from the HR system.
+`apps/console`, a React app, shows the rule book, a change and its impact on the real engine (decision P11). It is the model for Studio's policy pages: next, the same three steps on `/v1/pages`, `/v1/changes` and the dry run, with real headcounts from the HR system.
 
 ### 3B. Uploading a policy
 - **Steps:** upload, check each line against the document, add. The page is `apps/builder/upload`; the logic is `packages/policy/src/reading.ts` and `topics.ts` (decision P9).

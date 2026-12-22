@@ -32,6 +32,7 @@ npm test             # rules, golden, evaluator, service
 npm run typecheck
 npm run rules -- check    # ties, gaps, edited versions; `pages` prints them in words, `release` records new versions, `report` lists missing sources
 npm start            # :4100
+npm run dev -w @one/policy-console    # the console (React), on :5173
 ```
 
 ## Definition of done
