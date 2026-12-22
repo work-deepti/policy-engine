@@ -9,7 +9,7 @@
 The Policy Engine for One App: typed questions, rules as dated data with owners, reasons and tests, served embedded in One App's BFF or as this service. One App (separate, private repo) consumes it through `PolicyPort`; see `docs/CONTEXT.md` §5.
 
 ## Rules that must not break
-- **Questions, not rules.** Callers ask from the catalogue in `packages/policy/src/questions.ts`. A new kind of question is code, reviewed like code; values and conditions are data.
+- **Questions, not rules.** Callers ask from the catalogue. A check that works something out is code (`packages/policy/src/questions.ts`), reviewed like code. A plain lookup can be data: a topic (`additions`, P9), approved and released like a rule. Released topics keep their shape. Values and conditions are data.
 - **Contract first.** Every request and response shape is in `packages/contract/src/policy.ts`, shared byte for byte with One App. Change it first, then the engine, then One App. New fields get defaults so older callers still parse.
 - **Every answer explains itself:** value, rule id, version, dates and a reason in words. Never return a value without its rule, and never invent a default in code: `null` with "no rule covers this".
 - **Dated versions.** Never edit a released version; add one with `from` and `until`. Versions of one rule must not overlap, and two rules must not tie. Never edit `_released.json` by hand.
@@ -17,6 +17,7 @@ The Policy Engine for One App: typed questions, rules as dated data with owners,
 - **Unknown is not no.** A fact that isn't known and matters gives "can't say" with `needs`. Same rules, different answers? Raise `EVALUATOR` in `engine.ts`.
 - **Tests live in the rule.** Every rule carries cases; the engine refuses to load if any fails. The 630-case golden in `packages/policy/test/fixtures` is the old leave behaviour.
 - **Changed what a check says?** Raise its `revision`, or callers keep cached answers.
+- **Claude reads, code checks, people decide.** A rule read from a document keeps its quote; `reading.ts` checks the quote and the numbers against the text, and nothing goes live without two people.
 - **Fail closed.** No guessing when a rule is missing or the engine is down.
 - **Attributes in, never names.** Rules read attributes (site, kind of work, grade, shift, tenure). Never personal data in rules, logs or tests.
 - **Conditions stay small:** typed comparisons, not a scripting language.

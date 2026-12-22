@@ -93,6 +93,13 @@ describe("what a reader gets wrong", () => {
   test("a picture's words can't be checked, so every line asks for a look", () => {
     assert.ok(change(() => {}, { text: null }).cards.filter((c) => c.from !== null).every((c) => c.look.some((l) => /picture/.test(l))));
   });
+  test("a line that says it applies whatever the others say wins over them", () => {
+    const hotel = (r: ReadResult) => (ask(engineOf(r), "travel.hotel", { level: "GM", locationId: "NORTH" }, { cityClass: "other" }).value as { perNight: number }).perNight;
+    assert.equal(hotel(change(() => {})), 7000);
+    const r = change((x) => { x.rules[6]!.winsOver = true; });
+    assert.deepEqual([r.problems, hotel(r)], [[], 4000]);
+    assert.match(change((x) => { x.rules[6]!.quote = ""; }).cards.find((c) => c.from === 6)!.look.join(), /Added by hand/);
+  });
   test("nonsense gives nothing, not an error", () => {
     for (const bad of [null, "hello", { rules: "x" }, [1]]) assert.deepEqual(toChange(takeReading(bad), opts).rules, []);
   });
@@ -127,6 +134,13 @@ describe("finding words in a document", () => {
     const p = locate(doc, "the employee's hotel limit is Rs 5,000 per night")!;
     assert.equal(doc.slice(p.start, p.end), "The employee’s hotel\n  limit is Rs. 5,000/-\nper night");
     assert.equal(locate(doc, "hotel limit is Rs. 6,000"), null);
+  });
+  test("a table row broken over two lines is found; a changed number or a word from far away isn't", () => {
+    const doc = "Level Metro cities\nSenior Manager and | ₹6,500 | ₹5,000\nManager\nDeputy Manager and | ₹4,500 | ₹4,000\nAssistant Manager";
+    const p = locate(doc, "Senior Manager and Manager | ₹6,500 | ₹5,000")!;
+    assert.equal(doc.slice(p.start, p.end), "Senior Manager and | ₹6,500 | ₹5,000\nManager");
+    assert.equal(locate(doc, "Senior Manager and Manager | ₹6,500 | ₹4,000"), null);
+    assert.equal(locate(doc, "Senior Manager and Manager | ₹6,700 | ₹5,000"), null);
   });
   test("numbers as people write them", () => {
     for (const [q, n] of [["Rs. 1,50,000", 150000], ["1.5 lakh", 150000], ["four days", 4], ["no advance", 0], ["7.5 days", 7.5]] as const) assert.ok(says(q, n), q);

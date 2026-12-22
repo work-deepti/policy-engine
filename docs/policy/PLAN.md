@@ -137,8 +137,13 @@ Everything follows one loop: **a rule is drafted, checked, dry-run, approved by 
 - **Releases never change.** Rolling back makes a new one. A rolled-back version keeps its number.
 - **Store and files.** With `POLICY_STORE`, files bring in the first release and the store holds the rules after that. `npm run export-rules` writes them back. New questions, facts and check cases stay in code and files. One service instance per store.
 
+### 3B. Uploading a policy
+- **Steps:** upload, check each line against the document, add. The page is `apps/builder/upload`; the logic is `packages/policy/src/reading.ts` and `topics.ts` (decision P9).
+- **Files:** PDF, Word, Excel, text and web pages are read in the browser. Scans and photos go to Claude as pictures.
+- **Still to do:** send the change to `/v1/changes` from Studio instead of copying it; put the company's levels and structure in msil's `_facts.json` and have callers send them; keep the uploaded file with the change.
+
 ### 2C. More domains
-Same recipe each time: question in the contract's catalogue; today's values as rules, with a golden file from the old code; shadow; switch; delete the old code.
+Same recipe each time: a topic, or a question in the catalogue when something must be worked out; today's values as rules, with a golden file from the old code; shadow; switch; delete the old code.
 
 | Order | Domain | Needs |
 |---|---|---|

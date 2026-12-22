@@ -14,7 +14,7 @@ import { doesWords, whoWords } from "./describe.ts";
 import { createEngine, RuleSetError } from "./engine.ts";
 import { partsOf, valuesOf, workOut } from "./page.ts";
 import { questionOf, type Lookup, type Questions } from "./questions.ts";
-import { canon, holds, shiftDay, versionOn, type Condition, type Facts, type Rule, type RuleVersion } from "./rule.ts";
+import { canon, holds, overlap, shiftDay, versionOn, type Condition, type Facts, type Rule, type RuleVersion } from "./rule.ts";
 import { factsWith, mergeAdditions, questionsWith } from "./topics.ts";
 
 const Word = z.union([z.string(), z.number(), z.boolean()]);
@@ -28,6 +28,8 @@ export const ReadRule = z.object({
   /** "is": the value. "atMost" or "atLeast": a limit that holds whatever else applies. */
   kind: z.enum(["is", "atMost", "atLeast"]).default("is"),
   values: z.record(z.string(), z.union([Word, z.array(z.string()), z.null()])),
+  /** The document says it applies whatever the others say ("whatever their level"). */
+  winsOver: z.boolean().nullish(),
   /** Why, in one plain sentence for employees. */
   reason: z.string(),
   /** The words it comes from, copied exactly. */
@@ -88,7 +90,24 @@ export function locate(text: string, quote: string, doc = bare(text)): Place | n
   const q = bare(quote).s;
   if (q.length < 3) return null;
   const i = doc.s.indexOf(q);
-  return i < 0 ? null : { start: doc.at[i]!, end: doc.at[i + q.length - 1]! + 1 };
+  return i < 0 ? together(text, quote) : { start: doc.at[i]!, end: doc.at[i + q.length - 1]! + 1 };
+}
+/** The same words side by side in another order, with at most two more among them: a table row whose cells run over two lines in a PDF. */
+function together(text: string, quote: string): Place | null {
+  const split = (t: string) => [...t.matchAll(/[^\s|]+/g)].flatMap((m) => { const w = bare(m[0]).s; return w ? [{ w, start: m.index, end: m.index + m[0].length }] : []; });
+  const wanted = split(quote).map((x) => x.w), words = split(text);
+  if (wanted.length < 4) return null;
+  const need = new Map<string, number>();
+  for (const w of wanted) need.set(w, (need.get(w) ?? 0) + 1);
+  for (let i = 0; i + wanted.length <= words.length; i++) {
+    if (!need.has(words[i]!.w)) continue;
+    const left = new Map(need); let missing = wanted.length;
+    for (let j = i; j < Math.min(words.length, i + wanted.length + 2); j++) {
+      const n = left.get(words[j]!.w) ?? 0;
+      if (n > 0) { left.set(words[j]!.w, n - 1); if (--missing === 0) return { start: words[i]!.start, end: words[j]!.end }; }
+    }
+  }
+  return null;
 }
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 /** Whether a quote has this number in it: 5,000 or 5000, 30 or thirty isn't, up to twelve in words, 1.5 lakh as 150000. */
@@ -117,7 +136,10 @@ export type ReadCard = {
   ruleId: string; version: number; topic: string; topicTitle: string;
   /** The rule as read; its index in `reading.rules`, or null for a line added here. */
   from: number | null;
-  who: string; does: string; reason: string; quote: string; place: Place | null;
+  who: string;
+  /** What it is about, when the answer depends on the request: "Metro cities". */
+  about: string | null;
+  does: string; reason: string; quote: string; place: Place | null;
   state: "new" | "changed" | "same";
   /** What it says today, for a rule this replaces. */
   before: string | null;
@@ -169,7 +191,7 @@ export function toChange(reading: Reading, opts: ReadOptions): ReadResult {
     for (let n = 1; ; n++) if (!ids.has(`${stem}-${n}`)) { ids.add(`${stem}-${n}`); return `${stem}-${n}`; }
   };
 
-  const mine = new Map<string, Rule>(), cards: ReadCard[] = [];
+  const mine = new Map<string, Rule>(), cards: ReadCard[] = [], over = new Set<string>();
   const aside = (r: ReadRule, why: string) => { left.push({ quote: r.quote, why }); };
 
   reading.rules.forEach((r, index) => {
@@ -218,12 +240,13 @@ export function toChange(reading: Reading, opts: ReadOptions): ReadResult {
       const schema = parts ? (Object.hasOwn(parts, name) ? parts[name]! : null) : name === "value" ? q.value : null;
       if (!schema || !schema.safeParse(value).success) { aside(r, `"${tidy(String(v))}" doesn't fit ${schema ? `"${(q.fields[name] ?? name).toLowerCase()}"` : `any value of "${q.title.toLowerCase()}"`}.`); return; }
       set[name] = value;
-      if (typeof value === "number" && !says(r.quote, value)) look.push(`${value.toLocaleString("en-IN")} isn't in the sentence it quotes.`);
+      if (typeof value === "number" && r.quote.trim() && !says(r.quote, value)) look.push(`${value.toLocaleString("en-IN")} isn't in the sentence it quotes.`);
     }
     if (!Object.keys(set).length) { aside(r, "It gives no value."); return; }
 
-    const place = doc ? locate(text!, r.quote, doc) : null;
-    if (!doc) look.push("Read from a picture, so the wording can't be checked against text.");
+    const byHand = !r.quote.trim(), place = doc && !byHand ? locate(text!, r.quote, doc) : null;
+    if (byHand) look.push("Added by hand, not from the document.");
+    else if (!doc) look.push("Read from a picture, so the wording can't be checked against text.");
     else if (!place) look.push("The quoted sentence isn't in the document.");
     if (r.unsure) look.push(cut(tidy(r.unsure), 240));
 
@@ -246,7 +269,8 @@ export function toChange(reading: Reading, opts: ReadOptions): ReadResult {
     };
     const title = cut(`${q.title}: ${whoWords(when, factsWith(all, { topics: [], words })).toLowerCase()}`, 80);
     const card = (ruleId: string, n: number, state: ReadCard["state"], before: string | null): ReadCard => ({
-      ruleId, version: n, topic: r.topic, topicTitle: q.title, from: index, who: whoWords(when, factsWith(all, { topics: [], words })), does: doesWords(q, version), reason: version.reason, quote: r.quote, place, state, before, look,
+      ruleId, version: n, topic: r.topic, topicTitle: q.title, from: index, who: whoWords(when.filter((c) => !q.context.includes(c.fact)), factsWith(all, { topics: [], words })),
+      about: when.flatMap((c) => (q.context.includes(c.fact) && c.op === "in" ? [c.values.map((v) => all.facts[c.fact]!.values![String(v)] ?? String(v)).join(", ")] : [])).join(" · ") || null, does: doesWords(q, version), reason: version.reason, quote: r.quote, place, state, before, look,
     });
 
     // The same people twice in one document: the values join, or the document contradicts itself.
@@ -260,20 +284,22 @@ export function toChange(reading: Reading, opts: ReadOptions): ReadResult {
       return;
     }
     if (now && !(now.v.until !== null && now.v.until < from)) {
-      if (canon(whole ? now.v.gives : now.v.changes) === canon(whole ? version.gives : version.changes)) { cards.push(card(now.rule.id, now.v.version, "same", null)); return; }
+      if (canon(whole ? now.v.gives : now.v.changes) === canon(whole ? version.gives : version.changes)) { cards.push({ ...card(now.rule.id, now.v.version, "same", null), look: [] }); return; }
       const rule = structuredClone(now.rule), last = rule.versions.find((v) => v.version === now.v.version)!;
-      if (last.from >= from || last.until !== null) { problems.push(`${rule.id} already changes on ${last.until ?? last.from}. Choose a later start date, or finish that change first.`); return; }
+      if (last.from >= from || last.until !== null) { problems.push(`"${q.title}" already changes on ${last.until ?? last.from}. Choose a later start date, or finish that change first.`); return; }
       last.until = shiftDay(from, -1);
       version.version = Math.max(...rule.versions.map((v) => v.version)) + 1;
       version.note = `From ${cut(opts.document, 200)}.`;
       rule.versions.push(version);
       rule.tests = rule.tests.filter((t) => t.asOf < from);
       mine.set(rule.id, rule);
+      if (r.winsOver && !limit) over.add(rule.id);
       cards.push(card(rule.id, version.version, "changed", doesWords(q, now.v)));
       return;
     }
     const rule: Rule = { id: newId(r.topic), question: r.topic, title, owner: opts.owner, priority: 0, versions: [version], tests: [] };
     mine.set(rule.id, rule);
+    if (r.winsOver && !limit) over.add(rule.id);
     cards.push(card(rule.id, 1, "new", null));
   });
 
@@ -294,7 +320,14 @@ export function toChange(reading: Reading, opts: ReadOptions): ReadResult {
     const rule: Rule = { id: newId(t.id), question: t.id, title: cut(`${t.title}: everyone else`, 80), owner: opts.owner, priority: 0, tests: [],
       versions: [{ version: 1, from, until: null, when: [], gives: Object.fromEntries(t.fields.map((f) => [f.name, null])), reason, approvedBy: opts.owner, source: { kind: "policy", document: cut(opts.document, 200), clause: null, state: null } }] };
     mine.set(rule.id, rule);
-    cards.push({ ruleId: rule.id, version: 1, topic: t.id, topicTitle: t.title, from: null, who: "Everyone else", does: "Not stated", reason, quote: "", place: null, state: "new", before: null, look: ["The document doesn't give a value for everyone. These people will see that it isn't stated."] });
+    cards.push({ ruleId: rule.id, version: 1, topic: t.id, topicTitle: t.title, from: null, who: "Everyone else", about: null, does: "Not stated", reason, quote: "", place: null, state: "new", before: null, look: ["The document doesn't give a value for everyone. These people will see that it isn't stated."] });
+  }
+
+  // "Whatever their level": it names every other rule on the subject it can meet.
+  for (const id of over) {
+    const rule = mine.get(id)!, v = rule.versions.at(-1)!;
+    const beaten = together().filter((r) => r.question === rule.question && !over.has(r.id) && r.versions.some((x) => (x.until === null || x.until >= from) && !x.changes?.atMost && !x.changes?.atLeast && overlap(x.when, v.when))).map((r) => r.id);
+    if (beaten.length) v.overrides = beaten;
   }
 
   // Every rule carries a test: someone it covers, and what they get.
@@ -360,7 +393,7 @@ Reply with only one JSON object:
     "fields": [{ "name": "perNight", "label": "Hotel", "type": "money", "unit": "a night", "choices": null }] }],
   "rules": [{ "topic": "travel.hotel", "who": [{ "fact": "level", "in": ["DM", "AM"] }], "about": { "cityClass": ["A"] }, "kind": "is",
     "values": { "perNight": 5000 }, "reason": "Deputy and Assistant Managers can spend up to ₹5,000 a night in metro cities.",
-    "quote": "the exact words this comes from", "clause": "4.2", "unsure": null }],
+    "quote": "the exact words this comes from", "clause": "4.2", "winsOver": false, "unsure": null }],
   "left": [{ "quote": "the exact words", "why": "why this isn't a rule" }]
 }
 
@@ -378,14 +411,15 @@ Topics:
 - A name in "asks" must not be one of the facts about people.
 
 Rules:
-- One rule for each row or sentence that gives a value to a group of people. Give the usual answer once with "who": [], then the exceptions. A table becomes one rule per cell, or per row when the row gives several values of one topic.
+- One rule for each row or sentence that gives a value to a group of people. Give the usual answer once with "who": [], then the exceptions; "all other employees" is "who": []. A table becomes one rule per cell, or per row when the row gives several values of one topic.
 - If the document lists every group and none is "everyone", don't add an "everyone" rule.
 - "kind" is "is" for an entitlement or amount, also when it says "up to ₹5,000 a night": that is the value. Use "atMost" or "atLeast" only for a ceiling or floor set on top of other rules, for example "in no case more than" or as the law requires.
+- "winsOver" is true only when the text says a line applies regardless of the others, such as "whatever their level" or "notwithstanding the table above".
 - "values" uses only that topic's field names. Leave out what the sentence doesn't say. "At actuals" isn't an amount: use a text or choice field for it.
 - If people are named by a word that isn't in the list above (another grade or location), use the document's word; it will be added.
 - "quote" is copied from the document character for character, long enough to contain the value; for a table, the row's text as it appears. Never tidy it.
 - "reason" is one plain sentence an employee would understand, in sentence case, with amounts like ₹5,000 and dates like 1 Apr 2027. No clause numbers.
-- "unsure" says in a few words what HR should look at: an unclear group, two clauses that disagree, a value you had to work out. Otherwise null.
+- "unsure" says in a few words what HR should look at: an unclear group, two clauses that disagree, a value you had to work out, a line with its own start or end date. Otherwise null.
 - Put into "left" whatever matters but isn't a value for a group: how to apply, forms, definitions, discretion ("management may"), or something depending on a fact that isn't known. Keep it short; skip greetings, signatures and history. Never drop an entitlement silently.
 - Never write a person's name or staff number anywhere.
 

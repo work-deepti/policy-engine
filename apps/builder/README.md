@@ -10,3 +10,12 @@ A page for writing policy by hand: a board of levels against places, two people 
 To try it: build, copy the example, then `npx serve apps/builder/page` or any static server.
 
 "Copy rules file" gives `_facts.json` and the rules with tests for the two people. Nothing goes live from the page: it isn't connected to `/v1/changes` yet.
+
+## Policy upload
+
+`upload/` is a second page: give it a policy document and it comes back as rules to confirm, each beside the sentence it came from, then shows what an app would say.
+
+- `src/files.ts` gets the words out of PDF, Word, Excel, text and web pages in the browser; scans become pictures. Bundled to `upload/files.js`.
+- `src/upload.ts` is the reader's checks and the engine, with msil's rules as the ones already live. Bundled to `upload/engine.js`.
+- `upload/upload.js` is the page. Reading a new file uses Claude through `window.claude`, which exists only when the page is opened as an artifact; "Try the sample policy" works anywhere.
+- `upload/company.js` is the company it opens with, and isn't public: copy `company.example.js`.
