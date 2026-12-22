@@ -138,7 +138,8 @@ describe("evidence", () => {
     const raw = (await t.call("GET", `/v1/decisions?id=${decisionId}`)).body;
     assert.deepEqual(PolicyDecisionList.parse(raw).decisions.map((d) => [d.q, d.ruleId, d.uses, d.outcome]),
       [["eligibility.extraHours", "ELG-EXH-PLANT", [], "yes"], ["extraHours.check", null, ["EXH-CAP-01 v1"], "no"], ["leave.nope", null, [], "error"]]);
-    assert.doesNotMatch(JSON.stringify(raw), /SECRET|plant|shopfloor|46/);
+    assert.doesNotMatch(JSON.stringify(raw), /SECRET|plant|shopfloor/);
+    for (const d of raw.decisions) assert.deepEqual(Object.keys(d).sort(), ["asOf", "at", "caller", "decisionId", "outcome", "q", "ruleId", "rulesetHash", "uses", "version"], "no field for facts or amounts");
   });
 
   test("shadow runs count matches and mismatches by rule", async () => {
