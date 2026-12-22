@@ -8,3 +8,7 @@ dist/
 var/
 *.db
 *.db-*
+
+# The builder's bundle is built, and the company it opens with isn't public.
+apps/builder/page/engine.js
+apps/builder/page/scenario.js

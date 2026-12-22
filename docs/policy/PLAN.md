@@ -113,11 +113,12 @@ Everything follows one loop: **a rule is drafted, checked, dry-run, approved by 
 | 2B. Evidence: decision log, shadow runs | Engine side done 22 Dec; One App wiring to do |
 | 3A. Changing rules: draft, check, dry run, approval, release, rollback | Engine side done 22 Dec; Studio pages to do |
 | 2C. More domains, real rules | Waits for HR's inputs and One App's current values |
+| 3B. Policy builder: most specific wins (P5), the board (P6) | First version 22 Dec, `apps/builder`; not connected to `/v1/changes` yet |
 | 4. Access decisions | Later |
 
 ### 2A. Trust (done)
 - **Checks fail closed.** No answer unless every rule they read answers. Each check states what its facts must be (`input`).
-- **Ties are load errors.** Two rules that can cover the same person on the same day must be settled: one is strictly narrower, has a higher `priority`, or names the other in `overrides`.
+- **Ties are load errors.** Two rules that can cover the same person on the same day must be settled: one is strictly narrower, has a higher `priority`, names the other in `overrides`, or names a more specific fact in the company's `order` (P5).
 - **Gaps are load errors.** `_facts.json` lists the facts callers send and `coversFrom`. A question with rules must answer for everyone from that day on. A misspelt fact or value is refused too.
 - **Released versions are frozen.** `_released.json` holds a fingerprint of each. Only an end date and a source can be added, once each.
 - **Sources.** A version can cite its law, standing order, settlement or policy, and answers carry it. None of the 17 rules cites one yet: `npm run rules -- report`.

@@ -64,7 +64,7 @@ export function checkRules(rules: readonly Rule[], facts: FactList | null = null
     if (new Set(r.versions.map((v) => v.version)).size !== r.versions.length) out.push(`${r.id}: a version number is used twice.`);
   }
   if (out.length) return out; // ties and gaps only mean something once each rule is sound
-  out.push(...findTies(rules));
+  out.push(...findTies(rules, facts?.order));
   if (facts) out.push(...findUnknownWords(rules, facts));
   if (!out.length) out.push(...workOutAll(rules, facts).problems);
   return out;
@@ -81,7 +81,8 @@ export function createEngine(rules: readonly Rule[], opts: EngineOptions = {}) {
   const byQuestion = new Map<string, Rule[]>();
   for (const r of rules) byQuestion.set(r.question, [...(byQuestion.get(r.question) ?? []), r]);
   const revisions = Object.fromEntries(Object.entries(QUESTIONS).flatMap(([id, q]) => (q.kind === "check" ? [[id, q.revision]] : [])));
-  const rulesetHash = digest({ evaluator: EVALUATOR, rules: [...rules].sort((a, b) => (a.id < b.id ? -1 : 1)), revisions });
+  const order = opts.facts?.order ?? [];
+  const rulesetHash = digest({ evaluator: EVALUATOR, ...(order.length ? { order } : {}), rules: [...rules].sort((a, b) => (a.id < b.id ? -1 : 1)), revisions });
   const list = opts.facts ?? null;
   type Omitted = "unknown" | "other";
   const find = (q: string, facts: Facts, asOf: string, omitted: Omitted): Looked => look(QUESTIONS[q] as Lookup, byQuestion.get(q) ?? [], facts, asOf, list, omitted);

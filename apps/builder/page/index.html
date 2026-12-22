@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Policy builder</title>
+<meta name="claude:search" content="A visual policy builder for a company. Paint people on a board of levels and places, or drag blocks onto rule cards, set a value, and watch two example employees' answers change with the rule behind each. Orbit styling: a night-blue board with coloured rules, white cards and an indigo side rail. Also a rule editor, decision table or policy studio. All values are samples.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="builder.css">
+</head>
+<body>
+<aside>
+  <svg class="mark" viewBox="0 0 256 256" role="img" aria-label="orbit"><g transform="translate(128 128)"><path fill="#fff" d="M103.68-22.04A106 106 0 1 1 22.04-103.68L11.23-52.82A54 54 0 1 0 52.82-11.23Z"/><circle cx="56.57" cy="-56.57" r="26" fill="#F7A21B"/></g></svg>
+  <nav id="topics" aria-label="Policies"></nav>
+</aside>
+<div class="col">
+<header>
+  <div><h1>Policy builder</h1><p>Pick the people, set the value, see who gets what.</p></div>
+  <div class="tools">
+    <button id="undo" class="icon" aria-label="Undo" title="Undo"><span class="ms" aria-hidden="true">undo</span></button>
+    <button id="redo" class="icon" aria-label="Redo" title="Redo"><span class="ms" aria-hidden="true">redo</span></button>
+    <button id="review" class="main">Review changes</button>
+  </div>
+</header>
+<main>
+  <section id="people" aria-label="People you are checking"></section>
+  <section id="board" aria-label="Who gets what">
+    <div class="boardtop"><div id="settings" role="group" aria-label="Setting shown on the board"></div><div id="when" role="group" aria-label="Day shown"></div></div>
+    <div class="scroll"><div id="map"></div></div>
+    <div id="composer"></div>
+    <div id="tray" aria-label="Blocks to drag"></div>
+  </section>
+  <section id="rules" aria-label="Rules"></section>
+</main>
+<p class="foot">Sample values, not company policy. Runs on the real policy engine, in your browser. Your draft stays in this browser.</p>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div id="say" role="status" aria-live="polite"></div>
+<script src="engine.js"></script>
+<script src="model.js"></script>
+<script src="scenario.js"></script>
+<script src="builder.js"></script>
+</body>
+</html>

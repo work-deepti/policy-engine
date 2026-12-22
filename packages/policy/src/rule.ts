@@ -55,7 +55,7 @@ export const Rule = z.object({
   question: z.string().min(3),
   title: z.string().min(3).max(80),
   owner: z.string().min(2),
-  /** When two rules cover the same person: one that overrides the other wins, then the higher priority, then the narrower one. */
+  /** When two rules cover the same person: one that overrides the other wins, then the higher priority, then the more specific one. */
   priority: z.number().int().default(0),
   versions: z.array(RuleVersion).min(1),
   tests: z.array(RuleTest).default([]),
@@ -116,6 +116,22 @@ function within(a: readonly Condition[], b: readonly Condition[]): boolean {
 /** `a` covers only people `b` covers too, and not all of them. */
 export const narrower = (a: readonly Condition[], b: readonly Condition[]) => within(a, b) && !within(b, a);
 
+/**
+ * Whether `a` is the more specific of two sets of conditions. Narrower always
+ * is. Otherwise the company's order decides (`order` in _facts.json, broadest
+ * first: business unit, site, level): the one that names the most specific
+ * fact, then the next. Facts outside the order, and "not in" lists, settle
+ * nothing: `a` must then cover only people `b` does on those.
+ */
+export function moreSpecific(a: readonly Condition[], b: readonly Condition[], order: readonly string[] = []): boolean {
+  if (narrower(a, b)) return true;
+  if (!order.length || narrower(b, a)) return false;
+  const ranks = (when: readonly Condition[]) => [...new Set(when.filter((c) => c.op !== "notIn").map((c) => order.indexOf(c.fact)))].filter((i) => i >= 0).sort((x, y) => y - x);
+  const A = ranks(a), B = ranks(b), at = A.findIndex((x, i) => x !== B[i]);
+  if (at < 0 || A[at]! < (B[at] ?? -1)) return false;
+  return within(a, b.filter((c) => c.op === "notIn" || !order.includes(c.fact)));
+}
+
 export type Picked = { rule: Rule; version: RuleVersion };
 export const nameOf = (p: Picked) => `${p.rule.id} v${p.version.version}`;
 /** The versions in force on a day that cover these facts. */
@@ -127,17 +143,17 @@ export function covering(rules: readonly Rule[], facts: Facts, asOf: string): Pi
   }
   return out;
 }
-const byRank = (a: Picked, b: Picked) => b.rule.priority - a.rule.priority || (narrower(a.version.when, b.version.when) ? -1 : narrower(b.version.when, a.version.when) ? 1 : a.rule.id < b.rule.id ? -1 : 1);
+const byRank = (order: readonly string[]) => (a: Picked, b: Picked) => b.rule.priority - a.rule.priority || (moreSpecific(a.version.when, b.version.when, order) ? -1 : moreSpecific(b.version.when, a.version.when, order) ? 1 : a.rule.id < b.rule.id ? -1 : 1);
 /**
  * Which of several lines decides: drop any that another one overrides, then
- * take the highest priority, then the narrowest ("10 years or more" before "5
- * years or more"). Rules load only if that always settles it (analysis.ts);
+ * take the highest priority, then the most specific ("10 years or more" before
+ * "5 years or more"; a site before its business unit). Rules load only if that always settles it (analysis.ts);
  * the lowest ID is there so the order of files never matters.
  */
-export function winner(lines: readonly Picked[]): Picked | null {
+export function winner(lines: readonly Picked[], order: readonly string[] = []): Picked | null {
   if (lines.length < 2) return lines[0] ?? null;
   const beaten = new Set(lines.flatMap((c) => c.version.overrides ?? []));
-  return lines.filter((c) => !beaten.has(c.rule.id)).sort(byRank)[0] ?? null;
+  return lines.filter((c) => !beaten.has(c.rule.id)).sort(byRank(order))[0] ?? null;
 }
 
 /** JSON with object keys sorted, so two equal values compare equal whatever their key order. */

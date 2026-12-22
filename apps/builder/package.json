@@ -1,0 +1,14 @@
+{
+  "name": "@one/policy-builder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The visual policy builder: a page that writes rules and answers with the real engine.",
+  "scripts": {
+    "build": "esbuild src/engine.ts --bundle --format=iife --global-name=PolicyEngine --alias:node:crypto=./src/no-crypto.ts --outfile=page/engine.js --minify --log-level=warning",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": { "@one/contract": "0.0.0", "@one/policy": "0.0.0" },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

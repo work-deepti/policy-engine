@@ -27,16 +27,19 @@ export type Worked = {
   reason: string;
   /** Values a limit changed. */
   held: Held[];
+  /** The line behind each part of the answer: the limit that held it, else the line that set it. */
+  by: Record<string, Picked>;
 };
 
 /** The answer for facts that are all known. Null: some part of it has no rule. A string: these rules contradict each other (they then don't load). */
-export function workOut(q: Lookup, rules: readonly Rule[], facts: Facts, asOf: string): Worked | string | null {
+export function workOut(q: Lookup, rules: readonly Rule[], facts: Facts, asOf: string, order: readonly string[] = []): Worked | string | null {
   const lines = covering(rules, facts, asOf);
-  const parts = partsOf(q), value: Record<string, unknown> = {}, from: Picked[] = [], limits: Picked[] = [], held: Held[] = [];
+  const parts = partsOf(q), value: Record<string, unknown> = {}, from: Picked[] = [], limits: Picked[] = [], held: Held[] = [], by: Record<string, Picked> = {};
   for (const part of parts ? Object.keys(parts) : [WHOLE]) {
-    const line = winner(lines.filter((l) => sets(l.version, part)));
+    const line = winner(lines.filter((l) => sets(l.version, part)), order);
     if (!line) return null;
     from.push(line);
+    by[part] = line;
     value[part] = parts ? (line.version.changes ? line.version.changes.set! : (line.version.gives as Record<string, unknown>))[part] : line.version.gives;
     const bound = (side: "atMost" | "atLeast") => {
       const all = lines.filter((l) => l.version.changes?.[side]?.[part] !== undefined).map((by) => ({ by, to: by.version.changes![side]![part]! }));
@@ -47,7 +50,7 @@ export function workOut(q: Lookup, rules: readonly Rule[], facts: Facts, asOf: s
     if (most && least && least.to > most.to) return `${nameOf(least.by)} and ${nameOf(most.by)}: the least "${part}" can be (${least.to}) is more than the most (${most.to})`;
     if (typeof now !== "number") return `${nameOf((most ?? least)!.by)} limits "${part}", but ${nameOf(line)} gives it no number`;
     const limit = most && now > most.to ? most : least && now < least.to ? least : null;
-    if (limit) { value[part] = limit.to; limits.push(limit.by); held.push({ part, value: now, to: limit.to, line, by: limit.by }); }
+    if (limit) { value[part] = limit.to; by[part] = limit.by; limits.push(limit.by); held.push({ part, value: now, to: limit.to, line, by: limit.by }); }
   }
   let whole: unknown = parts ? value : value[WHOLE];
   const adds = lines.filter((l) => l.version.changes?.add).sort((a, b) => b.rule.priority - a.rule.priority || (a.rule.id < b.rule.id ? -1 : 1));
@@ -55,7 +58,7 @@ export function workOut(q: Lookup, rules: readonly Rule[], facts: Facts, asOf: s
   const used = [...new Set([...from, ...adds, ...limits])];
   // The exceptions explain themselves; the usual answer only needs to when nothing changed it.
   const said = used.filter((l) => l.version.changes);
-  return { value: whole, lead: said.at(-1) ?? from[0]!, used, held, reason: said.length ? said.map((l) => l.version.reason).join(" ") : from[0]!.version.reason };
+  return { value: whole, lead: said.at(-1) ?? from[0]!, used, held, by, reason: said.length ? said.map((l) => l.version.reason).join(" ") : from[0]!.version.reason };
 }
 
 /** Values for a fact, one for each group these conditions tell apart. */
@@ -83,7 +86,7 @@ export function look(q: Lookup, rules: readonly Rule[], facts: Facts, asOf: stri
     if (v === null) return !none(list, fact);
     return conditions.some((c) => c.fact === fact && c.op === "range") && !(typeof v === "number" && v >= 0);
   });
-  const settled = (f: Facts) => { const w = workOut(q, rules, f, asOf); return typeof w === "string" ? null : w; };
+  const settled = (f: Facts) => { const w = workOut(q, rules, f, asOf, list?.order); return typeof w === "string" ? null : w; };
   if (!unknown.length) return settled(facts);
 
   let tries: Facts[] = [facts];

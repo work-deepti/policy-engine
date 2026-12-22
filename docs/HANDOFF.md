@@ -2,9 +2,11 @@
 
 - **Last updated:** 2026-12-22 · Claude Code
 - **Git:** branch `claude/gallant-ptolemy-1vwc9e`, pushed. One App (`ex-oneapp`) still carries the engine from commit `131036d`; nothing from 22 Dec is there yet.
-- **Verification (22 Dec):** typecheck passes; `npm test`: engine 85/85 (the 630-case golden unchanged), service 14/14. Also asked by hand on a live server. Rule set `f88c2e4b24833072`: the rules are the same as before, the hash now covers the evaluator too.
+- **Verification (22 Dec):** typecheck passes; `npm test`: engine 92/92 (the 630-case golden unchanged), builder 6/6, service 14/14. Rule set still `f88c2e4b24833072`. The builder was also driven in a browser: mouse, touch, 400 to 1440 px.
 
 ## Just completed
+- **Policy builder (P6):** `apps/builder`, also a private artifact, "Policy builder". Orbit design. Runs the real engine; copies a rules file, saves nothing to the service.
+- **Most specific wins (P5):** `order` in `_facts.json`. New questions `travel.limits`, `workday.pattern`: One App reads questions from the catalogue, so its contract doesn't change.
 - **Trust:** checks no longer say yes when a rule is missing or a fact is unusable; ties, gaps, unknown facts and edited released versions stop the rules loading; versions can cite a source.
 - **Evidence:** decision log without personal data; shadow runs (`/v1/shadow`).
 - **Changing rules:** draft, check, dry run, two-person approval, release, rollback, export (`apps/policy/src/studio.ts`, `store.ts`).
@@ -15,13 +17,14 @@
 - **Ready, with no rules yet:** `calendar.holidays`, `approvals.steps`, and the facts `state`, `businessUnit`, `function`, `level`, `employment`, `serviceYears`.
 
 ## Next up
-0. **Try pages with 3 to 5 rule owners** before building the screens. The practice page is made (`spikes/format-options/practice`, also a private artifact, "Policy practice"): the owner shares it with people as Contributors and reads its results view. Nobody in HR has used the format yet.
+0. **Owner's answers from the builder:** does a level rule beat a place rule (then set `order` for msil), and the real levels, business units and values. Then: approver names from reporting lines, approval-only access for cross-reporting managers, and the builder saving to `/v1/changes`. The practice page is parked.
 1. **One App wiring:** `docs/policy/ONE-APP-WIRING.md`, in order. Needs access to `ex-oneapp`, still refused on 22 Dec. Take in the peer session's `leave.shutdown`, `pay.*`, `tax.*` first.
 2. **Policy studio pages** in One App's Studio, on `/v1/changes`.
 3. **HR and IR inputs** (`docs/CONTEXT.md` §10): above all a source for each of the 17 rules, and each site's state.
 4. **More domains** in the order in `docs/policy/PLAN.md` 2C.
 
 ## Gotchas
+- **The builder's company (`page/scenario.js`) isn't in this public repo.** It is in the private artifact; `scenario.example.js` is a neutral stand-in.
 - **One App's old contract copy refuses ranges.** Sync the contract before the first rule with a `range` or `changes` goes live (`ONE-APP-WIRING.md`, step 0).
 - **A new version in the files** needs `npm run rules -- release` after its owner approves, or a test fails.
 - **Raise a check's `revision`** whenever what it says changes, and `EVALUATOR` in `engine.ts` when the same rules would answer differently.

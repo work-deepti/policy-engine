@@ -100,6 +100,12 @@ export const QUESTIONS: Record<string, Question> = {
     },
   },
 
+  // --- Travel and the working day (no tenant has rules for these yet) ---
+  "travel.limits": lookup("Travel limits", [], z.object({ hotelPerNight: amount, dailyAllowance: amount, cabin: z.enum(["economy", "premium", "business"]), selfApproveUpTo: amount }),
+    { hotelPerNight: "₹ a night for a hotel, at most", dailyAllowance: "₹ a day on tour", selfApproveUpTo: "₹ a trip without approval, at most" }),
+  "workday.pattern": lookup("The working day", [], z.object({ start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), weeklyOff: z.enum(["sunday", "alternate-saturdays", "weekend"]), homeDays: z.number().int().min(0).max(5) }),
+    { homeDays: "days a week from home, at most" }),
+
   // --- Calendars and approvals (no tenant has rules for these yet) ---
   "calendar.holidays": lookup("Holidays", [], z.array(z.object({ date: isoDay, name: z.string().min(2).max(60) })).refine(unique((h: { date: string }) => h.date), "A day is in the list twice.")),
   // `amountInr` is 0 for a request that isn't about money.

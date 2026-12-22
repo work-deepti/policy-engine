@@ -9,13 +9,15 @@
 import { z } from "zod";
 import { partsOf, sets, valuesOf, workOut } from "./page.ts";
 import { QUESTIONS, isQuestion } from "./questions.ts";
-import { narrower, nameOf, nobody, overlap, shiftDay, type Condition, type Facts, type Rule, type RuleVersion } from "./rule.ts";
+import { moreSpecific, nameOf, nobody, overlap, shiftDay, type Condition, type Facts, type Rule, type RuleVersion } from "./rule.ts";
 
 const value = z.union([z.string(), z.number(), z.boolean()]);
 /** A tenant's words (config/policy/<tenant>/_facts.json): what rules may ask about, and the values each can have where that list is closed. */
 export const FactList = z.object({
   /** Every question that has rules must have an answer for everyone from this day on. */
   coversFrom: z.iso.date(),
+  /** Facts from the broadest to the most specific. When two rules set the same thing for someone and neither is simply narrower, the one naming the more specific fact wins. Empty: such rules are refused until one names the other. */
+  order: z.array(z.string()).default([]),
   facts: z.record(z.string(), z.object({
     label: z.string().min(2),
     values: z.record(z.string(), z.string()).nullable().default(null),
@@ -37,27 +39,35 @@ const bothSet = (q: string, v: RuleVersion, w: RuleVersion) => {
   return (parts ? Object.keys(parts) : ["*"]).filter((p) => sets(v, p) && sets(w, p));
 };
 
-export function findTies(rules: readonly Rule[]): string[] {
+export type Tie = { a: Rule; b: Rule; from: string; words: string };
+/** Pairs of rules that can set the same thing for the same person, with nothing to say which wins. */
+export function tiesBetween(rules: readonly Rule[], order: readonly string[] = []): Tie[] {
+  const out: Tie[] = [];
+  // The same order as `winner` in rule.ts.
+  const beats = (r: Rule, v: RuleVersion, s: Rule, w: RuleVersion) =>
+    r.priority > s.priority || (r.priority === s.priority && moreSpecific(v.when, w.when, order));
+  rules.forEach((r, i) => rules.slice(i + 1).forEach((s) => {
+    if (r.question !== s.question || r.id === s.id) return;
+    for (const v of r.versions) for (const w of s.versions) {
+      if (!sameDays(v, w) || !bothSet(r.question, v, w).length || !overlap(v.when, w.when)) continue;
+      const rOver = v.overrides?.includes(s.id) ?? false, sOver = w.overrides?.includes(r.id) ?? false;
+      const pair = `${r.id} v${v.version} and ${s.id} v${w.version}`, from = v.from > w.from ? v.from : w.from;
+      if (rOver && sOver) out.push({ a: r, b: s, from, words: `${pair} override each other.` });
+      else if (!rOver && !sOver && !beats(r, v, s, w) && !beats(s, w, r, v))
+        out.push({ a: r, b: s, from, words: `${pair} can both cover the same person from ${from}, and nothing says which wins. Make one name the other in "overrides", or give it a higher priority.` });
+    }
+  }));
+  return out;
+}
+
+export function findTies(rules: readonly Rule[], order: readonly string[] = []): string[] {
   const out: string[] = [];
   const ids = new Map(rules.map((r) => [r.id, r]));
   for (const r of rules) for (const v of r.versions) {
     if (nobody(v.when)) out.push(`${r.id} v${v.version}: its conditions can never all hold.`);
     for (const o of v.overrides ?? []) if (o === r.id || ids.get(o)?.question !== r.question) out.push(`${r.id} v${v.version}: it overrides ${o}, which isn't another rule for the same question.`);
   }
-  // The same order as `winner` in rule.ts.
-  const beats = (r: Rule, v: RuleVersion, s: Rule, w: RuleVersion) =>
-    r.priority > s.priority || (r.priority === s.priority && narrower(v.when, w.when));
-  rules.forEach((r, i) => rules.slice(i + 1).forEach((s) => {
-    if (r.question !== s.question || r.id === s.id) return;
-    for (const v of r.versions) for (const w of s.versions) {
-      if (!sameDays(v, w) || !bothSet(r.question, v, w).length || !overlap(v.when, w.when)) continue;
-      const rOver = v.overrides?.includes(s.id) ?? false, sOver = w.overrides?.includes(r.id) ?? false;
-      const pair = `${r.id} v${v.version} and ${s.id} v${w.version}`;
-      if (rOver && sOver) out.push(`${pair} override each other.`);
-      else if (!rOver && !sOver && !beats(r, v, s, w) && !beats(s, w, r, v))
-        out.push(`${pair} can both cover the same person from ${v.from > w.from ? v.from : w.from}, and nothing says which wins. Make one name the other in "overrides", or give it a higher priority.`);
-    }
-  }));
+  out.push(...tiesBetween(rules, order).map((t) => t.words));
   // Three or more rules that override each other in a ring would leave no winner.
   const over = new Map(rules.map((r) => [r.id, new Set(r.versions.flatMap((v) => v.overrides ?? []))]));
   const reaches = (from: string, to: string, seen = new Set<string>()): boolean =>
@@ -69,6 +79,8 @@ export function findTies(rules: readonly Rule[]): string[] {
 /** Facts in conditions and tests, and values in conditions, that aren't in the tenant's words. A test may use an unknown value on purpose. */
 export function findUnknownWords(rules: readonly Rule[], list: FactList): string[] {
   const out = new Set<string>();
+  for (const f of list.order) if (!Object.hasOwn(list.facts, f)) out.add(`_facts.json: "order" names "${f}", which isn't in its facts.`);
+  if (new Set(list.order).size !== list.order.length) out.add(`_facts.json: "order" names a fact twice.`);
   const check = (where: string, fact: string, values: readonly unknown[]) => {
     const known = Object.hasOwn(list.facts, fact) ? list.facts[fact]! : null;
     if (!known) { out.add(`${where}: "${fact}" isn't a fact callers send.`); return; }
@@ -121,7 +133,7 @@ export function workOutAll(rules: readonly Rule[], list: FactList | null): { pro
     for (const day of [...days].sort()) {
       const missing: Facts[] = [];
       for (const c of combos) {
-        const got = workOut(question, mine, c, day);
+        const got = workOut(question, mine, c, day, list?.order);
         if (got === null) { missing.push(c); continue; }
         if (typeof got === "string") { found.set(got, `${got}, from ${day} for ${who(c)}.`); continue; }
         for (const h of got.held) {
