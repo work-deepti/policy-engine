@@ -31,5 +31,6 @@ To try it: build, copy the example, then `npx serve apps/builder/page` or any st
 
 `console/` is the whole story on one page: the rule book of every policy, a change to one of them, and the impact before it is released.
 
-- `console/console.js` is the page. It uses the upload page's bundle (`console/engine.js` is a copy), so a change goes through the same `toChange` as an uploaded policy.
+- `console/console.js` is the page: the views, its own dropdown and date picker (one floating layer, keyboard and screen-reader roles included), and the maker and checker roles.
+- It uses the upload page's bundle (`console/engine.js` is a copy), so a change goes through the same `toChange` as an uploaded policy.
 - `console/company.js` is the upload page's company plus made-up headcounts, and isn't public: copy `company.example.js`.
