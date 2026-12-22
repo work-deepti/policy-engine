@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Policy platform: system design</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<style>
+/* Orbit as a talk: wide sheets, Night for the big moments, white cards on a
+   pale sky for the detail, Manrope over Inter. Each sheet is 1600 by 900 and
+   prints as one page. */
+:root{
+  --night:#01044B;--indigo:#171C8F;--now:#FCBE62;--sky:#B9BDF0;--tint:#EEF0FB;--canvas:#F3F5FB;
+  --ink:#0C0E2A;--ink2:#34385A;--mute:#5C6182;--hair:rgba(12,14,42,.09);--hair2:rgba(12,14,42,.18);
+  --ok:#1E7B4A;--okbg:#E6F4EC;--warn:#9A5200;--warnbg:#FFF4E0;--bad:#B3261E;--badbg:#FCEAE8;
+  --display:Manrope,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --s:1;
+}
+*{box-sizing:border-box;min-width:0}
+html{background:#070926;color-scheme:light}
+body{margin:0;font:20px/1.45 var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.deck{display:grid;gap:26px;justify-items:center;padding:26px 0 60px}
+.frame{width:calc(1600px*var(--s));height:calc(900px*var(--s));border-radius:calc(20px*var(--s));overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+.slide{width:1600px;height:900px;transform:scale(var(--s));transform-origin:0 0;position:relative;overflow:hidden;background:var(--canvas)}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 520px at 104% -8%,rgba(23,28,143,.13),transparent 62%),radial-gradient(640px 560px at -6% 108%,rgba(185,189,240,.55),transparent 64%);pointer-events:none}
+.pad{position:absolute;inset:0;padding:70px 88px 92px;display:flex;flex-direction:column}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;color:var(--night);line-height:1.06;text-wrap:balance}
+h2{font-size:56px;font-weight:800}
+h3{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.k{font:600 17px var(--body);color:var(--indigo);letter-spacing:.01em;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.k b{font:800 15px var(--display);background:var(--indigo);color:#fff;border-radius:9px;padding:4px 9px;letter-spacing:0}
+.lead{font-size:24px;line-height:1.4;color:var(--ink2);max-width:1040px;margin-top:16px}
+.small{font-size:16.5px;line-height:1.45;color:var(--mute)}
+.ms{font:normal 400 26px/1 "Material Symbols Outlined";width:1em;height:1em;overflow:hidden;display:inline-block;white-space:nowrap;font-feature-settings:"liga";flex:none}
+.foot{position:absolute;left:88px;right:88px;bottom:34px;display:flex;justify-content:space-between;align-items:center;font-size:14.5px;color:var(--mute)}
+.foot span:first-child{display:flex;align-items:center;gap:10px}.foot svg{width:20px;height:20px;color:var(--night)}
+.card{background:#fff;border-radius:22px;padding:24px 26px;box-shadow:0 0 0 1px var(--hair),0 22px 44px -30px rgba(1,4,75,.4);position:relative}
+.ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,var(--night),var(--indigo));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 18px -12px rgba(1,4,75,.9);flex:none}
+.ic.soft{background:var(--tint);color:var(--indigo);box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:9px;background:var(--tint);color:var(--night);font-size:15px;font-weight:500;white-space:nowrap}
+.chip .ms{font-size:17px}.chip.line{background:#fff;box-shadow:inset 0 0 0 1px var(--hair2)}
+.mono{font-family:var(--mono);font-size:16px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.grow{flex:1;min-height:0}
+.center{margin-block:auto;display:grid;gap:30px}
+.mid{margin-block:auto}
+.mt{margin-top:30px}.mt2{margin-top:22px}
+.row{display:flex;gap:14px;align-items:center}
+.note{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 0 0 1px var(--hair);font-size:18.5px;color:var(--ink2)}
+.note .ms{color:var(--indigo);margin-top:1px}
+.pip{width:10px;height:10px;border-radius:50%;background:var(--now);box-shadow:0 0 0 1px rgba(154,82,0,.5);display:inline-block;flex:none}
+
+/* dark sheets */
+.dark{background:linear-gradient(145deg,#01044B,#090D5C 58%,#171C8F);color:#fff}
+.dark::before{background:radial-gradient(720px 620px at 96% 0%,rgba(185,189,240,.22),transparent 62%),radial-gradient(600px 500px at 0% 100%,rgba(23,28,143,.7),transparent 66%)}
+.dark h1,.dark h2,.dark h3{color:#fff}.dark .k{color:#C9CBF0}.dark .k b{background:#fff;color:var(--night)}
+.dark .lead{color:#D5D8F8}.dark .foot{color:#B9BDF0}.dark .foot svg{color:#fff}.dark .small{color:#C9CBF0}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.07));border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.3);padding:24px 26px}
+
+/* 1 cover */
+h1{font-size:104px;font-weight:800;color:#fff;max-width:880px}
+.orbit{position:absolute;right:-60px;top:50%;width:820px;height:820px;transform:translateY(-50%)}
+.ring{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);left:50%;top:50%;transform:translate(-50%,-50%)}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:230px;height:230px;border-radius:50%;background:#fff;color:var(--night);display:grid;place-items:center;text-align:center;font:800 25px/1.15 var(--display);letter-spacing:-.02em;box-shadow:0 0 0 18px rgba(255,255,255,.1),0 40px 80px -30px rgba(0,0,0,.6)}
+.sat{position:absolute;transform:translate(-50%,-50%);height:46px;padding:0 18px;border-radius:23px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);display:flex;align-items:center;gap:9px;font:600 17px var(--body);color:#fff;white-space:nowrap}
+.sat .ms{font-size:20px;color:#C9CBF0}
+.dot{position:absolute;width:26px;height:26px;border-radius:50%;background:#F7A21B;transform:translate(-50%,-50%);box-shadow:0 0 0 8px rgba(247,162,27,.18)}
+
+/* 2 before and after */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1}
+.ba .card{padding:22px 24px;display:grid;align-content:center}
+.apps4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.app{border-radius:14px;background:var(--tint);padding:12px 10px;text-align:center;font-size:15px;font-weight:600;color:var(--night)}
+.app i{display:block;margin-top:8px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--bad);color:var(--bad);font:600 12.5px var(--body);padding:5px 0;font-style:normal}
+.down{display:flex;justify-content:space-around;color:var(--indigo);margin:4px 0}
+.one{border-radius:14px;background:linear-gradient(145deg,var(--night),var(--indigo));color:#fff;text-align:center;font:700 18px var(--display);padding:13px}
+
+/* 4 the whole picture */
+.map{position:relative;flex:1;margin-top:18px}
+.map>*{position:absolute}
+.map svg{inset:0;width:100%;height:100%;overflow:visible}
+.map path{fill:none;stroke:var(--indigo);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.map path.q{stroke:var(--mute);stroke-dasharray:3 7}
+.box{background:#fff;border-radius:18px;box-shadow:0 0 0 1px var(--hair),0 18px 32px -26px rgba(1,4,75,.5);padding:13px 16px;display:flex;gap:12px;align-items:center}
+.box b{display:block;font:700 18px/1.2 var(--display);color:var(--night);letter-spacing:-.01em}.box span{display:block;font-size:14.5px;line-height:1.3;color:var(--mute)}
+.box .ic{width:42px;height:42px;border-radius:13px}.box .ic .ms{font-size:22px}
+.band{border-radius:26px;background:rgba(23,28,143,.07);box-shadow:inset 0 0 0 1.5px rgba(23,28,143,.2)}
+.band.prem{background:rgba(1,4,75,.05);box-shadow:inset 0 0 0 1.5px rgba(1,4,75,.16)}
+.tag{font:700 14.5px var(--body);color:var(--indigo);letter-spacing:.01em}
+.box.key{background:linear-gradient(145deg,var(--night),var(--indigo))}.box.key b{color:#fff}.box.key span{color:#C9CBF0}.box.key .ic{background:rgba(255,255,255,.16);box-shadow:none}
+.lab{font:600 13.5px var(--body);color:var(--mute);background:var(--canvas);padding:1px 6px;border-radius:6px}
+
+/* steps and ladders */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.steps::before{content:"";position:absolute;left:10%;right:10%;top:29px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--indigo),var(--sky))}
+.step{position:relative;display:grid;gap:12px;justify-items:center;text-align:center;padding:0 12px}
+.step .n{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--indigo);font:800 22px var(--display);box-shadow:0 0 0 2.5px var(--indigo),0 0 0 9px var(--canvas)}
+.step.on .n{background:linear-gradient(145deg,var(--night),var(--indigo));color:#fff}
+.step p{font-size:17.5px;line-height:1.4;color:var(--ink2)}
+.layers{display:grid;gap:12px}
+.layer{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:center;border-radius:20px;padding:16px 22px;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+.layer .n{font:800 34px var(--display);color:var(--indigo)}
+.layer p{font-size:17px;line-height:1.4;color:var(--ink2);margin-top:3px}
+.layer.law{background:linear-gradient(145deg,var(--night),var(--indigo))}.layer.law h3,.layer.law .n{color:#fff}.layer.law p{color:#D5D8F8}
+.layer.set{box-shadow:inset 0 0 0 2px var(--indigo)}
+.stairs{display:grid;gap:8px;justify-items:end}
+.stair{height:52px;border-radius:13px;background:#fff;box-shadow:0 0 0 1px var(--hair);display:flex;align-items:center;gap:10px;padding:0 18px;font:700 18px var(--display);color:var(--night)}
+.stair .ms{font-size:21px;color:var(--indigo)}
+.stair:last-child{background:linear-gradient(145deg,var(--night),var(--indigo));color:#fff}.stair:last-child .ms{color:#fff}
+
+/* time */
+.time{position:relative;height:250px;margin-top:56px}
+.time .bar{position:absolute;left:0;right:0;top:118px;height:16px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair2)}
+.time .v1{position:absolute;left:0;width:58%;top:118px;height:16px;border-radius:8px 0 0 8px;background:var(--indigo)}
+.time .v2{position:absolute;left:58%;right:0;top:118px;height:16px;border-radius:0 8px 8px 0;background:repeating-linear-gradient(135deg,var(--sky) 0 10px,#fff 10px 20px);box-shadow:inset 0 0 0 1.5px var(--indigo)}
+.time .t{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;font:600 17px var(--body);color:var(--night);text-align:center;white-space:nowrap}
+.time .t i{width:3px;height:74px;border-radius:2px;background:var(--night);display:block}
+.time .t.b{top:150px}.time .t.b i{order:-1;height:46px}
+.time .seg{position:absolute;top:84px;font:700 17px var(--display);color:var(--indigo)}
+
+/* tables as cards */
+.rows{display:grid;gap:10px}
+.rowc{display:grid;grid-template-columns:230px 1fr 1fr;gap:20px;align-items:center;background:#fff;border-radius:16px;padding:14px 20px;box-shadow:0 0 0 1px var(--hair);font-size:17.5px}
+.rowc b{font:700 19px var(--display);color:var(--night)}.rowc span{color:var(--ink2)}
+.kind{padding:18px 20px;display:grid;gap:8px;align-content:start}
+.kind .row{gap:12px}.kind h3{font-size:21px}
+.kind q{font-size:16.5px;line-height:1.4;color:var(--ink2);quotes:"“" "”"}
+.kind p{font-size:15.5px;line-height:1.4;color:var(--mute);border-top:1px solid var(--hair);padding-top:8px}
+.tri{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tri .never{background:linear-gradient(145deg,var(--night),var(--indigo));display:grid;align-content:center}.tri .never b{color:#fff}
+.tri div{border-radius:16px;padding:13px 18px;font-size:17px;color:var(--ink2);background:#fff;box-shadow:0 0 0 1px var(--hair)}
+.tri b{display:block;font:800 21px var(--display);color:var(--night)}
+.cat{padding:20px 22px;display:grid;gap:10px;align-content:start}
+.cat p{font-size:16px;line-height:1.5;color:var(--ink2)}
+.ep{display:grid;gap:9px}
+.ep div{display:flex;gap:12px;align-items:center;background:#fff;border-radius:13px;padding:10px 14px;box-shadow:0 0 0 1px var(--hair)}
+.ep em{font:700 13px var(--mono);font-style:normal;color:#fff;background:var(--indigo);border-radius:7px;padding:4px 8px;width:54px;text-align:center;flex:none}
+.ep em.g{background:var(--ok)}
+.ep code{font:500 16px var(--mono);color:var(--night)}
+.ep span{margin-left:auto;font-size:14.5px;color:var(--mute);text-align:right}
+.ans{display:grid;gap:0;padding:8px 22px}
+.ans div{display:flex;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--hair);font-size:19px;color:var(--ink2)}
+.ans div:first-child{border-top:0}.ans .ms{color:var(--indigo);font-size:22px}
+.big3 .card{display:grid;gap:12px;align-content:start;padding:28px}
+.big3 .lv{font:800 15px var(--display);color:var(--indigo);letter-spacing:.02em}
+.big3 p{font-size:19.5px;line-height:1.48;color:var(--ink2)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.split .card{padding:40px;display:grid;gap:18px;align-content:start;min-height:360px}
+.split h3{font-size:40px;font-weight:800;letter-spacing:-.03em}
+.split p{font-size:23px;line-height:1.45}
+.strict{background:linear-gradient(145deg,var(--night),var(--indigo))}.strict h3{color:#fff}.strict p{color:#D5D8F8}.strict .chip{background:rgba(255,255,255,.15);color:#fff}
+.join{display:grid;grid-template-columns:1fr 190px 1fr;gap:0;align-items:center}
+.join .mid{display:grid;justify-items:center;gap:8px;font:700 16px var(--display);color:var(--indigo);text-align:center}
+.join .mid i{height:3px;width:100%;background:linear-gradient(90deg,var(--indigo),var(--sky),var(--indigo));display:block;border-radius:2px}
+.four .card{padding:26px 26px 30px;display:grid;gap:10px;align-content:start}.four b{font:800 25px/1.2 var(--display);color:var(--night)}.four span{font-size:17.5px;color:var(--mute)}.four .ms{font-size:40px!important}
+.flow5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.flow5 div{position:relative;background:#fff;border-radius:16px;padding:16px 18px 16px 22px;box-shadow:0 0 0 1px var(--hair);font:700 20px/1.25 var(--display);color:var(--night);display:flex;align-items:center;min-height:104px}
+.flow5 div:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;background:#fff;box-shadow:1px -1px 0 0 var(--hair2);transform:translateY(-50%) rotate(45deg);z-index:1}
+.flow5 div:last-child{background:linear-gradient(145deg,var(--night),var(--indigo));color:#fff}
+.zone{border-radius:24px;padding:26px 28px 30px;display:grid;gap:16px;align-content:start}
+.zone ul,.plain{list-style:none;padding:0;display:grid;gap:13px;font-size:19px;color:var(--ink2)}
+.zone li,.plain li{display:flex;gap:11px;align-items:flex-start}.zone li .ms,.plain li .ms{font-size:21px;color:var(--indigo);margin-top:2px}
+.have li .ms{color:var(--ok)}.todo li .ms{color:var(--warn)}
+.road{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative}
+.road .card{padding:26px;display:grid;gap:12px;align-content:start;min-height:320px}
+.road .n{font:800 72px var(--display);color:var(--sky);line-height:1}
+.road .card:first-child{background:linear-gradient(145deg,var(--night),var(--indigo))}.road .card:first-child h3{color:#fff}.road .card:first-child p{color:#D5D8F8}.road .card:first-child .n{color:#fff}
+.road p{font-size:17.5px;line-height:1.42;color:var(--ink2)}.road h3{font-size:25px}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:30px 48px}
+.qs div{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;font-size:23px;line-height:1.35;color:#E8EAFC}
+.qs b{font:800 54px var(--display);color:#fff;opacity:.55}
+
+@page{size:1600px 900px;margin:0}
+@media print{html{background:none}.deck{display:block;padding:0}.frame{width:1600px;height:900px;border-radius:0;box-shadow:none;break-after:page}.slide{transform:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="mark" viewBox="0 0 256 256"><g transform="translate(128 128)"><path fill="currentColor" d="M103.68-22.04A106 106 0 1 1 22.04-103.68L11.23-52.82A54 54 0 1 0 52.82-11.23Z"/><circle cx="56.57" cy="-56.57" r="26" fill="#F7A21B"/></g></symbol></svg>
+<main class="deck">
+
+<!-- 1 -->
+<div class="frame"><section class="slide dark"><div class="pad" style="justify-content:center">
+  <p class="k" style="font-size:20px"><svg style="width:38px;height:38px;color:#fff"><use href="#mark"/></svg>Policy platform · System design</p>
+  <h1>One place for every policy.</h1>
+  <p class="lead" style="font-size:30px;max-width:760px;margin-top:26px">Every application asks that place, instead of holding its own rules.</p>
+  <p class="small" style="margin-top:44px;font-size:18px">Draft 1 · 22 Dec 2026 · For refinement with the owner and IT</p>
+</div>
+<div class="orbit" aria-hidden="true">
+  <div class="ring" style="width:420px;height:420px"></div><div class="ring" style="width:620px;height:620px"></div><div class="ring" style="width:820px;height:820px;border-style:dashed;opacity:.6"></div>
+  <div class="core">Policy<br>rule engine</div>
+  <span class="dot" style="left:74%;top:26%"></span>
+  <span class="sat" style="left:50%;top:24.4%"><span class="ms">smartphone</span>One App</span>
+  <span class="sat" style="left:24.5%;top:50%"><span class="ms">support_agent</span>Ask HR</span>
+  <span class="sat" style="left:50%;top:75.6%"><span class="ms">chat</span>WhatsApp</span>
+  <span class="sat" style="left:76%;top:52%"><span class="ms">desktop_windows</span>Kiosk</span>
+  <span class="sat" style="left:27%;top:19%"><span class="ms">payments</span>Payroll</span>
+  <span class="sat" style="left:17%;top:72%"><span class="ms">fingerprint</span>Attendance</span>
+  <span class="sat" style="left:66%;top:86%"><span class="ms">restaurant</span>Canteen</span>
+</div>
+</section></div>
+
+<!-- 2 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>01</b>The aim</p>
+  <h2>Apps ask. The engine answers, with its reason.</h2>
+  <p class="lead">Every policy the company has is kept in one place. An application sends a question and gets an answer with its reason. When a policy changes, it changes once and every application follows.</p>
+  <div class="ba mt">
+    <div class="card"><h3>Today</h3><p class="small">Each application holds its own copy of the rules.</p>
+      <div class="apps4"><div class="app">Leave<i>own rules</i></div><div class="app">Travel<i>own rules</i></div><div class="app">Payroll<i>own rules</i></div><div class="app">Attendance<i>own rules</i></div></div></div>
+    <div class="card"><h3>The end state</h3><p class="small">“Can this person take 3 days of casual leave from 4 Jan?”</p>
+      <div class="apps4" style="margin-top:10px"><div class="app">Leave</div><div class="app">Travel</div><div class="app">Payroll</div><div class="app">Attendance</div></div>
+      <div class="down"><span class="ms">south</span><span class="ms">south</span><span class="ms">south</span><span class="ms">south</span></div><div class="one">One policy rule engine</div></div>
+  </div>
+  <div class="grid g3 mt2">
+    <div class="card row" style="align-items:flex-start"><span class="ic"><span class="ms">hub</span></span><div><h3>Policy services</h3><p class="small">That applications call, built on the policy rule engine.</p></div></div>
+    <div class="card row" style="align-items:flex-start"><span class="ic"><span class="ms">shield_person</span></span><div><h3>Access control</h3><p class="small">Which application may call which service, and on whose behalf.</p></div></div>
+    <div class="card row" style="align-items:flex-start"><span class="ic"><span class="ms">monitoring</span></span><div><h3>Analytics</h3><p class="small">Who consumes which service, how often it succeeds or fails, and what the policies are answering.</p></div></div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>2</span></div></section></div>
+
+<!-- 3 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>02</b>What the owner decided · 22 Dec 2026</p>
+  <h2>Eight decisions shape the design.</h2>
+  <div class="grid g4 mt grow">
+    <div class="card"><span class="ic"><span class="ms">badge</span></span><h3 class="mt2">Where a person’s details come from</h3><p class="small" style="margin-top:8px">The platform looks them up from the HR master. An application sends only an employee ID.</p></div>
+    <div class="card"><span class="ic"><span class="ms">apps</span></span><h3 class="mt2">Who calls</h3><p class="small" style="margin-top:8px">Employee and manager apps, HR back office and payroll in bulk, and shop-floor systems that need an answer live. Not outside parties for now.</p></div>
+    <div class="card"><span class="ic"><span class="ms">edit_square</span></span><h3 class="mt2">Who writes policies</h3><p class="small" style="margin-top:8px">Central HR owns global policies and sets limits. Business unit or plant HR writes local policies inside those limits. Each has a maker and a checker.</p></div>
+    <div class="card"><span class="ic"><span class="ms">flag</span></span><h3 class="mt2">First areas</h3><p class="small" style="margin-top:8px">Leave, attendance, shifts and overtime; travel, claims and allowances; benefits and welfare; joining to exit.</p></div>
+    <div class="card"><span class="ic"><span class="ms">cloud_off</span></span><h3 class="mt2">If the service can’t be reached</h3><p class="small" style="margin-top:8px">It depends on the policy. Strict ones block. Everyday ones use the last known answer for a short time.</p></div>
+    <div class="card"><span class="ic"><span class="ms">calculate</span></span><h3 class="mt2">Calculations</h3><p class="small" style="margin-top:8px">Rules, checks and simple maths. Pay calculations stay in payroll.</p></div>
+    <div class="card"><span class="ic"><span class="ms">receipt_long</span></span><h3 class="mt2">What is recorded</h3><p class="small" style="margin-top:8px">The application, the policy and rule, the result and the time taken. Never the person.</p></div>
+    <div class="card"><span class="ic"><span class="ms">dns</span></span><h3 class="mt2">Hosting</h3><p class="small" style="margin-top:8px">The rule engine on premise. The services on MuleSoft, reachable by cloud-hosted applications too.</p></div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>3</span></div></section></div>
+
+<!-- 4 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>03</b>The whole picture</p>
+  <h2>One front door. One place that decides.</h2>
+  <div class="map">
+    <svg viewBox="0 0 1424 600" preserveAspectRatio="none" aria-hidden="true">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" style="stroke-width:2"/></marker></defs>
+      <path d="M210 74V112" marker-end="url(#a)"/><path d="M712 74V112" marker-end="url(#a)"/><path d="M1214 74V112" marker-end="url(#a)"/>
+      <path d="M340 208H366" marker-end="url(#a)"/><path d="M698 208H724" marker-end="url(#a)"/><path d="M1056 208H1082" marker-end="url(#a)"/>
+      <path d="M1180 264V312H168V366" marker-end="url(#a)"/><path d="M1300 264V344" marker-end="url(#a)"/>
+      <path d="M308 448H328" marker-end="url(#a)"/><path d="M566 448H544" marker-end="url(#a)"/>
+      <path d="M168 522V552H880V532" marker-end="url(#a)"/>
+      <path class="q" d="M982 500H1028" marker-end="url(#a)"/><path class="q" d="M1424 188H1452V520H1432" marker-end="url(#a)"/>
+    </svg>
+    <div class="box" style="left:0;top:0;width:420px;height:74px"><span class="ic"><span class="ms">smartphone</span></span><div><b>Employee and manager apps</b><span>One App, Ask HR, WhatsApp, kiosk</span></div></div>
+    <div class="box" style="left:502px;top:0;width:420px;height:74px"><span class="ic"><span class="ms">payments</span></span><div><b>HR back office and payroll</b><span>Bulk runs</span></div></div>
+    <div class="box" style="left:1004px;top:0;width:420px;height:74px"><span class="ic"><span class="ms">factory</span></span><div><b>Shop-floor systems</b><span>Attendance, gate, canteen, transport</span></div></div>
+    <div class="band" style="left:0;top:114px;width:1424px;height:164px"></div><span class="tag" style="left:22px;top:126px">MuleSoft: the one front door</span>
+    <div class="box" style="left:22px;top:152px;width:318px;height:112px"><span class="ic soft"><span class="ms">key</span></span><div><b>API Manager</b><span>Which app, which service, how often</span></div></div>
+    <div class="box" style="left:380px;top:152px;width:318px;height:112px"><span class="ic soft"><span class="ms">devices</span></span><div><b>Experience APIs</b><span>One per kind of caller</span></div></div>
+    <div class="box" style="left:738px;top:152px;width:318px;height:112px"><span class="ic soft"><span class="ms">hub</span></span><div><b>Policy services</b><span>Leave and time · travel and claims · benefits · joining to exit · access</span></div></div>
+    <div class="box" style="left:1096px;top:152px;width:306px;height:112px"><span class="ic soft"><span class="ms">cable</span></span><div><b>System APIs</b><span>Engine · employee facts · reporting lines</span></div></div>
+    <div class="band prem" style="left:0;top:340px;width:1004px;height:226px"></div><span class="tag" style="left:22px;top:350px;color:var(--night)">On premise</span>
+    <div class="box key" style="left:22px;top:376px;width:286px;height:146px"><span class="ic"><span class="ms">account_tree</span></span><div><b>Policy rule engine</b><span>Decide · check · overview · access</span></div></div>
+    <div class="box" style="left:336px;top:392px;width:200px;height:112px"><div><b>Rule store</b><span>Releases and versions</span></div></div>
+    <div class="box" style="left:566px;top:392px;width:196px;height:112px"><div><b>Policy studio</b><span>Maker, checker, impact</span></div></div>
+    <div class="box" style="left:790px;top:392px;width:192px;height:130px"><div><b>Decision log</b><span>No person</span></div></div>
+    <div class="box" style="left:1036px;top:354px;width:388px;height:84px"><span class="ic soft"><span class="ms">groups</span></span><div><b>HR master and reporting lines</b><span>Where a person’s facts are read</span></div></div>
+    <div class="box" style="left:1036px;top:468px;width:388px;height:98px"><span class="ic soft"><span class="ms">monitoring</span></span><div><b>Analytics</b><span>Who uses what · success and failure</span></div></div>
+    <span class="lab" style="left:984px;top:470px">decisions</span><span class="lab" style="left:1384px;top:296px">calls</span>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>4</span></div></section></div>
+
+<!-- 5 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>03</b>The whole picture, from top to bottom</p>
+  <h2>No rule is ever written in a MuleSoft flow.</h2>
+  <p class="lead">MuleSoft checks, fetches and passes on. The engine is the only place a policy is evaluated.</p>
+  <div class="center"><div class="steps">
+    <div class="step"><span class="n">1</span><h3>Callers</h3><p>Never talk to the engine directly. They call MuleSoft.</p></div>
+    <div class="step"><span class="n">2</span><h3>MuleSoft</h3><p>Checks who is calling, fetches the person’s details, asks the engine, and returns the answer. It holds no policy logic of its own.</p></div>
+    <div class="step on"><span class="n">3</span><h3>The engine</h3><p>Decides. It is the only place a policy is evaluated.</p></div>
+    <div class="step"><span class="n">4</span><h3>The studio</h3><p>Where HR writes, checks, approves and releases policies.</p></div>
+    <div class="step"><span class="n">5</span><h3>Analytics</h3><p>Joins what MuleSoft saw (calls) with what the engine decided (answers).</p></div>
+  </div></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>5</span></div></section></div>
+
+<!-- 6 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>04</b>How policies are modelled · What a rule can depend on</p>
+  <h2>Rules read facts, about the person and the request.</h2>
+  <div class="grid g4 mt grow">
+    <div class="card"><div class="row"><span class="ic"><span class="ms">badge</span></span><h3>Employee category</h3></div><p class="small mt2">Regular, associate (shop floor), new joinee; others to confirm (trainee, apprentice, contract)</p><p class="mt2"><span class="chip">HR master</span></p></div>
+    <div class="card"><div class="row"><span class="ic"><span class="ms">account_tree</span></span><h3>Organisation</h3></div><p class="small mt2">Business unit, vertical, division, department</p><p class="mt2"><span class="chip">HR master</span></p></div>
+    <div class="card"><div class="row"><span class="ic"><span class="ms">location_on</span></span><h3>Place</h3></div><p class="small mt2">Plant or office, and its state (for laws that differ by state)</p><p class="mt2"><span class="chip">HR master</span></p></div>
+    <div class="card"><div class="row"><span class="ic"><span class="ms">workspace_premium</span></span><h3>Level</h3></div><p class="small mt2">Level, level group, designation</p><p class="mt2"><span class="chip">HR master</span></p></div>
+    <div class="card"><div class="row"><span class="ic"><span class="ms">calendar_month</span></span><h3>Service</h3></div><p class="small mt2">Date of joining, years of service, probation or confirmed</p><p class="mt2"><span class="chip">HR master</span></p></div>
+    <div class="card"><div class="row"><span class="ic"><span class="ms">schedule</span></span><h3>Work pattern</h3></div><p class="small mt2">Shift, kind of work</p><p class="mt2"><span class="chip">HR master, attendance</span></p></div>
+    <div class="card"><div class="row"><span class="ic"><span class="ms">handshake</span></span><h3>Agreement</h3></div><p class="small mt2">Which settlement or standing order covers the person</p><p class="mt2"><span class="chip">HR master</span></p></div>
+    <div class="card" style="box-shadow:inset 0 0 0 2px var(--indigo)"><div class="row"><span class="ic soft"><span class="ms">description</span></span><h3>The request</h3></div><p class="small mt2">Leave type, dates, days, amount, city class</p><p class="mt2"><span class="chip line">The calling application</span></p></div>
+  </div>
+  <div class="note mt2"><span class="ms">add_circle</span><span>A new fact is added as data. A rule can only use a fact once the platform can supply it, so no rule silently answers nobody.</span></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>6</span></div></section></div>
+
+<!-- 7 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>04</b>How policies are modelled · Global and local</p>
+  <h2>Every policy is one page, in four layers.</h2>
+  <div class="grid mt grow" style="grid-template-columns:1.55fr 1fr;gap:34px">
+    <div class="layers">
+      <div class="layer law"><span class="n">1</span><div><h3>Law</h3><p>A limit that always holds, by country or state. Nothing below can cross it.</p></div></div>
+      <div class="layer"><span class="n">2</span><div><h3>Global company policy</h3><p>The usual answer for everyone. Owned by central HR.</p></div></div>
+      <div class="layer"><span class="n">3</span><div><h3>Local policy</h3><p>An exception for a business unit, plant, category or level. It says only what it changes. It includes some people and can exclude others. Owned by local HR, inside limits that central HR sets.</p></div></div>
+      <div class="layer set"><span class="n">4</span><div><h3>Settlement</h3><p>A guarantee for the people an agreement covers, such as associates at a plant. Nothing can give them less.</p></div></div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <h3 style="font-size:28px">When several rules fit one person, the most specific wins.</h3>
+      <div class="stairs">
+        <div class="stair" style="width:100%"><span class="ms">apartment</span>Business unit</div>
+        <div class="stair" style="width:90%"><span class="ms">account_tree</span>Vertical</div>
+        <div class="stair" style="width:80%"><span class="ms">lan</span>Division</div>
+        <div class="stair" style="width:70%"><span class="ms">workspaces</span>Department</div>
+        <div class="stair" style="width:60%"><span class="ms">location_on</span>Plant</div>
+        <div class="stair" style="width:50%"><span class="ms">workspace_premium</span>Level</div>
+      </div>
+      <p class="small" style="font-size:17.5px;color:var(--ink2)">Two rules that would tie are refused when they are written, not discovered later.</p>
+    </div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>7</span></div></section></div>
+
+<!-- 8 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>04</b>How policies are modelled · Time</p>
+  <h2>A dispute about March is answered with March’s rules.</h2>
+  <div class="center"><div class="time" style="margin-top:0">
+    <span class="seg" style="left:0">Version 1 · in force</span><span class="seg" style="left:59.5%">Version 2 · starts on its date</span>
+    <div class="bar"></div><div class="v1"></div><div class="v2"></div>
+    <div class="t" style="left:22%"><span>Asked “as of” a past day</span><i></i></div>
+    <div class="t b" style="left:44%"><i></i><span>Today</span></div>
+    <div class="t b" style="left:58%"><i></i><span class="row" style="gap:8px"><span class="pip"></span>The change starts</span></div>
+    <div class="t" style="left:82%"><span>Asked “as of” a future day</span><i></i></div>
+  </div>
+  <div class="grid g4" style="align-items:start">
+    <div class="card"><span class="ic soft"><span class="ms">event</span></span><p class="mt2" style="font-size:19px;color:var(--ink2)">Every rule has a start date and versions.</p></div>
+    <div class="card"><span class="ic soft"><span class="ms">lock</span></span><p class="mt2" style="font-size:19px;color:var(--ink2)">A released version is never edited.</p></div>
+    <div class="card"><span class="ic soft"><span class="ms">event_upcoming</span></span><p class="mt2" style="font-size:19px;color:var(--ink2)">A future change is entered today and starts on its date.</p></div>
+    <div class="card"><span class="ic soft"><span class="ms">history</span></span><p class="mt2" style="font-size:19px;color:var(--ink2)">Any answer can be asked “as of” a past or future day.</p></div>
+  </div></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>8</span></div></section></div>
+
+<!-- 9 -->
+<div class="frame"><section class="slide"><div class="pad" style="padding-top:60px">
+  <p class="k"><b>04</b>How policies are modelled · The kinds of question a service answers</p>
+  <h2 style="font-size:48px">Nine kinds of question. Three answers that are never confused.</h2>
+  <div class="grid g3 mt2 grow" style="gap:12px">
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">search</span></span><h3>Lookup</h3></div><q>How many days of privilege leave a year?</q><p>The value, the rule, the reason</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">how_to_reg</span></span><h3>Eligibility</h3></div><q>Can this person claim overtime?</q><p>Yes or no, and why</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">fact_check</span></span><h3>Validation</h3></div><q>Does this leave request meet the policy?</q><p>Passes or not, with each blocker in words</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">straighten</span></span><h3>Limit</h3></div><q>What is the hotel limit for this trip?</q><p>The amount, and what set it</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">alt_route</span></span><h3>Approval route</h3></div><q>Who approves this claim, in order?</q><p>The steps</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">calculate</span></span><h3>Simple calculation</h3></div><q>Leave for someone who joined in August</q><p>The worked figure and how</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">list_alt</span></span><h3>Overview</h3></div><q>Everything that applies to this person</q><p>All policies, in words</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">help</span></span><h3>Explain</h3></div><q>Why was this refused?</q><p>The rule, version and source document</p></div>
+    <div class="card kind"><div class="row"><span class="ic soft"><span class="ms">lock_person</span></span><h3>Access</h3></div><q>May this manager see this record?</q><p>Yes or no, and why</p></div>
+  </div>
+  <div class="tri mt2"><div><b>No</b>The policy forbids it.</div><div><b>Can’t say</b>A fact is missing, and the answer names it.</div><div style="display:grid;align-content:center"><b>No rule covers this</b></div><div class="never"><b>None of them is guessed.</b></div></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>9</span></div></section></div>
+
+<!-- 10 -->
+<div class="frame"><section class="slide dark"><div class="pad" style="justify-content:center">
+  <p class="k"><b>04</b>How policies are modelled · One-off exceptions</p>
+  <h2 style="font-size:64px;max-width:1260px">“Any deviation needs the approval of the Head of HR” is not a rule about a group.</h2>
+  <div class="grid g3" style="margin-top:54px;align-items:stretch">
+    <div class="glass"><span class="ms" style="font-size:34px">straighten</span><h3 class="mt2">The engine answers with the limit</h3></div>
+    <div class="glass"><span class="ms" style="font-size:34px">verified_user</span><h3 class="mt2">And with who may approve a deviation</h3></div>
+    <div class="glass"><span class="ms" style="font-size:34px">inventory</span><h3 class="mt2">The approval itself is recorded in the application or the HR system, not as a policy</h3></div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>10</span></div></section></div>
+
+<!-- 11 -->
+<div class="frame"><section class="slide"><div class="pad" style="padding-top:60px">
+  <p class="k"><b>05</b>Policy catalogue to cover</p>
+  <h2 style="font-size:48px">What a manufacturing company usually has.</h2>
+  <p class="lead" style="font-size:21px;margin-top:10px">A checklist. Each line becomes one or more policy pages.</p>
+  <div class="grid g4 mt2 grow" style="gap:12px">
+    <div class="card cat"><div class="row"><span class="ic"><span class="ms">beach_access</span></span><h3>Leave</h3></div><p>Types (privilege, casual, sick, maternity, paternity, bereavement, compensatory, special, without pay), days a year, accrual and pro-rata for joiners, carry forward, encashment, most days at a time, notice, clubbing, weekends inside leave, plant shutdown.</p></div>
+    <div class="card cat"><div class="row"><span class="ic"><span class="ms">schedule</span></span><h3>Attendance and shifts</h3></div><p>Holidays by location, weekly offs, shift patterns, shift change and swap, late coming and half days, regularisation, short leave and gate pass, night shift rules, shift allowance.</p></div>
+    <div class="card cat"><div class="row"><span class="ic"><span class="ms">more_time</span></span><h3>Overtime</h3></div><p>Who is eligible, caps by day and quarter, approval, compensatory off.</p></div>
+    <div class="card cat"><div class="row"><span class="ic"><span class="ms">flight_takeoff</span></span><h3>Travel and claims</h3></div><p>Class of travel, hotel limits by city, daily allowance, local conveyance, advances, time to submit, foreign travel, approval by amount.</p></div>
+    <div class="card cat"><div class="row"><span class="ic"><span class="ms">payments</span></span><h3>Allowances and reimbursements</h3></div><p>Mobile, fuel and vehicle, relocation, education.</p></div>
+    <div class="card cat"><div class="row"><span class="ic"><span class="ms">volunteer_activism</span></span><h3>Benefits and welfare</h3></div><p>Loans and advances, medical cover, canteen, transport and routes, uniform and safety gear, housing, long service awards, provident fund withdrawal purposes.</p></div>
+    <div class="card cat"><div class="row"><span class="ic"><span class="ms">moving</span></span><h3>Joining to exit</h3></div><p>Probation and confirmation, transfer, promotion and increment eligibility, internal job posting, notice period, separation and clearance, retirement, rehire.</p></div>
+    <div class="card cat" style="box-shadow:inset 0 0 0 2px var(--indigo)"><div class="row"><span class="ic soft"><span class="ms">lock_person</span></span><h3>Access</h3></div><p>Who may see or do what with whose data (already in the engine).</p></div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>11</span></div></section></div>
+
+<!-- 12 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>06</b>The services · Three layers on MuleSoft</p>
+  <h2>An employee ID and a request go in. An answer comes out.</h2>
+  <div class="grid mid" style="grid-template-columns:1fr 1.05fr;gap:30px">
+    <div class="layers" style="align-content:start">
+      <div class="layer"><span class="ic soft"><span class="ms">devices</span></span><div><h3>Experience APIs</h3><p>One per kind of caller, shaped for it: employee apps, back office, shop floor.</p></div></div>
+      <div class="layer law"><span class="ic" style="background:rgba(255,255,255,.16);box-shadow:none"><span class="ms">hub</span></span><div><h3>Policy services</h3><p>One per area: leave and time, travel and claims, benefits, joining to exit, access. Each takes an employee ID and a request, fetches the person’s facts, asks the engine, and returns the answer.</p></div></div>
+      <div class="layer"><span class="ic soft"><span class="ms">cable</span></span><div><h3>System APIs</h3><p>Wrap what exists: the policy engine, the employee facts (HR master), and reporting lines.</p></div></div>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <h3>Example operations</h3>
+      <div class="ep">
+        <div><em class="g">GET</em><code>/leave/entitlements?employeeId=…&amp;asOf=…</code></div>
+        <div><em>POST</em><code>/leave/requests/validate</code></div>
+        <div><em>POST</em><code>/travel/claims/validate</code></div>
+        <div><em class="g">GET</em><code>/people/{employeeId}/policies</code><span>Everything that applies</span></div>
+        <div><em>POST</em><code>/policy/ask</code><span>Any policy by its ID</span></div>
+      </div>
+      <div class="note"><span class="ms">bolt</span><span>With <span class="mono">/policy/ask</span>, a new policy needs no new endpoint.</span></div>
+    </div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>12</span></div></section></div>
+
+<!-- 13 -->
+<div class="frame"><section class="slide"><div class="pad" style="padding-top:60px">
+  <p class="k"><b>06</b>The services · The answer, and three ways of calling</p>
+  <h2 style="font-size:48px">Every answer has the same shape.</h2>
+  <div class="grid mid" style="grid-template-columns:.9fr 1.3fr;gap:26px;align-items:center">
+    <div class="card ans">
+      <div><span class="ms">data_object</span>The value</div>
+      <div><span class="ms">rule</span>The rule, its version and dates</div>
+      <div><span class="ms">chat_bubble</span>The reason in words</div>
+      <div><span class="ms">description</span>The source document</div>
+      <div><span class="ms">help</span>What is missing, if anything</div>
+      <div><span class="ms">tag</span>An ID for the decision</div>
+      <div><span class="ms">timer</span>How long the answer may be reused</div>
+      <div><span class="ms">shield</span>Whether the policy is strict or tolerant</div>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <h3>Three ways of calling</h3>
+      <div class="card" style="display:grid;grid-template-columns:50px 1fr;gap:16px;padding:18px 22px"><span class="ic"><span class="ms">smartphone</span></span><div><h3>Employee and manager apps</h3><p class="small" style="margin-top:4px">One question at a time, live.</p><p class="mt2" style="margin-top:10px"><span class="chip"><span class="ms">target</span>Answer in well under a second</span></p></div></div>
+      <div class="card" style="display:grid;grid-template-columns:50px 1fr;gap:16px;padding:18px 22px"><span class="ic"><span class="ms">payments</span></span><div><h3>Back office and payroll</h3><p class="small" style="margin-top:4px">A batch: many employees and questions submitted as a job, results collected when ready.</p><p style="margin-top:10px"><span class="chip"><span class="ms">target</span>Tens of thousands of people in minutes</span></p></div></div>
+      <div class="card" style="display:grid;grid-template-columns:50px 1fr;gap:16px;padding:18px 22px"><span class="ic"><span class="ms">factory</span></span><div><h3>Shop floor</h3><p class="small" style="margin-top:4px">Live, with answers that may be reused for a set time, held close to the plant.</p><p style="margin-top:10px"><span class="chip"><span class="ms">target</span>Works through a short network break</span></p></div></div>
+    </div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>13</span></div></section></div>
+
+<!-- 14 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>07</b>Access control</p>
+  <h2>Three levels, each with its own question.</h2>
+  <div class="grid g3 mid big3">
+    <div class="card"><span class="ic"><span class="ms">key</span></span><span class="lv">LEVEL 1</span><h3 style="font-size:27px">Which application may call which service</h3><p>Each application registers in MuleSoft and gets its own credentials. It is granted specific services (a payroll run can call bulk services; a kiosk cannot). Limits on how often it may call are set per application. Unregistered callers are refused at the door.</p></div>
+    <div class="card"><span class="ic"><span class="ms">shield_person</span></span><span class="lv">LEVEL 2</span><h3 style="font-size:27px">On whose behalf</h3><p>When a person is signed in, the application passes their sign-on token. The access service then decides whether that person may ask about that employee: themselves, people who report to them, or people in the HR scope assigned to them. A manager in another business unit can approve a request and see only that request.</p></div>
+    <div class="card"><span class="ic"><span class="ms">edit_square</span></span><span class="lv">LEVEL 3</span><h3 style="font-size:27px">Who may change policies</h3><p>Maker and checker roles in the studio, scoped by area and by business unit or plant. Local HR can write only for its own scope and only inside central limits. Nobody approves their own change.</p></div>
+  </div>
+  <div class="note mt2"><span class="ms">verified</span><span>Access rules are themselves policies in the engine: dated, tested and approved the same way.</span></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>14</span></div></section></div>
+
+<!-- 15 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>08</b>When the service can’t be reached</p>
+  <h2>Each policy is marked strict or tolerant.</h2>
+  <div class="split mid">
+    <div class="card strict"><span class="ms" style="font-size:44px;color:#fff">block</span><h3>Strict</h3><p>No answer means the action is blocked, with a message to try again.</p><p class="row" style="flex-wrap:wrap;gap:8px"><span class="chip">Money</span><span class="chip">Approvals</span><span class="chip">Access</span></p></div>
+    <div class="card"><span class="ms" style="font-size:44px;color:var(--indigo)">history_toggle_off</span><h3>Tolerant</h3><p style="color:var(--ink2)">The last known answer may be used until its reuse time runs out, and is marked as such.</p><p class="row" style="flex-wrap:wrap;gap:8px"><span class="chip">Shift</span><span class="chip">Canteen</span><span class="chip">Transport</span><span class="chip">Similar everyday rules</span></p></div>
+  </div>
+  <div class="note mt2"><span class="ms">gpp_good</span><span>The engine itself never guesses: if its rules fail their own tests, it refuses to start.</span></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>15</span></div></section></div>
+
+<!-- 16 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>09</b>Analytics · Two sources</p>
+  <h2>Calls and decisions, joined by the decision ID.</h2>
+  <div class="center"><div class="join">
+    <div class="card"><div class="row"><span class="ic"><span class="ms">hub</span></span><h3>MuleSoft records every call</h3></div><p class="small mt2" style="font-size:18px">Which application, which service and operation, success or failure, time taken.</p></div>
+    <div class="mid"><span class="chip"><span class="ms">tag</span>Decision ID</span><i></i></div>
+    <div class="card"><div class="row"><span class="ic"><span class="ms">account_tree</span></span><h3>The engine records every decision</h3></div><p class="small mt2" style="font-size:18px">Which policy, rule and version, and the outcome. Never the person.</p></div>
+  </div>
+  <h3 style="font-size:28px;margin-top:14px">Success and failure, in four kinds that must stay separate</h3>
+  <div class="grid g4 four" style="align-items:stretch;margin-top:-8px">
+    <div class="card"><span class="ms" style="color:var(--bad);font-size:30px">error</span><b>The call failed</b><span>Technical</span></div>
+    <div class="card"><span class="ms" style="color:var(--indigo);font-size:30px">do_not_disturb_on</span><b>The policy said no</b><span>The policy forbids it</span></div>
+    <div class="card"><span class="ms" style="color:var(--warn);font-size:30px">help</span><b>The engine couldn’t say</b><span>Missing facts</span></div>
+    <div class="card"><span class="ms" style="color:var(--mute);font-size:30px">search_off</span><b>No rule covers it</b><span>&nbsp;</span></div>
+  </div></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>16</span></div></section></div>
+
+<!-- 17 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>09</b>Analytics · What the dashboards show</p>
+  <h2>Five views of one platform.</h2>
+  <div class="grid g5 mid" style="gap:14px">
+    <div class="card cat"><span class="ic"><span class="ms">apps</span></span><h3>Who consumes what</h3><p style="font-size:18.5px">Calls by application and service, by day and hour.</p></div>
+    <div class="card cat"><span class="ic"><span class="ms">rule</span></span><h3>Success and failure</h3><p style="font-size:18.5px">The call failed; the policy said no; the engine couldn’t say; no rule covers it.</p></div>
+    <div class="card cat"><span class="ic"><span class="ms">monitor_heart</span></span><h3>Policy health</h3><p style="font-size:18.5px">Most refused policies, facts most often missing, rules that never decide anything, policies with no source document.</p></div>
+    <div class="card cat"><span class="ic"><span class="ms">trending_up</span></span><h3>Adoption</h3><p style="font-size:18.5px">Which applications still hold their own rules, and how closely the engine matches the old system during trial runs.</p></div>
+    <div class="card cat"><span class="ic"><span class="ms">published_with_changes</span></span><h3>Change</h3><p style="font-size:18.5px">What was released, by whom, and what it affected.</p></div>
+  </div>
+  <div class="flow5 mt2" style="grid-template-columns:1fr 1fr 1fr">
+    <div>A disputed answer is traced from the application’s own record</div><div>through the decision ID</div><div>to the exact rule and version.</div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>17</span></div></section></div>
+
+<!-- 18 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>10</b>Who owns what</p>
+  <h2>Central and local, each with a maker and a checker.</h2>
+  <div class="center" style="gap:0"><div class="grid g2" style="gap:22px">
+    <div class="card row" style="align-items:flex-start;gap:18px"><span class="ic"><span class="ms">public</span></span><div><h3 style="font-size:27px">Central HR</h3><p class="small" style="font-size:18.5px;margin-top:6px">Owns global policies, the limits local policies must stay inside, and the list of facts.</p></div></div>
+    <div class="card row" style="align-items:flex-start;gap:18px"><span class="ic"><span class="ms">location_on</span></span><div><h3 style="font-size:27px">Local HR</h3><p class="small" style="font-size:18.5px;margin-top:6px">Business unit or plant. Owns its exceptions.</p></div></div>
+  </div>
+  <h3 class="mt" style="font-size:26px">Every change goes the same way</h3>
+  <div class="flow5 mt2">
+    <div>Draft</div><div>Engine checks</div><div>Impact on real headcount</div><div>Approval by a checker from the owning group</div><div>Release on a date</div>
+  </div>
+  <div class="grid g2 mt2" style="gap:22px;align-items:start">
+    <div class="note"><span class="ms">undo</span><span>Rollback makes a new release.</span></div>
+    <div class="note"><span class="ms">campaign</span><span>Applications are told when a policy is released, so caches clear on the day.</span></div>
+  </div></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>18</span></div></section></div>
+
+<!-- 19 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>11</b>Where it runs · <b>12</b>Privacy</p>
+  <h2>Nothing reaches the engine directly.</h2>
+  <div class="grid mid" style="grid-template-columns:1fr 1fr 1fr;gap:18px">
+    <div class="zone band prem"><div class="row"><span class="ic"><span class="ms">dns</span></span><h3>On premise</h3></div>
+      <ul><li><span class="ms">account_tree</span>The engine: at least two copies, so one can fail</li><li><span class="ms">database</span>The rule store</li><li><span class="ms">edit_square</span>The studio</li><li><span class="ms">receipt_long</span>The decision log</li></ul></div>
+    <div class="zone band"><div class="row"><span class="ic"><span class="ms">hub</span></span><h3>MuleSoft</h3></div>
+      <ul><li><span class="ms">check</span>All services, the application registry, limits and call analytics</li><li><span class="ms">cloud</span>Cloud-hosted applications reach the services through MuleSoft</li></ul>
+      <div class="note" style="font-size:16.5px;padding:13px 16px"><span class="ms">help</span><span><b>Open for IT:</b> which MuleSoft set-up is used (runtime on premise, in MuleSoft’s cloud with a private link, or both), and where the HR master is read from.</span></div></div>
+    <div class="zone card"><div class="row"><span class="ic soft"><span class="ms">privacy_tip</span></span><h3>Privacy</h3></div>
+      <ul><li><span class="ms">badge</span>The platform looks a person up by ID; the engine sees only attributes, never a name.</li><li><span class="ms">visibility_off</span>Logs and analytics hold no person.</li><li><span class="ms">lock</span>Sensitive facts are used only by the policies that need them, and are listed.</li></ul></div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>19</span></div></section></div>
+
+<!-- 20 -->
+<div class="frame"><section class="slide"><div class="pad" style="padding-top:60px">
+  <p class="k"><b>13</b>What exists today, and what is to be built</p>
+  <h2 style="font-size:48px">The engine is built. The platform around it is next.</h2>
+  <div class="grid mid" style="grid-template-columns:1fr 1.15fr;gap:22px">
+    <div class="card"><div class="row"><span class="ic" style="background:var(--ok)"><span class="ms">check</span></span><h3 style="font-size:26px">Built</h3></div>
+      <ul class="plain have mt2"><li><span class="ms">check_circle</span>Rule engine: dated rules, most specific wins, limits, include and exclude, tests in every rule</li><li><span class="ms">check_circle</span>Decide, validate, overview, access, explain</li><li><span class="ms">check_circle</span>Maker and checker, releases, rollback: built in the service; the console shows it</li><li><span class="ms">check_circle</span>Reading a policy document into rules</li><li><span class="ms">check_circle</span>Decision log without the person; trial runs against the old system</li></ul></div>
+    <div class="card"><div class="row"><span class="ic soft" style="background:var(--warnbg);color:var(--warn)"><span class="ms">construction</span></span><h3 style="font-size:26px">To build</h3></div>
+      <ul class="plain todo mt2" style="grid-template-columns:1fr 1fr;gap:13px 24px"><li><span class="ms">radio_button_unchecked</span>Employee facts looked up by ID</li><li><span class="ms">radio_button_unchecked</span>MuleSoft services, application registry, limits</li><li><span class="ms">radio_button_unchecked</span>Bulk service</li><li><span class="ms">radio_button_unchecked</span>Strict and tolerant marking, reuse time on answers</li><li><span class="ms">radio_button_unchecked</span>Central and local authoring scopes</li><li><span class="ms">radio_button_unchecked</span>Shop-floor resilience</li><li><span class="ms">radio_button_unchecked</span>Analytics dashboards</li><li><span class="ms">radio_button_unchecked</span>A database that survives a server failure (the store is a single file today)</li></ul></div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>20</span></div></section></div>
+
+<!-- 21 -->
+<div class="frame"><section class="slide"><div class="pad">
+  <p class="k"><b>14</b>Suggested order</p>
+  <h2>Foundation first, then one area at a time.</h2>
+  <div class="center"><div class="road">
+    <div class="card"><span class="n">1</span><h3>Foundation</h3><p>Employee facts by ID, the engine behind MuleSoft, application registration, call and decision records.</p></div>
+    <div class="card"><span class="n">2</span><h3>Leave, attendance, shifts and overtime</h3><p>Run beside the current system until the answers match, then switched over.</p></div>
+    <div class="card"><span class="n">3</span><h3>Travel, claims and allowances</h3></div>
+    <div class="card"><span class="n">4</span><h3>Benefits and welfare</h3></div>
+    <div class="card"><span class="n">5</span><h3>Joining to exit</h3></div>
+  </div>
+  <div class="note" style="justify-self:start"><span class="ms">trending_up</span><span>Access control and analytics grow with each step rather than coming last.</span></div></div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>21</span></div></section></div>
+
+<!-- 22 -->
+<div class="frame"><section class="slide dark"><div class="pad">
+  <p class="k"><b>15</b>Still to settle</p>
+  <h2>Seven questions for the next round.</h2>
+  <div class="qs mid">
+    <div><b>1</b><span>The full list of employee categories, and what makes someone a “new joinee” (probation, a number of months, or a separate category).</span></div>
+    <div><b>2</b><span>Which settlements and standing orders exist, and which plants and categories they cover.</span></div>
+    <div><b>3</b><span>Which system is the HR master, and where reporting lines come from.</span></div>
+    <div><b>4</b><span>How MuleSoft is deployed today, and whether shop-floor systems can reach it during a network break.</span></div>
+    <div><b>5</b><span>Rough volumes: employees, applications, and the busiest moment (shift change, month end).</span></div>
+    <div><b>6</b><span>Who the central and local policy owners are.</span></div>
+    <div><b>7</b><span>Whether reasons are needed in Hindi and Gujarati as well as English.</span></div>
+  </div>
+</div><div class="foot"><span><svg><use href="#mark"/></svg>Policy platform · System design · Draft 1</span><span>22</span></div></section></div>
+
+</main>
+<script>
+// Each sheet is drawn at 1600 by 900 and scaled to the window. Arrow keys and
+// Page Up or Down move one sheet at a time.
+const fit = () => document.documentElement.style.setProperty("--s", Math.min(1, (document.documentElement.clientWidth - 32) / 1600));
+addEventListener("resize", fit);
+fit();
+addEventListener("keydown", (e) => {
+  const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!step) return;
+  const frames = [...document.querySelectorAll(".frame")];
+  const now = frames.findIndex((f) => f.getBoundingClientRect().top > -10);
+  const next = frames[Math.max(0, Math.min(frames.length - 1, (now < 0 ? frames.length - 1 : now) + step))];
+  e.preventDefault();
+  next.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+});
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Draft 1, 22 Dec 2026. For refinement with the owner and IT.
 
+This is the text the design is edited in. The version to read and present is the deck beside it: `policy-platform-design.html` and `policy-platform-design.pdf`, which say the same thing with diagrams. Change this file first, then the deck.
+
 ## 1. The aim
 Every policy the company has is kept in one place, and every application asks that place instead of holding its own rules. An application sends a question ("can this person take 3 days of casual leave from 4 Jan?") and gets an answer with its reason. When a policy changes, it changes once and every application follows.
 

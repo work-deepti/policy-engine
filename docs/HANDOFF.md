@@ -21,7 +21,7 @@
 - **Ready, with no rules yet:** `calendar.holidays`, `approvals.steps`, and the facts `state`, `businessUnit`, `function`, `level`, `employment`, `serviceYears`.
 
 ## Next up
-0. **System design (P12):** `docs/policy/SYSTEM-DESIGN.md` is draft 1. Refine it with the owner's answers to its section 15, then start its foundation step: employee facts by ID, and the engine behind MuleSoft.
+0. **System design (P12):** `docs/policy/SYSTEM-DESIGN.md` is draft 1, and `policy-platform-design.html` and `.pdf` beside it are the same design as a 22-page deck (the PDF is printed from the HTML with Chromium at 1600 by 900). Refine it with the owner's answers to its section 15, then start its foundation step: employee facts by ID, and the engine behind MuleSoft.
 0. **Access for real:** the company's roles, kinds of data and first access rules (owner to confirm the preview's rules), then lists and the gateway (`PLAN.md` 4).
 0. **A real policy** through the upload page, then the page on `/v1/changes` (needs levels and structure in msil's `_facts.json`, sent by callers: until then the service refuses rules that name them).
 0. **Owner's answers from the builder:** does a level rule beat a place rule (then set `order` for msil), and the real levels, business units and values. Then: approver names from reporting lines, approval-only access for cross-reporting managers, and the builder saving to `/v1/changes`. The practice page is parked.
