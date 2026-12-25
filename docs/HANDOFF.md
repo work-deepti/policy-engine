@@ -5,6 +5,8 @@
 - **Verification (22 Dec):** typecheck passes; `npm test`: engine 121/121 (the 630-case golden unchanged), builder 7/7, console 7/7, service 17/17. Rule set still `f88c2e4b24833072`. The builder was also driven in a browser: mouse, touch, 400 to 1440 px. The upload page was driven with PDF, Word, Excel, a scanned PDF and a photo, at 390 to 1360 px, with Claude's reply played back from a file; a live reading from inside the page hasn't been tried.
 
 ## Just completed
+- **The film (25 Dec):** a 9-minute narrated film of the engine, for the owner to show. Source in `docs/policy/film`; the film itself went to the owner. It recommends leave answers in Ask HR first, then leave end to end: the owner approved the script, which isn't yet a decision to build in that order.
+- **Access preview:** its cards no longer squash on short windows (repo only; the private artifact still has the old styles).
 - **Console (P11):** `apps/console`, a React app (Vite): the rule book with versions and a view as of any date, a change with include and exclude conditions, the engine's checks, maker and checker roles, the impact (people, and what each app would say before and after), and releases. `npm run dev -w @one/policy-console`. Driven in a browser at 390 to 1440 px. Not an artifact: the owner wants it in the repo. A workflow puts the built site on `gh-pages` for GitHub Pages, at `https://work-deepti.github.io/policy-engine/`. The owner chose to show the real company names there (`src/company.msil.ts`) and will make the repo private; the Pages site stays open to anyone with the link.
 - **Access (P10):** `/v1/access` says what someone may see or do with each kind of someone's data, and why. Access rules are ordinary rules; `remove` is new. `apps/builder/access` and the private artifact "Access preview" show one One App screen as five people, with rules you can change. Driven in a browser at 390 to 1360 px.
 - **Policy upload (P9):** `apps/builder/upload`, also a private artifact, "Policy upload". Claude turns a document into rules; code checks every quote and number; a person confirms. New kinds of policy are data (`additions`), and `/v1/overview` lets an app show policies it has never heard of. Service side tested end to end in `apps/policy/test/upload.test.ts`.
@@ -21,7 +23,6 @@
 - **Ready, with no rules yet:** `calendar.holidays`, `approvals.steps`, and the facts `state`, `businessUnit`, `function`, `level`, `employment`, `serviceYears`.
 
 ## Next up
-0. **The film:** `docs/policy/film`. The script and a one-minute preview went to the owner on 25 Dec for sign-off; build the other 29 scenes only after that.
 0. **System design (P12):** `docs/policy/SYSTEM-DESIGN.md` is draft 1, and `policy-platform-design.html` and `.pdf` beside it are the same design as a 22-page deck (the PDF is printed from the HTML with Chromium at 1600 by 900). Refine it with the owner's answers to its section 15, then start its foundation step: employee facts by ID, and the engine behind MuleSoft.
 0. **Access for real:** the company's roles, kinds of data and first access rules (owner to confirm the preview's rules), then lists and the gateway (`PLAN.md` 4).
 0. **A real policy** through the upload page, then the page on `/v1/changes` (needs levels and structure in msil's `_facts.json`, sent by callers: until then the service refuses rules that name them).

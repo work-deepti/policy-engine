@@ -32,7 +32,7 @@ main{max-width:1360px;margin:auto;padding:clamp(18px,3vw,34px) clamp(16px,3vw,36
 .stage{display:grid;grid-template-columns:390px minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:26px}
 .phone{background:var(--canvas);border:10px solid #0C0E2A;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 24px);min-height:560px}
 .bar2{background:linear-gradient(145deg,#01044B,#171C8F);color:#fff;padding:16px 18px;display:flex;gap:10px;align-items:center}.bar2 b{font:800 19px var(--display)}.bar2 small{margin-left:auto;color:#C9CBF0;font-size:13px}
-.list{overflow:auto;padding:14px;display:grid;gap:10px;align-content:start;flex:1}
+.list{overflow:auto;padding:14px;display:grid;gap:10px;grid-auto-rows:max-content;align-content:start;flex:1}
 .head{display:flex;gap:12px;align-items:center;padding:4px 4px 8px}.head .ms{font-size:30px;width:52px;height:52px;border-radius:50%;background:var(--tint);color:var(--indigo);display:grid;place-items:center}
 .head b{font:700 17px/1.25 var(--display);color:var(--night);display:block}.head span{color:var(--mute);font-size:14.5px}
 .dc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
