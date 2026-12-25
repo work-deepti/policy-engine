@@ -1,0 +1,18 @@
+/* Orbit on film: Night for the story, pale sky for the logic and the product. 1920 by 1080. */
+:root{--night:#01044B;--indigo:#171C8F;--now:#FCBE62;--sky:#B9BDF0;--tint:#EEF0FB;--canvas:#F3F5FB;--ink:#0C0E2A;--mute:#5C6182;--hair:rgba(12,14,42,.1);--ok:#1E7B4A;--bad:#B3261E;--display:Manrope,sans-serif;--body:Inter,sans-serif}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;font:30px/1.4 var(--body);color:var(--ink);background:#000;-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.dark{background:linear-gradient(145deg,#01044B,#090D5C 58%,#171C8F);color:#fff}
+.dark::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 760px at 92% 4%,rgba(185,189,240,.2),transparent 62%)}
+.light{background:radial-gradient(900px 700px at 104% -8%,rgba(23,28,143,.14),transparent 62%),radial-gradient(860px 700px at -6% 108%,rgba(185,189,240,.55),transparent 64%),var(--canvas)}
+.abs,.scene>*{position:absolute}
+.ms{font:normal 400 40px/1 "Material Symbols Outlined";font-feature-settings:"liga";white-space:nowrap;display:inline-block}
+h1{font:800 92px/1.06 var(--display);letter-spacing:-.03em}h2{font:800 56px/1.1 var(--display);letter-spacing:-.03em;color:var(--night)}
+.card{background:#fff;border-radius:28px;box-shadow:0 0 0 1px var(--hair),0 34px 70px -40px rgba(1,4,75,.5)}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08));border-radius:28px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 1.5px 0 rgba(255,255,255,.35)}
+.chip{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 20px;border-radius:15px;background:var(--tint);color:var(--night);font-weight:600;font-size:25px;white-space:nowrap}.chip .ms{font-size:28px}
+.chip.in .ms{color:var(--ok)}.chip.out{background:#FCEAE8;color:#7a1610}.chip.out .ms{color:var(--bad)}
+.lab{font-size:24px;color:var(--mute);font-weight:500}
+.sub{left:0;right:0;bottom:46px;display:flex;justify-content:center;z-index:9}.sub span{background:rgba(1,4,60,.86);color:#fff;font-weight:500;font-size:31px;line-height:1.35;padding:12px 26px;border-radius:16px;max-width:1380px;text-align:center}
+.chap{left:72px;top:52px;z-index:8;display:flex;gap:16px;align-items:center;font-weight:600;font-size:25px}.chap svg{width:40px;height:40px}
+.bar{left:0;bottom:0;height:7px;background:var(--now);z-index:9}

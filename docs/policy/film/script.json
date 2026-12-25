@@ -1,0 +1,85 @@
+{
+ "title": "The policy engine: from the first idea to what comes next",
+ "chapters": [
+  { "name": "Why we need it", "scenes": [
+   { "id": "question", "show": "A phone with one question typed into it. Four things light up around it: who, where, level, date. The question then splits into four apps, each with its own copy of the rules.",
+     "say": "Can I take three days of casual leave from Monday? It sounds like a simple question. But the answer depends on who is asking, where they work, their level, and the date. Today, each app has to know that for itself. So the same rule gets written again and again, in many places." },
+   { "id": "changes", "show": "Change requests drop into two piles: new features, and rules or screens.",
+     "say": "And rules change more often than apps do. Most of the changes we are asked for are not new features. They are about a rule, or about what a screen should show." },
+   { "id": "merger", "show": "Two company codes merge into one. The business units, plants and levels underneath stay different.",
+     "say": "Then there is the merger. The company code used to decide which rules applied to whom. Now everyone is in one company, and the code is the same for all. But plants, business units and levels still differ, often for good reason. We need a new way to decide." }
+  ]},
+  { "name": "The idea", "scenes": [
+   { "id": "idea", "show": "The four copies of the rules lift out of the apps and settle into one engine. One value changes, and every app updates at the same moment.",
+     "say": "So here is the idea. Take the rules out of the apps, and keep them in one place. We call it the policy engine. An app asks a question. The engine gives the answer, and the reason. When a policy changes, it changes once, and every app follows." }
+  ]},
+  { "name": "How we got here", "scenes": [
+   { "id": "start", "show": "Timeline, 14 December. 17 rule cards leave a block of code. A counter runs to 630, all matched.",
+     "say": "It began on the fourteenth of December, inside our One App prototype. We moved seventeen rules, for leave and extra hours, out of the app's code. To be sure nothing had changed, we compared the old and the new on six hundred and thirty cases. Every one matched." },
+   { "id": "options", "show": "Four doors: rules in the HR system, a bought rules engine, policy as code, our own service. Ours opens, with a piece taken from each of the others.",
+     "say": "Then we asked if building our own was right. We compared four ways: rules inside the HR system, a rules engine you buy, policy written as code, and a service of our own. We chose our own service, and borrowed the best part of each of the others." },
+   { "id": "format", "show": "Five sample rule formats side by side, tested on the same 38 cases. The policy page stays; the others fade.",
+     "say": "Next, how should a rule be written, so that HR can read it? We tried five formats on the same thirty-eight cases. The one we kept reads like a policy page. The usual answer first, and then the exceptions." },
+   { "id": "feedback", "show": "The first screen crossed out, then the builder, the upload page, the access preview and the console, in order.",
+     "say": "Our first screens were not easy to understand, so we made them again. We built a visual builder, a way to upload a policy, a preview of access control, and then one console that brings the main steps together. The structure of the company was corrected along the way too." }
+  ]},
+  { "name": "How the logic works", "scenes": [
+   { "id": "facts", "show": "Three inputs slide into the engine: the person, the request, the date. A name tag is left outside.",
+     "say": "Let us look inside. The engine reads three things: facts about the person, such as business unit, plant and level; the request, such as three days of casual leave; and the date. It never needs a name." },
+   { "id": "layers", "show": "Four layers stack up: law, company policy, local policy, settlement. A card for one person passes through them.",
+     "say": "A policy has four layers. The law is a limit nobody can cross. Company policy is the usual answer for everyone. A local policy changes only what is different for a plant, a unit or a level. And a settlement is a promise: nobody it covers can get less." },
+   { "id": "example", "show": "The sample rule: casual leave, at most 3 days at a time. The exception: Manufacturing Gujarat, 2 days, except General Managers and Deputy General Managers. A Senior Manager at Hansalpur gets 2, a General Manager gets 3.",
+     "say": "Here is a sample. Casual leave is at most three days at a time. Now add an exception: in Manufacturing Gujarat it is two days, but not for General Managers and Deputy General Managers. A Senior Manager at Hansalpur gets two. A General Manager at the same plant gets three. The most specific rule wins." },
+   { "id": "clash", "show": "Two rule cards collide and the engine stops them, with its message in words.",
+     "say": "What if two rules disagree, and neither is more specific? The engine refuses them while they are being written, and says why. So a clash is found by HR, and not by an employee." },
+   { "id": "honest", "show": "Three answers side by side: No. Can't say. No rule covers this.",
+     "say": "It also never guesses. No means the policy does not allow it. Can't say means a fact is missing, and it names the fact. And if no rule covers the question, it says exactly that." },
+   { "id": "dates", "show": "A timeline with version 1 and version 2. A marker moves to March and version 1 answers.",
+     "say": "Every rule has a start date and a version. Released versions are never edited. So a question about last March is answered with the rules of last March." }
+  ]},
+  { "name": "What you have today", "scenes": [
+   { "id": "book", "show": "The real console, rule book. The view moves over a rule, its version and its history.",
+     "say": "This is the console, running the real engine. The rule book holds every policy, with who it applies to, its version and its history." },
+   { "id": "change", "show": "The real console, a change: include and exclude conditions, the engine's checks turning green, then the impact.",
+     "say": "To change a rule, you say who is included, who is excluded, the new value, the start date and the reason. The engine checks it as you type. And before anything goes live, you see the impact: how many people get a different answer, and what each app would say." },
+   { "id": "maker", "show": "The maker sends, the checker sends back with a note, the maker fixes, the checker approves. The release joins the list.",
+     "say": "One person makes the change, and another person checks it. Nobody approves their own work. Every step is kept, and a release can be rolled back." },
+   { "id": "upload", "show": "The real upload page: a document on the left, rules on the right, each linked to its sentence.",
+     "say": "You can also start from a document. Claude reads the policy and suggests the rules. The code checks that each quote and each number is really in the document. Then a person confirms every line that needs a look." },
+   { "id": "access", "show": "The real access preview: one employee page, seen by the employee, a manager in another unit, an HR partner and an auditor.",
+     "say": "And the same engine can decide who may see what. A manager in another business unit can approve a leave request, and sees only that request. The rest stays closed, with the reason." }
+  ]},
+  { "name": "Where it fits", "scenes": [
+   { "id": "fit", "show": "The architecture draws itself: apps, MuleSoft, the engine, the HR master, analytics.",
+     "say": "In the end state, apps do not talk to the engine directly. They call services on MuleSoft. MuleSoft checks which app is calling, looks up the person in the HR master, and asks the engine. It also records who uses what, and how often calls succeed or fail." }
+  ]},
+  { "name": "Will it work? An honest assessment", "scenes": [
+   { "id": "strong", "show": "What is proven, with numbers: 152 tests, 630 of 630 cases, more than 100,000 checks a second on one test machine.",
+     "say": "So, will it work? The logic is the strong part. One hundred and fifty-two automatic tests pass. It is fast too. On one test machine, the engine alone answered more than a hundred thousand leave checks a second. Real calls will be slower, because they travel over the network." },
+   { "id": "unproven", "show": "What is not proven yet: trial values, no app connected, no HR master link, a single-file store.",
+     "say": "Now, what is not proven. The seventeen first rules hold trial values, not confirmed policy. No live app is connected. The link to the HR master is not built. And the rules are stored in a single file, which is fine for a trial, but not for the whole company. The risk is not in the engine. It is in getting the right rules, and in connecting the systems." },
+   { "id": "limits", "show": "Two columns: what belongs in the engine, and what stays outside it.",
+     "say": "It also has limits. It is right for eligibility, limits, checks, approval routes and access. It is not for pay calculation, leave balances or new screens. And each app must be connected once before it can follow a rule on its own." }
+  ]},
+  { "name": "What could come next", "scenes": [
+   { "id": "paths", "show": "Three paths branch from today.",
+     "say": "So where do we go from here? I see three paths." },
+   { "id": "path1", "show": "Path 1 lights up: leave, end to end. Then its cost: HR, the HR master and one app must all be ready.",
+     "say": "Path one is leave, from end to end. Real leave rules, one app connected, and the answers compared with the current system until they match. It proves everything at once. But it needs HR, the HR master and one app team to be ready together." },
+   { "id": "path2", "show": "Path 2 lights up: answers only, in Ask HR. Nothing is blocked or approved.",
+     "say": "Path two is answers only. Ask HR explains the policy to each person, with the reason, and blocks nothing. It is the quickest and the safest. It also shows us early where the rules are unclear. But it does not yet take rules out of the apps." },
+   { "id": "path3", "show": "Path 3 lights up: access first, at the front door.",
+     "say": "Path three is access first. One place decides who sees what, for every app. This is where the merger problem began. But a mistake here can show someone the wrong data, so it needs the most care." },
+   { "id": "advice", "show": "Path 2 leads into path 1, and access grows alongside. The recommended route is drawn.",
+     "say": "My suggestion is to begin with path two, using leave, and let it grow into path one. The same confirmed leave rules serve both. Ask HR gives an early result, while the connection to the leave system is being built. Access can follow, once people's details come from the HR master." },
+   { "id": "steps", "show": "Six steps on one line, each with its owner.",
+     "say": "That gives us six steps. One: name one HR owner for the rules. Two: confirm the real leave rules, each with its source document. Three: agree the list of employee categories, including what makes someone a new joinee. Four: connect the HR master, so an app sends only an employee ID. Five: run the engine beside the current system, and study every difference. Six: when they match, switch leave over, and move to the next policy." },
+   { "id": "hosting", "show": "Two open questions on screen: where it runs, and who owns local rules.",
+     "say": "Two questions need an early answer from IT and HR. Where will the engine run? The design says on premise, while the new app is planned in the cloud. And who will own the local rules in each business unit?" },
+   { "id": "holds", "show": "Leave, attendance, travel, benefits and joining to exit fill in around the engine, one by one.",
+     "say": "Once leave works, each new area follows the same recipe. Attendance and shifts. Travel and claims. Benefits. And everything from joining to exit. The engine stays the same. We only add the rules." },
+   { "id": "close", "show": "The opening question returns on the phone, now with its answer and its reason.",
+     "say": "Remember the question we began with? Can I take three days of casual leave from Monday? One day, every app will give the same answer, and say why. The engine for that is built. The next step is one owner, and one real set of rules." }
+  ]}
+ ]
+}

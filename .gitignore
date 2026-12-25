@@ -19,3 +19,4 @@ apps/builder/access/engine.js
 apps/builder/access/people.js
 apps/console/src/company.local.ts
 apps/console/dist/
+docs/policy/film/local.json

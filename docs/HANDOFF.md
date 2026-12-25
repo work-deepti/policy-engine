@@ -1,6 +1,6 @@
 # Policy Engine: handoff
 
-- **Last updated:** 2026-12-22 · Claude Code
+- **Last updated:** 2026-12-25 · Claude Code
 - **Git:** branch `claude/gallant-ptolemy-1vwc9e`, pushed. One App (`ex-oneapp`) still carries the engine from commit `131036d`; nothing from 22 Dec is there yet. **For One App:** the contract gained `additions` on changes, `/v1/overview`, `/v1/access` with its shapes, `remove` in changes, and `type`, `unit`, `choices` on value fields, all with defaults.
 - **Verification (22 Dec):** typecheck passes; `npm test`: engine 121/121 (the 630-case golden unchanged), builder 7/7, console 7/7, service 17/17. Rule set still `f88c2e4b24833072`. The builder was also driven in a browser: mouse, touch, 400 to 1440 px. The upload page was driven with PDF, Word, Excel, a scanned PDF and a photo, at 390 to 1360 px, with Claude's reply played back from a file; a live reading from inside the page hasn't been tried.
 
@@ -21,6 +21,7 @@
 - **Ready, with no rules yet:** `calendar.holidays`, `approvals.steps`, and the facts `state`, `businessUnit`, `function`, `level`, `employment`, `serviceYears`.
 
 ## Next up
+0. **The film:** `docs/policy/film`. The script and a one-minute preview went to the owner on 25 Dec for sign-off; build the other 29 scenes only after that.
 0. **System design (P12):** `docs/policy/SYSTEM-DESIGN.md` is draft 1, and `policy-platform-design.html` and `.pdf` beside it are the same design as a 22-page deck (the PDF is printed from the HTML with Chromium at 1600 by 900). Refine it with the owner's answers to its section 15, then start its foundation step: employee facts by ID, and the engine behind MuleSoft.
 0. **Access for real:** the company's roles, kinds of data and first access rules (owner to confirm the preview's rules), then lists and the gateway (`PLAN.md` 4).
 0. **A real policy** through the upload page, then the page on `/v1/changes` (needs levels and structure in msil's `_facts.json`, sent by callers: until then the service refuses rules that name them).
